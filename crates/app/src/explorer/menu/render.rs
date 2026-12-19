@@ -167,10 +167,14 @@ impl Explorer {
                 .on_action(cx.listener(Self::menu_confirm))
                 .on_action(cx.listener(Self::menu_dismiss))
                 .on_key_down(cx.listener(Self::menu_key))
-                .on_mouse_down_out(cx.listener(|this, e: &MouseDownEvent, window, cx| {
-                    log::info!("menu closes: {:?} button pressed in its window", e.button);
-                    this.close_menu(window, cx);
-                }))
+                // Not on macOS: the menu is drawn in this window, where the press that clicks a
+                // row is "outside" this element too; the layer closes it for presses beside it.
+                .when(!cfg!(target_os = "macos"), |d| {
+                    d.on_mouse_down_out(cx.listener(|this, e: &MouseDownEvent, window, cx| {
+                        log::info!("menu closes: {:?} button pressed in its window", e.button);
+                        this.close_menu(window, cx);
+                    }))
+                })
                 .into_any_element(),
         )
     }

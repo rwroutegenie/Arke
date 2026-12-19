@@ -19,6 +19,12 @@ enum Action {
     GetInfo(Vec<PathBuf>),
     /// Opens a Terminal window in the folder.
     Terminal(PathBuf),
+    /// Quick Look's preview window.
+    QuickLook(Vec<PathBuf>),
+    /// Copies each item beside itself, as Finder's Duplicate does.
+    Duplicate(Vec<PathBuf>),
+    /// Makes a Finder alias beside each item.
+    Alias(Vec<PathBuf>),
 }
 
 /// The menus read and not yet used or released: their session and what their entries do, in the
@@ -47,49 +53,16 @@ pub(super) fn read(paths: &[PathBuf], background: bool) -> ShellMenu {
     let mut actions: Vec<Action> = Vec::new();
     let mut entries: Vec<ShellMenuEntry> = Vec::new();
 
-    let all_files = !paths.is_empty() && paths.iter().all(|p| !p.is_dir());
-    if all_files && !background {
-        let apps = arke_platform::macos::apps::apps_for(&paths[0]);
-        let children: Vec<ShellMenuEntry> = apps
-            .iter()
-            .map(|app| {
-                actions.push(Action::OpenWith {
-                    app: app.path.clone(),
-                    files: paths.to_vec(),
-                });
-                let label = if app.default {
-                    format!("{} (default)", app.name)
-                } else {
-                    app.name.clone()
-                };
-                item(
-                    actions.len() - 1,
-                    &label,
-                    arke_platform::macos::icons::file_icon(&app.path, 32),
-                    app.default,
-                )
-            })
-            .collect();
-        if !children.is_empty() {
-            entries.push(ShellMenuEntry::Submenu {
-                label: "Open With".to_owned(),
-                access: None,
-                enabled: true,
-                icon: None,
-                children,
-                lazy: None,
-            });
-        }
-    }
-    if !paths.is_empty() {
-        actions.push(Action::GetInfo(paths.to_vec()));
-        entries.push(item(actions.len() - 1, "Get Info", None, false));
-    }
-    if let [folder] = paths
-        && (background || folder.is_dir())
-    {
-        actions.push(Action::Terminal(folder.clone()));
-        entries.push(item(actions.len() - 1, "Open in Terminal", None, false));
+    // Open With, Get Info (Properties) and Open in Terminal are in Arke's own menu; here are the
+    // rest of what Finder's menu has.
+    if !paths.is_empty() && !background {
+        actions.push(Action::QuickLook(paths.to_vec()));
+        entries.push(item(actions.len() - 1, "Quick Look", None, false));
+        entries.push(ShellMenuEntry::Separator);
+        actions.push(Action::Duplicate(paths.to_vec()));
+        entries.push(item(actions.len() - 1, "Duplicate", None, false));
+        actions.push(Action::Alias(paths.to_vec()));
+        entries.push(item(actions.len() - 1, "Make Alias", None, false));
     }
 
     let session = NEXT_SESSION.fetch_add(1, Ordering::Relaxed);
@@ -153,12 +126,106 @@ pub(super) fn invoke(session: u64, id: u32) -> Result<(), ShellError> {
                     .spawn()?;
             }
         }
+        Action::QuickLook(files) => {
+            Command::new("qlmanage")
+                .arg("-p")
+                .args(files)
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .spawn()?;
+        }
+        Action::Duplicate(files) => {
+            for file in files {
+                duplicate(&file)?;
+            }
+        }
+        Action::Alias(files) => {
+            for file in files {
+                make_alias(&file)?;
+            }
+        }
         Action::Terminal(folder) => {
             Command::new("open")
                 .args(["-a", "Terminal"])
                 .arg(folder)
                 .spawn()?;
         }
+    }
+    Ok(())
+}
+
+/// Finder's name for a copy: "name copy.ext", then "name copy 2.ext".
+fn copy_name(path: &Path) -> PathBuf {
+    let dir = path.parent().unwrap_or_else(|| Path::new("."));
+    let stem = path
+        .file_stem()
+        .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
+    let ext = path
+        .extension()
+        .map(|e| format!(".{}", e.to_string_lossy()))
+        .unwrap_or_default();
+    let mut n = 1;
+    loop {
+        let name = if n == 1 {
+            format!("{stem} copy{ext}")
+        } else {
+            format!("{stem} copy {n}{ext}")
+        };
+        let candidate = dir.join(name);
+        if std::fs::symlink_metadata(&candidate).is_err() {
+            return candidate;
+        }
+        n += 1;
+    }
+}
+
+/// Copies `path` beside itself under a new name (`ditto` keeps what Finder's copy keeps).
+pub(super) fn duplicate(path: &Path) -> Result<(), ShellError> {
+    let to = copy_name(path);
+    let status = Command::new("ditto").arg(path).arg(&to).status()?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(ShellError::Io(std::io::Error::other("ditto failed")))
+    }
+}
+
+/// Makes a Finder alias to `path` in its folder.
+pub(super) fn make_alias(path: &Path) -> Result<(), ShellError> {
+    let script = format!(
+        "tell application \"Finder\" to make new alias file to (POSIX file {q} as alias) at (POSIX file {d} as alias)",
+        q = quote(path),
+        d = quote(path.parent().unwrap_or_else(|| Path::new("/"))),
+    );
+    let output = Command::new("osascript").arg("-e").arg(script).output()?;
+    if output.status.success() {
+        Ok(())
+    } else {
+        Err(ShellError::Io(std::io::Error::other(
+            String::from_utf8_lossy(&output.stderr).trim().to_owned(),
+        )))
+    }
+}
+
+fn quote(path: &Path) -> String {
+    let mut out = String::from("\"");
+    for c in path.to_string_lossy().chars() {
+        if c == '\\' || c == '"' {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out.push('"');
+    out
+}
+
+/// Shows Finder's information window for each of `paths`.
+pub(super) fn get_info(paths: &[PathBuf]) -> Result<(), ShellError> {
+    for path in paths {
+        Command::new("osascript")
+            .arg("-e")
+            .arg(finder_info_script(path))
+            .spawn()?;
     }
     Ok(())
 }

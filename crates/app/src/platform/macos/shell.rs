@@ -71,6 +71,11 @@ fn applescript_string(text: &str) -> String {
     out
 }
 
+/// `text` for a POSIX shell, in single quotes.
+fn sh_quote(text: &str) -> String {
+    format!("'{}'", text.replace('\'', "'\\''"))
+}
+
 /// Moves `paths` to the Trash through Finder, which keeps "Put Back" working.
 fn move_to_trash(paths: &[PathBuf]) -> Result<(), ShellError> {
     for path in paths {
@@ -372,6 +377,181 @@ impl Shell for SystemShell {
 
     fn release_shell_menu(&self, session: u64) {
         super::menu::release(session);
+    }
+
+    fn open_terminal(&self, dir: &Path) -> Result<(), ShellError> {
+        run("open", &["-a".as_ref(), "Terminal".as_ref(), dir.as_os_str()])
+    }
+
+    /// A command typed in the path bar: run in a Terminal window, in `dir`.
+    fn run_in(&self, command_line: &str, dir: &Path) -> Result<(), ShellError> {
+        let line = format!(
+            "cd {} && {}",
+            sh_quote(&dir.to_string_lossy()),
+            command_line
+        );
+        let script = format!(
+            "tell application \"Terminal\"\nactivate\ndo script {}\nend tell",
+            applescript_string(&line)
+        );
+        run("osascript", &["-e".as_ref(), script.as_ref()])
+    }
+
+    fn run_with_files(&self, program: &Path, files: &[PathBuf]) -> Result<(), ShellError> {
+        Command::new("open")
+            .arg("-a")
+            .arg(program)
+            .args(files)
+            .spawn()?;
+        Ok(())
+    }
+
+    /// "Open with" › Other…: Finder's own application chooser.
+    fn choose_app(&self, path: &Path, _owner: Option<WindowRef>) -> Result<(), ShellError> {
+        let output = Command::new("osascript")
+            .arg("-e")
+            .arg("POSIX path of (choose application with prompt \"Open with:\" as alias)")
+            .output()?;
+        if !output.status.success() {
+            // Cancelled.
+            return Ok(());
+        }
+        let app = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+        if app.is_empty() {
+            return Ok(());
+        }
+        Command::new("open").arg("-a").arg(app).arg(path).spawn()?;
+        Ok(())
+    }
+
+    fn type_apps(&self, path: &Path, icon_px: u32) -> Vec<crate::shell::TypeApp> {
+        arke_platform::macos::apps::apps_for(path)
+            .into_iter()
+            .map(|app| crate::shell::TypeApp {
+                id: app.path.to_string_lossy().into_owned(),
+                name: if app.default {
+                    format!("{} (default)", app.name)
+                } else {
+                    app.name.clone()
+                },
+                icon: arke_platform::macos::icons::file_icon(&app.path, icon_px),
+            })
+            .collect()
+    }
+
+    fn open_with_type_app(&self, path: &Path, id: &str) -> Result<bool, ShellError> {
+        if !Path::new(id).exists() {
+            return Ok(false);
+        }
+        Command::new("open").arg("-a").arg(id).arg(path).spawn()?;
+        Ok(true)
+    }
+
+    /// Get Info, Finder's Properties.
+    fn show_properties(
+        &self,
+        paths: &[PathBuf],
+        _owner: Option<WindowRef>,
+    ) -> Result<(), ShellError> {
+        super::menu::get_info(paths)
+    }
+
+    fn create_shortcuts(
+        &self,
+        sources: &[PathBuf],
+        dest: &Path,
+    ) -> Result<Vec<PathBuf>, ShellError> {
+        let mut made = Vec::new();
+        for source in sources {
+            let script = format!(
+                "tell application \"Finder\" to make new alias file to (POSIX file {} as alias) at (POSIX file {} as alias)\nPOSIX path of (result as alias)",
+                applescript_string(&source.to_string_lossy()),
+                applescript_string(&dest.to_string_lossy()),
+            );
+            let output = Command::new("osascript").arg("-e").arg(script).output()?;
+            if !output.status.success() {
+                return Err(io_error(
+                    String::from_utf8_lossy(&output.stderr).trim().to_owned(),
+                ));
+            }
+            let text = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+            made.push(PathBuf::from(text.trim_end_matches('/')));
+        }
+        Ok(made)
+    }
+
+    /// Where a symbolic link points.
+    fn shortcut_target(&self, path: &Path) -> Option<(PathBuf, bool)> {
+        let target = std::fs::canonicalize(path).ok()?;
+        let dir = target.is_dir();
+        Some((target, dir))
+    }
+
+    fn eject_drive(&self, root: &Path) -> Result<(), ShellError> {
+        run("diskutil", &["eject".as_ref(), root.as_os_str()])
+    }
+
+    fn ejects_with_windows(&self) -> bool {
+        false
+    }
+
+    fn disk_spaces(&self, roots: &[PathBuf]) -> Vec<(PathBuf, (u64, u64))> {
+        roots
+            .iter()
+            .filter_map(|root| {
+                let out = Command::new("df").arg("-k").arg(root).output().ok()?;
+                let text = String::from_utf8_lossy(&out.stdout);
+                let line = text.lines().nth(1)?;
+                let cols: Vec<&str> = line.split_whitespace().collect();
+                let total: u64 = cols.get(1)?.parse().ok()?;
+                let free: u64 = cols.get(3)?.parse().ok()?;
+                Some((root.clone(), (free * 1024, total * 1024)))
+            })
+            .collect()
+    }
+
+    /// What "New" in a folder offers: Finder has no such menu, so the usual document types.
+    fn new_file_types(&self) -> crate::shell::NewTypes {
+        use crate::shell::{NewFill, NewType};
+        let make = |ext: &str, label: &str, name: &str, fill: NewFill| NewType {
+            ext: ext.to_owned(),
+            label: label.to_owned(),
+            item_name: Some(name.to_owned()),
+            fill,
+            rename: true,
+            icon: None,
+        };
+        crate::shell::NewTypes {
+            types: vec![
+                make(".html", "HTML Document", "untitled", NewFill::Data(b"<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"><title></title></head>\n<body>\n</body>\n</html>\n".to_vec())),
+                make(".json", "JSON File", "untitled", NewFill::Data(b"{}\n".to_vec())),
+                make(".md", "Markdown Document", "untitled", NewFill::Empty),
+                make(".rtf", "Rich Text Document", "untitled", NewFill::Data(b"{\\rtf1\\ansi\\deff0 {\\fonttbl{\\f0 Helvetica;}}\\f0\\fs24 }".to_vec())),
+                make(".txt", "Plain Text Document", "untitled", NewFill::Empty),
+            ],
+            shortcut: None,
+        }
+    }
+
+    fn fill_new_file(
+        &self,
+        path: &Path,
+        fill: &crate::shell::NewFill,
+    ) -> Result<(), ShellError> {
+        match fill {
+            crate::shell::NewFill::Data(bytes) => std::fs::write(path, bytes)?,
+            crate::shell::NewFill::Template(template) => {
+                std::fs::copy(template, path)?;
+            }
+            crate::shell::NewFill::Empty | crate::shell::NewFill::Command(_) => {}
+        }
+        Ok(())
+    }
+
+    /// "More options" holds what Finder's menu has beyond Arke's own: for items, not a folder's
+    /// empty space.
+    fn has_shell_menu(&self, items: &[(PathBuf, bool)], background: bool) -> bool {
+        !background && !items.is_empty()
     }
 
     fn set_clipboard_text(&self, text: &str) -> Result<(), ShellError> {

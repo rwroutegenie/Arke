@@ -552,7 +552,7 @@ impl Sidebar {
                         .h_full()
                         .flex()
                         .items_center()
-                        .pl(theme::s_12())
+                        .pl(lead_inset())
                         .child(crate::brand::sidebar_mark()),
                 )
                 .children(buttons)
@@ -573,7 +573,7 @@ impl Sidebar {
         use crate::layout::Item;
         let mark = theme::s_4() + theme::icon() + theme::s_8() + theme::s_2();
         let toggle = theme::s_2() + theme::h_ctl() + theme::s_8();
-        let room = theme::sidebar_full_width() - theme::s_12() - mark - toggle;
+        let room = theme::sidebar_full_width() - lead_inset() - mark - toggle;
         let button = theme::h_ctl() + theme::s_2();
         for item in [Item::EditLayout, Item::Refresh, Item::Forward] {
             if button * here.len() as f32 <= room {
@@ -1465,4 +1465,14 @@ fn update_dot(cx: &App) -> Option<AnyElement> {
             .bg(theme::signal())
             .into_any_element()
     })
+}
+
+/// Where the sidebar's top row starts: on macOS after the traffic lights, which sit over its
+/// left end.
+fn lead_inset() -> gpui::Pixels {
+    if cfg!(target_os = "macos") {
+        gpui::px(72.)
+    } else {
+        theme::s_12()
+    }
 }

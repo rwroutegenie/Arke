@@ -1,0 +1,8 @@
+//! macOS's glue: what is ported so far ([`shell`]), over the stand-ins of `unported.rs` for
+//! everything else, under the same names. As more is ported, the stand-ins taken from there give
+//! way to modules of macOS's own, as Linux's port did.
+
+pub(crate) mod shell;
+
+pub(crate) use super::unported::{Extraction, SharedTexture, VirtualDrop, http, sys, takeover, tray};
+pub(crate) use shell::SystemShell;

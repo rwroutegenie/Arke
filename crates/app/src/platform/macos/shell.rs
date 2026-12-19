@@ -248,8 +248,36 @@ impl Shell for SystemShell {
         !path.starts_with("/Volumes")
     }
 
-    fn file_icon(&self, _path: &Path, _size: u32) -> Option<arke_core::thumbs::Thumbnail> {
-        None
+    /// The icon Finder shows for the file or folder.
+    fn file_icon(&self, path: &Path, size: u32) -> Option<arke_core::thumbs::Thumbnail> {
+        arke_platform::macos::icons::file_icon(path, size)
+    }
+
+    /// The icon Finder shows for the type, from no file.
+    fn type_icon(&self, ext: &str, px: u32) -> Option<arke_core::thumbs::Thumbnail> {
+        arke_platform::macos::icons::type_icon(ext, px)
+    }
+
+    /// Quick Look's thumbnail: a video's frame, and what it makes for documents, fonts and more.
+    fn video_thumbnail(
+        &self,
+        path: &Path,
+        max_side: u32,
+    ) -> Result<Option<arke_core::thumbs::Thumbnail>, ShellError> {
+        debug_assert!(!arke_core::fs::is_ui_thread());
+        Ok(arke_platform::macos::quicklook::thumbnail(path, max_side))
+    }
+
+    /// A PDF page, drawn by CoreGraphics.
+    fn render_pdf(
+        &self,
+        path: &Path,
+        page: u32,
+        max: (u32, u32),
+    ) -> Result<crate::shell::PdfRender, ShellError> {
+        debug_assert!(!arke_core::fs::is_ui_thread());
+        arke_platform::macos::quicklook::render_pdf(path, page, max)
+            .ok_or_else(|| io_error("the PDF could not be drawn".to_owned()))
     }
 
     fn shell_menu(

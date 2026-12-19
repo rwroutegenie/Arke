@@ -25,6 +25,13 @@ GPU-rendered, written in Rust, one small exe.</p>
   <img src=".github/assets/hero.webp" alt="Arke showing a folder with the preview pane and its context menu">
 </picture>
 
+> [!NOTE]
+> **This is a fork of [Koimsurai/Arke](https://github.com/Koimsurai/Arke) that adds a macOS port.**
+> The file explorer itself is the original author's work, used under the AGPL-3.0; the macOS code is
+> new and **experimental**, written with Claude. It is not affiliated with or endorsed by the
+> original project. Windows and Linux builds are the original's: get them from its
+> [releases](https://github.com/Koimsurai/Arke/releases), not from here.
+
 <div align="center">
 
 ### Download
@@ -34,14 +41,25 @@ GPU-rendered, written in Rust, one small exe.</p>
 | **Installer** | [arke-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-setup.exe) | [arke-arm64-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64-setup.exe) |
 | **Portable** | [arke.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke.exe) | [arke-arm64.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64.exe) |
 
-Not sure which one? Most PCs are x64.
+Not sure which one? Most PCs are x64. Windows and Linux files come from the original project.
 
-[All releases](https://github.com/Koimsurai/Arke/releases) · [Scoop](#install) · [Linux preview](#linux-preview)
+**macOS (Apple silicon, experimental, this fork):**
+[**arke-0.14.0-macos-arm64.dmg**](https://github.com/rwroutegenie/Arke/releases/download/v0.14.0-macos-preview.1/arke-0.14.0-macos-arm64.dmg)
+· [.zip](https://github.com/rwroutegenie/Arke/releases/download/v0.14.0-macos-preview.1/arke-0.14.0-macos-arm64.zip)
+· [How to open it](#macos-preview)
+
+[All releases](https://github.com/Koimsurai/Arke/releases) · [macOS releases (this fork)](https://github.com/rwroutegenie/Arke/releases) · [Scoop](#install) · [Linux preview](#linux-preview) · [macOS preview](#macos-preview)
 
 </div>
 
 > [!IMPORTANT]
-> Arke is published only here on [GitHub Releases](https://github.com/Koimsurai/Arke/releases) and through the [Scoop bucket](https://github.com/Koimsurai/scoop-bucket), with a mirror on [SourceForge](https://sourceforge.net/projects/arke/). Other download sites aren't run by me, and their files don't match the official releases; `arke-explorer.com` and `github.com/arke-file-explorer` [serve malware](https://github.com/Koimsurai/Arke/issues/1034). Every release lists SHA-256 checksums to check against, and Arke never asks for administrator rights when it first starts.
+> The original Arke is published only on [its GitHub Releases](https://github.com/Koimsurai/Arke/releases)
+> and through the [Scoop bucket](https://github.com/Koimsurai/scoop-bucket), with a mirror on
+> [SourceForge](https://sourceforge.net/projects/arke/). Other download sites aren't run by the author, and
+> their files don't match the official releases; `arke-explorer.com` and `github.com/arke-file-explorer`
+> [serve malware](https://github.com/Koimsurai/Arke/issues/1034). The macOS files on this fork's
+> [releases page](https://github.com/rwroutegenie/Arke/releases) are built by this repository's
+> [macos-package workflow](.github/workflows/macos-package.yml) and list SHA-256 checksums.
 
 <table align="center">
   <tr>
@@ -166,6 +184,57 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 
 [Packages, distributions and what works so far](https://github.com/Koimsurai/Arke/issues/65)
 
+### macOS preview
+
+This fork adds a macOS port of Arke, for **Apple silicon Macs (M1 or later)** on macOS 12 or later.
+It is an early preview: it builds and starts, but most of it hasn't been tried on a real Mac yet, so
+expect rough edges and please [open an issue](https://github.com/rwroutegenie/Arke/issues) for what breaks.
+
+**Install**
+
+1. Download [`arke-0.14.0-macos-arm64.dmg`](https://github.com/rwroutegenie/Arke/releases/download/v0.14.0-macos-preview.1/arke-0.14.0-macos-arm64.dmg)
+   (check it against the `.sha256` file on the release page).
+2. Open it and drag **Arke** onto **Applications**.
+3. The app isn't notarized by Apple, so macOS blocks a downloaded copy. Run this once, then open Arke
+   normally (or right-click it and choose **Open**):
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/Arke.app
+   ```
+
+Arke asks to control Finder the first time you move something to the Trash or use Get Info; allow it.
+Give it **Full Disk Access** in System Settings › Privacy & Security for search to see everything.
+
+**What is ported**
+
+- Places (home folders, startup disk, `/Volumes`), opening files, Reveal in Finder
+- Trash (through Finder, so Put Back works), rename, new folder and file, copy and move with undo
+- File clipboard shared with Finder (copy and paste between the two; cut works within Arke)
+- Finder icons, Quick Look thumbnails and PDF pages
+- Change tracking for the search index from the system's FSEvents (no service to install)
+- "More options": Open With, Get Info, Open in Terminal
+- Menu bar icon, a global search hotkey (Cmd stands in for the Windows key), local time zone
+
+**Not yet**
+
+- Opening a second window from a second launch (single-instance handoff), and "Open folders in Arke"
+  for Finder
+- Video playback, drag-out to other apps, the Share sheet, Finder's Services menu
+- Menu labels added for macOS are English only; Settings still mentions a search service to install
+- Intel Macs, an Apple Developer ID signature and notarization, and in-app updates
+
+**Build it yourself**
+
+```bash
+rustup target add aarch64-apple-darwin
+ARKE_UNPORTED=1 cargo build --release -p arke-app --bin arke
+sh packaging/macos/bundle.sh 0.14.0 arm64 target/release/arke dist
+```
+
+`packaging/macos/bundle.sh` makes `Arke.app`, a `.zip` and the `.dmg`; see its header for signing with
+your own Developer ID. The port's code is in `crates/app/src/platform/macos/` and
+`crates/platform/src/macos/`.
+
 ## FAQ
 
 <details>
@@ -202,8 +271,9 @@ an update, Arke puts the version you had back and says so; allow `arke.exe` and 
 <details>
 <summary><b>Will there be a Linux or macOS version?</b></summary>
 
-Linux is in [preview](#linux-preview). macOS comes later: a first round of research shows Arke can run
-there, but there is no date yet ([where it stands](https://github.com/Koimsurai/Arke/discussions/1314)).
+Linux is in [preview](#linux-preview). macOS has an experimental port in [this fork](#macos-preview);
+the original project's own plans for it are in its
+[discussion](https://github.com/Koimsurai/Arke/discussions/1314).
 
 </details>
 

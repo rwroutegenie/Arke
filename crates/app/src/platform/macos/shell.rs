@@ -82,14 +82,24 @@ fn sh_quote(text: &str) -> String {
     format!("'{}'", text.replace('\'', "'\\''"))
 }
 
-/// Moves `paths` to the Trash through Finder, which keeps "Put Back" working.
+/// Moves `paths` to the Trash through Finder, which keeps "Put Back" working there; Arke notes
+/// where each item came from for its own Trash page.
 fn move_to_trash(paths: &[PathBuf]) -> Result<(), ShellError> {
     for path in paths {
         let script = format!(
-            "tell application \"Finder\" to delete (POSIX file {} as alias)",
+            "tell application \"Finder\"\nset gone to delete (POSIX file {} as alias)\nreturn POSIX path of (gone as alias)\nend tell",
             applescript_string(&path.to_string_lossy())
         );
-        run("osascript", &["-e".as_ref(), script.as_ref()])?;
+        let output = Command::new("osascript").arg("-e").arg(script).output()?;
+        if !output.status.success() {
+            return Err(io_error(
+                String::from_utf8_lossy(&output.stderr).trim().to_owned(),
+            ));
+        }
+        let trashed = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+        if !trashed.is_empty() {
+            super::trash::record(trashed.trim_end_matches('/'), path);
+        }
     }
     Ok(())
 }

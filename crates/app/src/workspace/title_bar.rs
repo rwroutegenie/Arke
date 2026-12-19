@@ -281,8 +281,13 @@ impl Workspace {
             .flex_none()
             .items_center()
             .gap(theme::s_4())
-            // After the window's gap before the paper (`theme::sidebar_width`).
-            .pl(theme::s_8())
+            // After the window's gap before the paper (`theme::sidebar_width`); on macOS, after
+            // the traffic lights too.
+            .pl(if cfg!(target_os = "macos") {
+                gpui::px(72.)
+            } else {
+                theme::s_8()
+            })
             .child(crate::brand::sidebar_mark())
             .child(
                 crate::components::IconButton::new(

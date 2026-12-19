@@ -25,3 +25,16 @@ pub(crate) fn clock() -> arke_core::index_query::Clock {
         utc_offset: i64::from(utc_offset),
     }
 }
+
+/// The fonts the interface uses. Arke asks for Windows' by default, which a Mac doesn't have and
+/// its text system doesn't replace (nothing would be drawn), so the Mac's own are named here:
+/// Helvetica Neue for the interface and Menlo for monospace text, both on every Mac.
+pub(crate) fn refresh_ui_settings() {
+    let _ = crate::theme::set_system_fonts(Some("Helvetica Neue"), Some("Menlo"));
+}
+
+/// [`refresh_ui_settings`], and the animation setting applied to GPUI.
+pub(crate) fn sync_ui_settings(cx: &mut gpui::App) {
+    refresh_ui_settings();
+    cx.set_reduce_motion(!crate::motion::enabled());
+}

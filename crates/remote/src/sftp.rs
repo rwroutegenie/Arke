@@ -504,7 +504,7 @@ pub(crate) async fn read_chunk(
 /// only offers are ones the defaults leave out (a home NAS with `aes128-gcm` alone, or older
 /// Diffie-Hellman groups) still connects, and the better choices stay first.
 fn widened_preferences() -> russh::Preferred {
-    fn widen<T: PartialEq + Copy + 'static>(
+    fn widen<T: PartialEq + Clone + 'static>(
         own: &mut std::borrow::Cow<'static, [T]>,
         all: impl Iterator<Item = T>,
     ) {

@@ -519,5 +519,33 @@ fn widened_preferences() -> russh::Preferred {
     widen(&mut preferred.kex, russh::kex::ALL_KEX_ALGORITHMS.iter().map(|n| **n));
     widen(&mut preferred.cipher, russh::cipher::ALL_CIPHERS.iter().map(|n| **n));
     widen(&mut preferred.mac, russh::mac::ALL_MAC_ALGORITHMS.iter().map(|n| **n));
+    // Host keys: the modern ones first, then RSA in every hash it is signed with (older servers
+    // offer only `ssh-rsa`, no hash).
+    {
+        use russh::keys::{Algorithm, EcdsaCurve, HashAlg};
+        widen(
+            &mut preferred.key,
+            [
+                Algorithm::Ed25519,
+                Algorithm::Ecdsa {
+                    curve: EcdsaCurve::NistP256,
+                },
+                Algorithm::Ecdsa {
+                    curve: EcdsaCurve::NistP384,
+                },
+                Algorithm::Ecdsa {
+                    curve: EcdsaCurve::NistP521,
+                },
+                Algorithm::Rsa {
+                    hash: Some(HashAlg::Sha512),
+                },
+                Algorithm::Rsa {
+                    hash: Some(HashAlg::Sha256),
+                },
+                Algorithm::Rsa { hash: None },
+            ]
+            .into_iter(),
+        );
+    }
     preferred
 }

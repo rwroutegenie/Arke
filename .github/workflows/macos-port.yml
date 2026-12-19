@@ -15,7 +15,7 @@ env:
 jobs:
   check:
     name: cargo check (aarch64-apple-darwin)
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain (rust-toolchain.toml, plus the macOS target)

@@ -56,6 +56,11 @@ gpui_platform = { workspace = true, features = ["wayland", "x11"] }
 # The whole-computer search service (`arke --indexd`), as on Windows.
 arke-indexd.workspace = true
 
+# GPUI's macOS platform draws no text unless its font-kit feature is on ("gpui_macos was compiled
+# without the `font-kit` feature, so no text will be rendered").
+[target.'cfg(target_os = "macos")'.dependencies]
+gpui_platform = { workspace = true, features = ["font-kit"] }
+
 # Arke is Windows-only for now; on other targets build.rs stops with a clear message instead of
 # these failing to build (#57).
 [target.'cfg(windows)'.dependencies]

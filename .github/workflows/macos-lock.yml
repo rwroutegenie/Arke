@@ -1,0 +1,27 @@
+name: macos-lock
+
+# Brings Cargo.lock up to date after a manifest change on a machine with Cargo (the author of the
+# port has none), and hands the file back as an artifact. It only adds what is missing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lock:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Update the lock file
+        run: |
+          cargo metadata --format-version 1 --filter-platform aarch64-apple-darwin > /dev/null
+          git diff --stat Cargo.lock
+          git diff Cargo.lock | head -120
+          mkdir -p out && cp Cargo.lock out/Cargo.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cargo-lock
+          path: out/Cargo.lock

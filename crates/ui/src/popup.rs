@@ -24,6 +24,11 @@
 #[cfg(target_os = "linux")]
 mod wayland;
 
+#[cfg(target_os = "macos")]
+mod inline;
+#[cfg(target_os = "macos")]
+pub use inline::layer as inline_layer;
+
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
@@ -690,6 +695,26 @@ pub fn open(
     reads_owner: bool,
     cx: &mut App,
 ) -> Option<Rc<PopupState>> {
+    // macOS has no popup windows: the menu is drawn inside its owner (`popup/inline.rs`).
+    #[cfg(target_os = "macos")]
+    {
+        let _ = reads_owner;
+        inline::open(owner, anchor, group, content, dismiss, cx)
+    }
+    #[cfg(not(target_os = "macos"))]
+    open_window(owner, anchor, group, content, dismiss, reads_owner, cx)
+}
+
+#[cfg(not(target_os = "macos"))]
+fn open_window(
+    owner: AnyWindowHandle,
+    anchor: Anchor,
+    group: &Group,
+    content: Content,
+    dismiss: Dismiss,
+    reads_owner: bool,
+    cx: &mut App,
+) -> Option<Rc<PopupState>> {
     let (origin, owner_scale, wayland_display) = read_owner(owner, cx)?;
     // Under Wayland a submenu's popup is a child of its parent level's.
     let wayland_parent = match (wayland_display, &anchor) {
@@ -1127,10 +1152,16 @@ pub fn listener_in<T: 'static, E: ?Sized + 'static>(
     f: impl Fn(&mut T, &E, &mut Window, &mut Context<T>) + 'static,
 ) -> impl Fn(&E, &mut Window, &mut App) + 'static {
     let this = cx.weak_entity();
-    move |event, _, cx| {
+    move |event, here, cx| {
         let Some(main) = main else {
             return;
         };
+        // Inside `main` already (a menu drawn in it, no window of its own): it can't be entered
+        // again.
+        if here.window_handle() == main {
+            let _ = this.update(cx, |this, cx| f(this, event, here, cx));
+            return;
+        }
         let _ = main.update(cx, |_, window, cx| {
             this.update(cx, |this, cx| f(this, event, window, cx))
         });

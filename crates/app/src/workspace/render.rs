@@ -361,6 +361,8 @@ impl Render for Workspace {
             )
             .children(crate::frame_probe::marker())
             // Over everything else: the edges that resize the window where the system doesn't.
+            // Menus drawn inside the window, where the system has no popup windows (macOS).
+            .children(Self::inline_menus(window, cx))
             .children(crate::chrome::resize_frame(window))
             // Last, so it is what a screen reader finds at the window's bottom edge.
             .children(self.render_status_line(cx))
@@ -737,5 +739,18 @@ impl Workspace {
         // After the tabs, so it reads their layout of this frame.
         end.push(self.strip_watch(edges));
         end
+    }
+}
+
+impl Workspace {
+    /// The layer that draws the open menus inside this window on macOS; none elsewhere.
+    #[cfg(target_os = "macos")]
+    fn inline_menus(window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        Some(crate::popup::inline_layer(window, cx))
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    const fn inline_menus(_window: &mut Window, _cx: &mut Context<Self>) -> Option<AnyElement> {
+        None
     }
 }

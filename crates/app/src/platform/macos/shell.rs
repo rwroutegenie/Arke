@@ -16,6 +16,9 @@ use crate::shell::{
     ShellError, ShellMenu, Undo, WindowRef,
 };
 
+/// The clipboard's change count after Arke's last cut, if what it holds is that cut.
+static CUT_AT: parking_lot::Mutex<Option<u32>> = parking_lot::Mutex::new(None);
+
 /// The operating system's shell.
 #[derive(Default)]
 pub(crate) struct SystemShell;
@@ -220,22 +223,48 @@ impl Shell for SystemShell {
         super::file_ops::undo(self, undo, progress)
     }
 
-    fn set_clipboard_files(&self, _files: &ClipboardFiles) -> Result<u32, ShellError> {
-        Err(ShellError::Unsupported)
+    fn set_clipboard_files(&self, files: &ClipboardFiles) -> Result<u32, ShellError> {
+        let seq = arke_platform::macos::clipboard::set_files(&files.paths)
+            .ok_or_else(|| io_error("the clipboard would not take the files".to_owned()))?;
+        // Finder has no cut: the copy that was a cut is told apart by its change count.
+        *CUT_AT.lock() = files.cut.then_some(seq);
+        Ok(seq)
     }
 
     fn clipboard_files(&self) -> Result<Option<(ClipboardFiles, u32)>, ShellError> {
-        Ok(None)
+        let Some(paths) = arke_platform::macos::clipboard::files() else {
+            return Ok(None);
+        };
+        let seq = arke_platform::macos::clipboard::change_count();
+        let cut = *CUT_AT.lock() == Some(seq);
+        Ok(Some((ClipboardFiles { paths, cut }, seq)))
     }
 
-    fn clear_clipboard_if(&self, _seq: u32) {}
+    fn clear_clipboard_if(&self, seq: u32) {
+        if arke_platform::macos::clipboard::change_count() == seq {
+            arke_platform::macos::clipboard::clear();
+        }
+    }
 
     fn clipboard_seq(&self) -> u32 {
-        0
+        arke_platform::macos::clipboard::change_count()
     }
 
     fn clipboard_has_files(&self) -> bool {
-        false
+        arke_platform::macos::clipboard::has_files()
+    }
+
+    fn clipboard_has_data(&self) -> bool {
+        arke_platform::macos::clipboard::has_data()
+    }
+
+    fn clipboard_data(&self) -> Result<Option<crate::shell::ClipboardData>, ShellError> {
+        use crate::shell::ClipboardData;
+        let clipboard = arke_platform::macos::clipboard::png();
+        if let Some(png) = clipboard {
+            return Ok(Some(ClipboardData::Png(png)));
+        }
+        Ok(arke_platform::macos::clipboard::text().map(ClipboardData::Text))
     }
 
     /// Everything outside `/Volumes` is on the startup disk; volumes could be shares, so they
@@ -280,26 +309,30 @@ impl Shell for SystemShell {
             .ok_or_else(|| io_error("the PDF could not be drawn".to_owned()))
     }
 
+    /// Open With, Get Info and Open in Terminal (`menu.rs`).
     fn shell_menu(
         &self,
-        _paths: &[PathBuf],
-        _background: bool,
+        paths: &[PathBuf],
+        background: bool,
         _extended: bool,
     ) -> Result<ShellMenu, ShellError> {
-        Err(ShellError::Unsupported)
+        debug_assert!(!arke_core::fs::is_ui_thread());
+        Ok(super::menu::read(paths, background))
     }
 
     fn invoke_shell_menu(
         &self,
-        _session: u64,
-        _id: u32,
+        session: u64,
+        id: u32,
         _client_point: (i32, i32),
         _owner: Option<WindowRef>,
     ) -> Result<(), ShellError> {
-        Err(ShellError::Unsupported)
+        super::menu::invoke(session, id)
     }
 
-    fn release_shell_menu(&self, _session: u64) {}
+    fn release_shell_menu(&self, session: u64) {
+        super::menu::release(session);
+    }
 
     fn set_clipboard_text(&self, text: &str) -> Result<(), ShellError> {
         let mut child = Command::new("pbcopy").stdin(Stdio::piped()).spawn()?;

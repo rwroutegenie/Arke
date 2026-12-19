@@ -20,20 +20,20 @@ unsafe extern "C" {
     fn objc_autoreleasePoolPop(pool: *mut c_void);
 }
 
-type Object = *mut c_void;
+pub(super) type Object = *mut c_void;
 
-fn class(name: &std::ffi::CStr) -> Object {
+pub(super) fn class(name: &std::ffi::CStr) -> Object {
     // SAFETY: a NUL-terminated name; the answer is null for an unknown class.
     unsafe { objc_getClass(name.as_ptr()) }
 }
 
-fn selector(name: &std::ffi::CStr) -> Object {
+pub(super) fn selector(name: &std::ffi::CStr) -> Object {
     // SAFETY: a NUL-terminated name.
     unsafe { sel_registerName(name.as_ptr()) }
 }
 
 /// `[object selector]`.
-fn send0(object: Object, sel: &std::ffi::CStr) -> Object {
+pub(super) fn send0(object: Object, sel: &std::ffi::CStr) -> Object {
     // SAFETY: `objc_msgSend` takes the receiver and selector first; this is its signature for a
     // method with no arguments that returns an object.
     let f: unsafe extern "C" fn(Object, Object) -> Object =
@@ -43,7 +43,7 @@ fn send0(object: Object, sel: &std::ffi::CStr) -> Object {
 }
 
 /// `[object selector:arg]` with an object argument.
-fn send1(object: Object, sel: &std::ffi::CStr, arg: Object) -> Object {
+pub(super) fn send1(object: Object, sel: &std::ffi::CStr, arg: Object) -> Object {
     // SAFETY: the signature of a method with one object argument that returns an object.
     let f: unsafe extern "C" fn(Object, Object, Object) -> Object =
         unsafe { std::mem::transmute(objc_msgSend as unsafe extern "C" fn()) };
@@ -52,7 +52,7 @@ fn send1(object: Object, sel: &std::ffi::CStr, arg: Object) -> Object {
 }
 
 /// An autoreleased `NSString` with `text`; null if it has a NUL.
-fn string(text: &str) -> Object {
+pub(super) fn string(text: &str) -> Object {
     let Ok(c) = CString::new(text) else {
         return std::ptr::null_mut();
     };
@@ -102,7 +102,7 @@ fn picture(image: Object, px: u32) -> Option<Thumbnail> {
 }
 
 /// Runs `work` inside an autorelease pool.
-fn pooled<T>(work: impl FnOnce() -> T) -> T {
+pub(super) fn pooled<T>(work: impl FnOnce() -> T) -> T {
     // SAFETY: no arguments; popped below.
     let pool = unsafe { objc_autoreleasePoolPush() };
     let out = work();
@@ -135,4 +135,65 @@ pub fn type_icon(ext: &str, px: u32) -> Option<Thumbnail> {
         }
         picture(send1(workspace, c"iconForFileType:", name), px)
     })
+}
+
+/// `objc_msgSend` as a function of type `F`, which must be the signature of the method called.
+pub(super) fn send_fn<F: Copy>() -> F {
+    const { assert!(std::mem::size_of::<F>() == std::mem::size_of::<unsafe extern "C" fn()>()) };
+    let msg = objc_msgSend as unsafe extern "C" fn();
+    // SAFETY: both are function pointers of the same size (checked above); the caller gives `F`
+    // the signature of the method it calls, as `objc_msgSend` requires.
+    unsafe { std::mem::transmute_copy(&msg) }
+}
+
+/// The text of an `NSString`.
+pub(super) fn to_text(string: Object) -> Option<String> {
+    if string.is_null() {
+        return None;
+    }
+    let utf8 = send0(string, c"UTF8String").cast::<c_char>().cast_const();
+    if utf8.is_null() {
+        return None;
+    }
+    // SAFETY: a NUL-terminated string that lives as long as `string` (the pool).
+    unsafe { std::ffi::CStr::from_ptr(utf8) }
+        .to_str()
+        .ok()
+        .map(str::to_owned)
+}
+
+/// `[array count]`.
+pub(super) fn count(array: Object) -> usize {
+    let f: unsafe extern "C" fn(Object, Object) -> usize = send_fn();
+    // SAFETY: `array` is an NSArray, and `count` has this signature.
+    unsafe { f(array, selector(c"count")) }
+}
+
+/// `[array objectAtIndex:index]`.
+pub(super) fn object_at(array: Object, index: usize) -> Object {
+    let f: unsafe extern "C" fn(Object, Object, usize) -> Object = send_fn();
+    // SAFETY: `array` is an NSArray and `index` is below its count.
+    unsafe { f(array, selector(c"objectAtIndex:"), index) }
+}
+
+/// `[NSArray arrayWithObjects:count:]` of `items`.
+pub(super) fn array_of(items: &[Object]) -> Object {
+    let f: unsafe extern "C" fn(Object, Object, *const Object, usize) -> Object = send_fn();
+    // SAFETY: `items` holds `len` objects.
+    unsafe {
+        f(
+            class(c"NSArray"),
+            selector(c"arrayWithObjects:count:"),
+            items.as_ptr(),
+            items.len(),
+        )
+    }
+}
+
+/// `[NSURL fileURLWithPath:path]`.
+pub(super) fn file_url(path: &std::path::Path) -> Object {
+    let Some(text) = path.to_str() else {
+        return std::ptr::null_mut();
+    };
+    send1(class(c"NSURL"), c"fileURLWithPath:", string(text))
 }

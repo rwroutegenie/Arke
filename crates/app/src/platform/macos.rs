@@ -3,6 +3,7 @@
 //! way to modules of macOS's own, as Linux's port did.
 
 mod file_ops;
+mod menu;
 pub(crate) mod shell;
 pub(crate) mod sys;
 

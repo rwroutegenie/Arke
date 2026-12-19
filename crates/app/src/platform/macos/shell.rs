@@ -379,6 +379,38 @@ impl Shell for SystemShell {
         super::menu::release(session);
     }
 
+    fn recycle_bin(
+        &self,
+        found: &mut dyn FnMut(Vec<crate::shell::RecycledItem>) -> bool,
+    ) -> Result<(), ShellError> {
+        super::trash::list(found)
+    }
+
+    fn recycle_restore(
+        &self,
+        items: &[crate::shell::RecycledItem],
+        _owner: Option<WindowRef>,
+    ) -> Result<OpOutcome, ShellError> {
+        super::trash::put_back(items)
+    }
+
+    fn recycle_restore_to(
+        &self,
+        items: &[crate::shell::RecycledItem],
+        dest: &Path,
+        _owner: Option<WindowRef>,
+    ) -> Result<OpOutcome, ShellError> {
+        super::trash::move_to(items, dest)
+    }
+
+    fn recycle_purge(
+        &self,
+        items: &[crate::shell::RecycledItem],
+        progress: &OpProgress,
+    ) -> Result<OpOutcome, ShellError> {
+        super::trash::purge(items, progress)
+    }
+
     fn open_terminal(&self, dir: &Path) -> Result<(), ShellError> {
         run("open", &["-a".as_ref(), "Terminal".as_ref(), dir.as_os_str()])
     }

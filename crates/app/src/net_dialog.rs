@@ -183,7 +183,14 @@ impl NetDialog {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let folder = cx.new(|cx| TextInput::new(r"\\server\share", cx).key_stop());
+        let folder = cx.new(|cx| TextInput::new(
+                if cfg!(target_os = "macos") {
+                    "smb://server/share"
+                } else {
+                    r"\\server\share"
+                },
+                cx,
+            ).key_stop());
         let host = cx.new(|cx| TextInput::new(t!("net.host_hint").to_string(), cx).key_stop());
         let port = cx.new(|cx| TextInput::new("22", cx).key_stop());
         let path = cx.new(|cx| TextInput::new("/", cx).key_stop());
@@ -353,18 +360,22 @@ impl NetDialog {
             NetDialogKind::Map { .. } | NetDialogKind::RemoteLogin { .. } => {
                 let text = self.folder.read(cx).committed_text();
                 let text = text.trim().trim_matches('"').trim();
-                // smb://server/share is how a Mac says \\server\share.
-                let text = match text.get(..6).filter(|p| p.eq_ignore_ascii_case("smb://")) {
-                    Some(_) => format!("//{}", &text[6..]),
-                    None => text.to_owned(),
+                // A Mac writes smb://server/share (or //server/share); a Windows PC \\server\share.
+                let text = if text.get(..6).is_some_and(|p| p.eq_ignore_ascii_case("smb://")) {
+                    &text[6..]
+                } else {
+                    text
+                };
+                let parts: Vec<&str> = text
+                    .split(['/', '\\'])
+                    .filter(|p| !p.is_empty())
+                    .collect();
+                // On a Mac the server alone is enough: macOS asks which share.
+                let enough = if cfg!(target_os = "macos") { 1 } else { 2 };
+                if parts.len() < enough {
+                    return None;
                 }
-                .replace('/', "\\");
-                // Needs both a host and a share name.
-                let mut parts = text
-                    .strip_prefix(r"\\")?
-                    .split('\\')
-                    .filter(|p| !p.is_empty());
-                (parts.next().is_some() && parts.next().is_some()).then(|| PathBuf::from(text))
+                Some(PathBuf::from(format!("\\\\{}", parts.join("\\"))))
             }
         }
     }

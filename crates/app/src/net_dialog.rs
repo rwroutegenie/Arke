@@ -1482,8 +1482,8 @@ impl Render for NetDialog {
             .when(crate::a11y::active(), |d| {
                 d.child(crate::a11y::end_label_scope())
             })
-            // Not for a share on a Mac: it has nowhere to keep the credentials.
-            .children((!cfg!(target_os = "macos") || remote).then(|| {
+            // Not on a Mac: the credentials are kept by Windows' Credential Manager there.
+            .children((!cfg!(target_os = "macos")).then(|| {
                 Checkbox::new(
                     "net-remember",
                     t!("net.remember").into_owned(),

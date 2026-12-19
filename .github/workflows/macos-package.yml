@@ -34,7 +34,7 @@ jobs:
         run: |
           v=$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p;}' Cargo.toml | head -1)
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - name: Build (release-fast: no LTO, so it finishes sooner than a release build)
+      - name: Build with release-fast (no LTO, so it finishes sooner than a release build)
         run: cargo build --profile release-fast -p arke-app --bin arke --target aarch64-apple-darwin --locked
       - name: Package
         run: |
@@ -44,7 +44,6 @@ jobs:
         run: |
           set -eux
           ls -l dist
-          plutil -p dist/../packaging/macos/Info.plist.in >/dev/null 2>&1 || true
           hdiutil verify dist/*.dmg
           mnt=$(mktemp -d)
           hdiutil attach dist/*.dmg -mountpoint "$mnt" -nobrowse -readonly

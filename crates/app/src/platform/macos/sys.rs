@@ -1,0 +1,15 @@
+//! System queries on macOS: what is ported so far, over the stand-ins of `unported/sys.rs`, which
+//! this module passes on under the same names.
+
+pub(crate) use super::super::unported::sys::*;
+
+// The whole-computer search's change journal is FSEvents, read in this process: there is no
+// service to install, and it needs no administrator rights.
+pub(crate) use arke_platform::macos::fsevents::{
+    FsEventsJournal as SearchServiceJournal, installed as search_service_installed,
+};
+
+/// The journal is the system's own, so it is as new as Arke is.
+pub(crate) fn search_service_version() -> Option<String> {
+    Some(crate::build_info::VERSION.to_owned())
+}

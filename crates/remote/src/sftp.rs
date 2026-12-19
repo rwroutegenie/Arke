@@ -153,6 +153,7 @@ pub(crate) async fn connect(
         inactivity_timeout: None,
         keepalive_interval: Some(Duration::from_secs(30)),
         keepalive_max: 3,
+        preferred: widened_preferences(),
         ..client::Config::default()
     });
     timed(HANDSHAKE_TIMEOUT, async {
@@ -497,4 +498,26 @@ pub(crate) async fn read_chunk(
     buf: &mut [u8],
 ) -> RemoteResult<usize> {
     file.read(buf).await.map_err(lost)
+}
+
+/// russh's own preferences, with everything else it supports added after them: a server whose
+/// only offers are ones the defaults leave out (a home NAS with `aes128-gcm` alone, or older
+/// Diffie-Hellman groups) still connects, and the better choices stay first.
+fn widened_preferences() -> russh::Preferred {
+    fn widen<T: PartialEq + Copy + 'static>(
+        own: &mut std::borrow::Cow<'static, [T]>,
+        all: impl Iterator<Item = T>,
+    ) {
+        let list = own.to_mut();
+        for name in all {
+            if !list.contains(&name) {
+                list.push(name);
+            }
+        }
+    }
+    let mut preferred = russh::Preferred::default();
+    widen(&mut preferred.kex, russh::kex::ALL_KEX_ALGORITHMS.iter().map(|n| **n));
+    widen(&mut preferred.cipher, russh::cipher::ALL_CIPHERS.iter().map(|n| **n));
+    widen(&mut preferred.mac, russh::mac::ALL_MAC_ALGORITHMS.iter().map(|n| **n));
+    preferred
 }

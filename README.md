@@ -44,8 +44,8 @@ GPU-rendered, written in Rust, one small exe.</p>
 Not sure which one? Most PCs are x64. Windows and Linux files come from the original project.
 
 **macOS (Apple silicon, experimental, this fork):**
-[**arke-0.14.0-macos-arm64.dmg**](https://github.com/rwroutegenie/Arke/releases/download/v0.14.0-macos-preview.1/arke-0.14.0-macos-arm64.dmg)
-· [.zip](https://github.com/rwroutegenie/Arke/releases/download/v0.14.0-macos-preview.1/arke-0.14.0-macos-arm64.zip)
+[**arke-0.14.0-macos-arm64.dmg**](https://github.com/rwroutegenie/Arke/releases/download/v0.14.0-macos-preview.2/arke-0.14.0-macos-arm64.dmg)
+· [.zip](https://github.com/rwroutegenie/Arke/releases/download/v0.14.0-macos-preview.2/arke-0.14.0-macos-arm64.zip)
 · [How to open it](#macos-preview)
 
 [All releases](https://github.com/Koimsurai/Arke/releases) · [macOS releases (this fork)](https://github.com/rwroutegenie/Arke/releases) · [Scoop](#install) · [Linux preview](#linux-preview) · [macOS preview](#macos-preview)
@@ -187,16 +187,17 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 ### macOS preview
 
 This fork adds a macOS port of Arke, for **Apple silicon Macs (M1 or later)** on macOS 12 or later.
-It is an early preview: it builds and starts, but most of it hasn't been tried on a real Mac yet, so
+It is an early preview: it opens and browses folders on the one Mac it has been tried on, but most of it hasn't been tried on a real Mac yet, so
 expect rough edges and please [open an issue](https://github.com/rwroutegenie/Arke/issues) for what breaks.
 
 **Install**
 
-1. Download [`arke-0.14.0-macos-arm64.dmg`](https://github.com/rwroutegenie/Arke/releases/download/v0.14.0-macos-preview.1/arke-0.14.0-macos-arm64.dmg)
+1. Download [`arke-0.14.0-macos-arm64.dmg`](https://github.com/rwroutegenie/Arke/releases/download/v0.14.0-macos-preview.2/arke-0.14.0-macos-arm64.dmg)
    (check it against the `.sha256` file on the release page).
 2. Open it and drag **Arke** onto **Applications**.
 3. The app isn't notarized by Apple, so macOS blocks a downloaded copy. Run this once, then open Arke
-   normally (or right-click it and choose **Open**):
+   normally (or open System Settings › Privacy & Security and choose **Open Anyway**; on macOS 15 and
+   later right-click › Open no longer works):
 
    ```bash
    xattr -dr com.apple.quarantine /Applications/Arke.app
@@ -220,6 +221,7 @@ Give it **Full Disk Access** in System Settings › Privacy & Security for searc
 - Opening a second window from a second launch (single-instance handoff), and "Open folders in Arke"
   for Finder
 - Video playback, drag-out to other apps, the Share sheet, Finder's Services menu
+- Some wording and keys are still Windows': "Recycle Bin" for the Trash, "This PC", Ctrl instead of Cmd
 - Menu labels added for macOS are English only; Settings still mentions a search service to install
 - Intel Macs, an Apple Developer ID signature and notarization, and in-app updates
 

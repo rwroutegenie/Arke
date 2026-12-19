@@ -5,3 +5,6 @@ pub(crate) use arke_platform::hotkey::{Chord, HotkeyError};
 
 #[cfg(windows)]
 pub(crate) use super::windows::hotkey::register;
+
+#[cfg(target_os = "macos")]
+pub(crate) use arke_platform::macos::hotkey::register;

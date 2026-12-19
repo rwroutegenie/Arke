@@ -6,6 +6,7 @@ mod file_ops;
 mod menu;
 pub(crate) mod shell;
 pub(crate) mod sys;
+pub(crate) mod tray;
 
-pub(crate) use super::unported::{Extraction, SharedTexture, VirtualDrop, http, takeover, tray};
+pub(crate) use super::unported::{Extraction, SharedTexture, VirtualDrop, http, takeover};
 pub(crate) use shell::SystemShell;

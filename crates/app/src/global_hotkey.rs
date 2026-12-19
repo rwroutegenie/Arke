@@ -36,7 +36,7 @@ pub(crate) trait Backend {
 pub(crate) struct SystemBackend;
 
 impl Backend for SystemBackend {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     fn register(
         &self,
         chord: &Chord,
@@ -45,7 +45,7 @@ impl Backend for SystemBackend {
         crate::platform::hotkey::register(chord, presses).map(|r| Box::new(r) as Box<dyn Any>)
     }
 
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "macos")))]
     fn register(&self, _: &Chord, _: flume::Sender<()>) -> Result<Box<dyn Any>, HotkeyError> {
         Err(HotkeyError::Unsupported)
     }

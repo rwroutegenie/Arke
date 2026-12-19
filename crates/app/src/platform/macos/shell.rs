@@ -13,11 +13,27 @@ use rust_i18n::t;
 
 use crate::shell::{
     ClipboardFiles, FileOp, KnownFolder, OpOutcome, OpProgress, Place, PlaceKind, SettledOp, Shell,
-    ShellError, ShellMenu, Undo, WindowRef,
+    ShellError, ShellMenu, Undo, WallClock, WindowRef, short_time_text,
 };
 
 /// The clipboard's change count after Arke's last cut, if what it holds is that cut.
 static CUT_AT: parking_lot::Mutex<Option<u32>> = parking_lot::Mutex::new(None);
+
+/// `time` on the local clock; `None` before 1970 or out of the C library's range.
+fn local(time: SystemTime) -> Option<arke_platform::macos::time::LocalTime> {
+    let secs = time.duration_since(UNIX_EPOCH).ok()?.as_secs();
+    arke_platform::macos::time::local_time(i64::try_from(secs).ok()?)
+}
+
+const fn wall(t: arke_platform::macos::time::LocalTime) -> WallClock {
+    WallClock {
+        year: t.year as i64,
+        month: t.month,
+        day: t.day,
+        hour: t.hour,
+        minute: t.minute,
+    }
+}
 
 /// The operating system's shell.
 #[derive(Default)]
@@ -163,7 +179,31 @@ impl Shell for SystemShell {
     }
 
     fn format_time(&self, time: SystemTime) -> String {
-        utc_text(time)
+        local(time).map_or_default(|t| {
+            format!(
+                "{:04}-{:02}-{:02} {:02}:{:02}",
+                t.year, t.month, t.day, t.hour, t.minute
+            )
+        })
+    }
+
+    fn format_time_short(&self, time: SystemTime) -> String {
+        let (Some(then), Some(now)) = (local(time), local(SystemTime::now())) else {
+            return String::new();
+        };
+        short_time_text(wall(then), wall(now), |_| None)
+    }
+
+    fn local_parts(&self, time: SystemTime) -> Option<[u16; 6]> {
+        let t = local(time)?;
+        Some([
+            u16::try_from(t.year).ok()?,
+            u16::try_from(t.month).ok()?,
+            u16::try_from(t.day).ok()?,
+            u16::try_from(t.hour).ok()?,
+            u16::try_from(t.minute).ok()?,
+            u16::try_from(t.second).ok()?,
+        ])
     }
 
     fn file_op(&self, op: &FileOp, _owner: Option<WindowRef>) -> Result<OpOutcome, ShellError> {
@@ -356,22 +396,4 @@ impl Shell for SystemShell {
     fn decode_ansi(&self, bytes: &[u8]) -> String {
         String::from_utf8_lossy(bytes).into_owned()
     }
-}
-
-/// `time` as `YYYY-MM-DD HH:MM` in UTC (the local time zone isn't read yet); empty before 1970.
-fn utc_text(time: SystemTime) -> String {
-    let Some(secs) = time
-        .duration_since(UNIX_EPOCH)
-        .ok()
-        .and_then(|since| i64::try_from(since.as_secs()).ok())
-    else {
-        return String::new();
-    };
-    let (year, month, day) = arke_core::time::civil_from_days(secs.div_euclid(86_400));
-    let of_day = secs.rem_euclid(86_400);
-    format!(
-        "{year:04}-{month:02}-{day:02} {:02}:{:02}",
-        of_day / 3600,
-        of_day % 3600 / 60
-    )
 }

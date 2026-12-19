@@ -13,3 +13,15 @@ pub(crate) use arke_platform::macos::fsevents::{
 pub(crate) fn search_service_version() -> Option<String> {
     Some(crate::build_info::VERSION.to_owned())
 }
+
+/// The current time and the local time zone's offset, for date filters in global search.
+pub(crate) fn clock() -> arke_core::index_query::Clock {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX));
+    let utc_offset = arke_platform::macos::time::local_time(now).map_or(0, |t| t.utc_offset);
+    arke_core::index_query::Clock {
+        now,
+        utc_offset: i64::from(utc_offset),
+    }
+}

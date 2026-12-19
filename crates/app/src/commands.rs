@@ -611,11 +611,17 @@ fn display_with(chord: &str, map: impl FnOnce(Keystroke) -> KeybindingKeystroke)
     let key = map(key);
     let mut out = String::new();
     let m = *key.modifiers();
+    // On a Mac the Command key stands where Control does (gpui's window.rs), written as Mac keys are.
+    let names = if cfg!(target_os = "macos") {
+        ["\u{2318}", "\u{2325}", "Win+", "\u{21e7}"]
+    } else {
+        ["Ctrl+", "Alt+", "Win+", "Shift+"]
+    };
     for (on, name) in [
-        (m.control, "Ctrl+"),
-        (m.alt, "Alt+"),
-        (m.platform, "Win+"),
-        (m.shift, "Shift+"),
+        (m.control, names[0]),
+        (m.alt, names[1]),
+        (m.platform, names[2]),
+        (m.shift, names[3]),
     ] {
         if on {
             out.push_str(name);

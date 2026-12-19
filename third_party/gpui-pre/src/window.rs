@@ -6303,6 +6303,10 @@ impl Window {
             self.refresh();
         }
 
+        // Arke (macOS): Command does what Control does on Windows (copy, select all, multi-select).
+        #[cfg(target_os = "macos")]
+        let event = command_as_control(event);
+
         // Handlers may set this to false by calling `stop_propagation`.
         cx.propagate_event = true;
         // Handlers may set this to true by calling `prevent_default`.
@@ -11359,4 +11363,29 @@ mod inspector_tests {
         })
         .expect("closed inspector has no bookkeeping and no style overrides");
     }
+}
+
+/// Arke (macOS): the Command key reported as Control, so every Ctrl shortcut and Ctrl-click of
+/// the app answers to the key Mac users press.
+#[cfg(target_os = "macos")]
+fn command_as_control(mut event: PlatformInput) -> PlatformInput {
+    fn swap(modifiers: &mut Modifiers) {
+        if modifiers.platform {
+            modifiers.control = true;
+            modifiers.platform = false;
+        }
+    }
+    match &mut event {
+        PlatformInput::KeyDown(e) => swap(&mut e.keystroke.modifiers),
+        PlatformInput::KeyUp(e) => swap(&mut e.keystroke.modifiers),
+        PlatformInput::ModifiersChanged(e) => swap(&mut e.modifiers),
+        PlatformInput::MouseDown(e) => swap(&mut e.modifiers),
+        PlatformInput::MouseUp(e) => swap(&mut e.modifiers),
+        PlatformInput::MousePressure(e) => swap(&mut e.modifiers),
+        PlatformInput::MouseMove(e) => swap(&mut e.modifiers),
+        PlatformInput::MouseExited(e) => swap(&mut e.modifiers),
+        PlatformInput::Scroll(e) => swap(&mut e.modifiers),
+        _ => {}
+    }
+    event
 }

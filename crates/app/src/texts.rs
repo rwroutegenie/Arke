@@ -95,6 +95,37 @@ fn language(locale: &str) -> Option<&'static [&'static str]> {
 /// The interface texts, for `t!`.
 pub(crate) struct Packed;
 
+/// On a Mac the English texts say what a Mac calls things: the Trash, Finder, This Mac, Get Info.
+/// Other languages keep Windows' words for now.
+#[cfg(target_os = "macos")]
+fn mac_words<'a>(locale: &str, text: &'a str) -> Cow<'a, str> {
+    if !locale.starts_with("en") {
+        return Cow::Borrowed(text);
+    }
+    if text == "Properties" {
+        return Cow::Borrowed("Get Info");
+    }
+    const WORDS: [(&str, &str); 3] = [
+        ("Windows File Explorer", "Finder"),
+        ("Recycle Bin", "Trash"),
+        ("This PC", "This Mac"),
+    ];
+    if WORDS.iter().any(|(from, _)| text.contains(from)) {
+        let mut out = text.to_owned();
+        for (from, to) in WORDS {
+            out = out.replace(from, to);
+        }
+        Cow::Owned(out)
+    } else {
+        Cow::Borrowed(text)
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+const fn mac_words<'a>(_locale: &str, text: &'a str) -> Cow<'a, str> {
+    Cow::Borrowed(text)
+}
+
 impl rust_i18n::Backend for Packed {
     fn available_locales(&self) -> Vec<Cow<'_, str>> {
         LANGUAGES
@@ -105,7 +136,7 @@ impl rust_i18n::Backend for Packed {
 
     fn translate(&self, locale: &str, key: &str) -> Option<Cow<'_, str>> {
         let texts = language(locale)?;
-        shown(texts, *places().get(key)?).map(Cow::Borrowed)
+        shown(texts, *places().get(key)?).map(|text| mac_words(locale, text))
     }
 
     /// Every text but the Linux wordings, which show in place of the keys they belong to.
@@ -116,7 +147,7 @@ impl rust_i18n::Backend for Packed {
                 .iter()
                 .filter(|(key, _)| !key.ends_with(LINUX_SUFFIX))
                 .filter_map(|(key, at)| Some((*key, shown(texts, *at)?)))
-                .map(|(key, text)| (Cow::Borrowed(key), Cow::Borrowed(text)))
+                .map(|(key, text)| (Cow::Borrowed(key), mac_words(locale, text)))
                 .collect(),
         )
     }

@@ -71,10 +71,49 @@ fn applescript_string(text: &str) -> String {
     out
 }
 
-/// Unmounts the volume at `root`.
+/// The programs that have something open on the volume at `root`.
+fn holders(root: &Path) -> Vec<String> {
+    let Ok(out) = Command::new("lsof").arg("-w").arg("-Fc").arg("--").arg(root).output() else {
+        return Vec::new();
+    };
+    let mut names: Vec<String> = String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .filter_map(|l| l.strip_prefix('c').map(str::to_owned))
+        .collect();
+    names.sort();
+    names.dedup();
+    names
+}
+
+/// Unmounts the volume at `root`. A volume that is busy is tried again for a moment, as Arke's own
+/// watchers and readers let go of it; if only Arke is left holding it, it is unmounted anyway, and
+/// if another program is, that one is named.
 fn unmount(root: &Path) -> Result<(), ShellError> {
-    run("diskutil", &["unmount".as_ref(), root.as_os_str()])
-        .or_else(|_| run("umount", &[root.as_os_str()]))
+    let mut last = None;
+    for attempt in 0..3 {
+        if attempt > 0 {
+            std::thread::sleep(std::time::Duration::from_millis(700));
+        }
+        match run("diskutil", &["unmount".as_ref(), root.as_os_str()])
+            .or_else(|_| run("umount", &[root.as_os_str()]))
+        {
+            Ok(()) => return Ok(()),
+            Err(e) => last = Some(e),
+        }
+    }
+    let others: Vec<String> = holders(root)
+        .into_iter()
+        .filter(|name| !name.eq_ignore_ascii_case("arke"))
+        .collect();
+    if others.is_empty() {
+        return run("diskutil", &["unmount".as_ref(), "force".as_ref(), root.as_os_str()]);
+    }
+    let _ = last;
+    Err(io_error(format!(
+        "{} is in use by {}",
+        root.display(),
+        others.join(", ")
+    )))
 }
 
 /// `text` for a POSIX shell, in single quotes.

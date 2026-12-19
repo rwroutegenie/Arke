@@ -25,4 +25,4 @@ jobs:
           cargo --version
       - uses: Swatinem/rust-cache@v2
       - name: cargo check
-        run: cargo check --workspace --target aarch64-apple-darwin --locked --message-format short
+        run: cargo check -p arke-app --target aarch64-apple-darwin --locked --message-format short

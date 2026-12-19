@@ -1,0 +1,65 @@
+name: macos-package
+
+# Builds Arke.app, a .zip and a .dmg for Apple silicon on the fork while the port is written.
+on:
+  push:
+    branches: [macos-port]
+    paths:
+      - "packaging/macos/**"
+      - ".github/workflows/macos-package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ARKE_UNPORTED: "1"
+  CARGO_PROFILE_RELEASE_FAST_DEBUG: line-tables-only
+
+jobs:
+  package:
+    name: package (aarch64-apple-darwin)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: package
+      - name: Version
+        id: version
+        run: |
+          v=$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p;}' Cargo.toml | head -1)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Build (release-fast: no LTO, so it finishes sooner than a release build)
+        run: cargo build --profile release-fast -p arke-app --bin arke --target aarch64-apple-darwin --locked
+      - name: Package
+        run: |
+          sh packaging/macos/bundle.sh "${{ steps.version.outputs.version }}" arm64 \
+            target/aarch64-apple-darwin/release-fast/arke dist
+      - name: Check the package
+        run: |
+          set -eux
+          ls -l dist
+          plutil -p dist/../packaging/macos/Info.plist.in >/dev/null 2>&1 || true
+          hdiutil verify dist/*.dmg
+          mnt=$(mktemp -d)
+          hdiutil attach dist/*.dmg -mountpoint "$mnt" -nobrowse -readonly
+          ls -l "$mnt"
+          codesign --verify --deep --strict "$mnt/Arke.app"
+          codesign -dv "$mnt/Arke.app" 2>&1 | head -5
+          plutil -p "$mnt/Arke.app/Contents/Info.plist" | head -12
+          file "$mnt/Arke.app/Contents/MacOS/arke"
+          # Starts, and says what it is, without a window.
+          "$mnt/Arke.app/Contents/MacOS/arke" --version
+          hdiutil detach "$mnt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arke-macos-arm64
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*.sha256

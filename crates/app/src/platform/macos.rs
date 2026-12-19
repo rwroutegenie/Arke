@@ -2,6 +2,7 @@
 //! everything else, under the same names. As more is ported, the stand-ins taken from there give
 //! way to modules of macOS's own, as Linux's port did.
 
+mod file_ops;
 pub(crate) mod shell;
 
 pub(crate) use super::unported::{Extraction, SharedTexture, VirtualDrop, http, sys, takeover, tray};

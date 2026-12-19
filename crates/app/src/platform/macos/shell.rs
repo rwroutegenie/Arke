@@ -192,7 +192,7 @@ impl Shell for SystemShell {
                     .create_new(true)
                     .open(parent.join(name))?;
             }
-            // Copy and move go through `file_op_settled`, not ported yet.
+            // Copy and move go through `file_op_settled`.
             FileOp::Copy { .. } | FileOp::Move { .. } => return Err(ShellError::Unsupported),
         }
         Ok(OpOutcome::Done)
@@ -200,11 +200,24 @@ impl Shell for SystemShell {
 
     fn file_op_settled(
         &self,
-        _op: &SettledOp,
+        op: &SettledOp,
         _owner: Option<WindowRef>,
-        _progress: &Arc<OpProgress>,
+        progress: &Arc<OpProgress>,
     ) -> (Result<OpOutcome, ShellError>, Option<Undo>) {
-        (Err(ShellError::Unsupported), None)
+        super::file_ops::run_settled(self, op, progress)
+    }
+
+    fn undo(&self, undo: &Undo, _owner: Option<WindowRef>) -> Result<OpOutcome, ShellError> {
+        super::file_ops::undo(self, undo, &Arc::new(OpProgress::default()))
+    }
+
+    fn undo_tracked(
+        &self,
+        undo: &Undo,
+        _owner: Option<WindowRef>,
+        progress: &Arc<OpProgress>,
+    ) -> Result<OpOutcome, ShellError> {
+        super::file_ops::undo(self, undo, progress)
     }
 
     fn set_clipboard_files(&self, _files: &ClipboardFiles) -> Result<u32, ShellError> {

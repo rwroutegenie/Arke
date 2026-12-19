@@ -71,6 +71,12 @@ fn applescript_string(text: &str) -> String {
     out
 }
 
+/// Unmounts the volume at `root`.
+fn unmount(root: &Path) -> Result<(), ShellError> {
+    run("diskutil", &["unmount".as_ref(), root.as_os_str()])
+        .or_else(|_| run("umount", &[root.as_os_str()]))
+}
+
 /// `text` for a POSIX shell, in single quotes.
 fn sh_quote(text: &str) -> String {
     format!("'{}'", text.replace('\'', "'\\''"))
@@ -127,6 +133,40 @@ fn folder_places(home: &Path) -> Vec<Place> {
     places
 }
 
+/// Where network shares (SMB, NFS, AFP, WebDAV) are mounted, as `mount` lists them; read again
+/// after a few seconds, since the list is asked for often.
+fn network_mounts() -> Vec<PathBuf> {
+    static CACHE: parking_lot::Mutex<Option<(std::time::Instant, Vec<PathBuf>)>> =
+        parking_lot::Mutex::new(None);
+    let mut cache = CACHE.lock();
+    if let Some((at, mounts)) = cache.as_ref()
+        && at.elapsed() < std::time::Duration::from_secs(3)
+    {
+        return mounts.clone();
+    }
+    let mounts: Vec<PathBuf> = Command::new("mount")
+        .output()
+        .map(|out| {
+            String::from_utf8_lossy(&out.stdout)
+                .lines()
+                .filter_map(|line| {
+                    let (_, rest) = line.split_once(" on ")?;
+                    let (point, info) = rest.rsplit_once(" (")?;
+                    let kind = info.split(',').next()?.trim();
+                    matches!(kind, "smbfs" | "nfs" | "afpfs" | "webdav" | "cifs")
+                        .then(|| PathBuf::from(point))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    *cache = Some((std::time::Instant::now(), mounts.clone()));
+    mounts
+}
+
+fn is_network_path(path: &Path) -> bool {
+    network_mounts().iter().any(|m| path.starts_with(m))
+}
+
 /// The startup volume and what is mounted under `/Volumes`.
 fn drive_places() -> Vec<Place> {
     let mut places = vec![Place {
@@ -150,11 +190,12 @@ fn drive_places() -> Vec<Place> {
             let label = path
                 .file_name()
                 .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+            let remote = is_network_path(&path);
             places.push(Place {
                 label,
                 path,
                 kind: PlaceKind::Drive {
-                    remote: false,
+                    remote,
                     space: None,
                 },
             });
@@ -315,7 +356,7 @@ impl Shell for SystemShell {
     /// Everything outside `/Volumes` is on the startup disk; volumes could be shares, so they
     /// aren't counted until their file system is read.
     fn is_local_disk(&self, path: &Path) -> bool {
-        !path.starts_with("/Volumes")
+        !path.starts_with("/Volumes") || !is_network_path(path)
     }
 
     fn is_fixed_disk(&self, path: &Path) -> bool {
@@ -511,7 +552,17 @@ impl Shell for SystemShell {
     }
 
     fn eject_drive(&self, root: &Path) -> Result<(), ShellError> {
+        if is_network_path(root) {
+            return unmount(root);
+        }
         run("diskutil", &["eject".as_ref(), root.as_os_str()])
+            .or_else(|_| run("diskutil", &["unmount".as_ref(), root.as_os_str()]))
+            .or_else(|_| unmount(root))
+    }
+
+    /// Disconnects a share.
+    fn net_disconnect(&self, drive: &Path) -> Result<(), ShellError> {
+        unmount(drive)
     }
 
     fn ejects_with_windows(&self) -> bool {

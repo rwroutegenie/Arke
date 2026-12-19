@@ -606,15 +606,6 @@ impl Explorer {
         if targets.iter().any(|(path, _)| outside(path)) {
             return;
         }
-        // macOS: Finder's Get Info.
-        if cfg!(target_os = "macos") {
-            let paths: Vec<PathBuf> = targets.into_iter().map(|(p, _)| p).collect();
-            let shell = Arc::clone(&self.services.shell);
-            spawn_thread("get-info", move || {
-                let _ = shell.show_properties(&paths, None);
-            });
-            return;
-        }
         let services = self.services.clone();
         // Opened once the menu or key press that asked for it is done with this window.
         cx.defer(move |cx| {

@@ -200,7 +200,10 @@ impl NetDialog {
             .collect();
         let letter = match &kind {
             // Pick from the end (Z, Y, ...) like Windows does.
-            NetDialogKind::Map { letters } => letters.last().copied(),
+            // A Mac mounts a share under /Volumes: no letter.
+            NetDialogKind::Map { letters } => {
+                letters.last().copied().filter(|_| !cfg!(target_os = "macos"))
+            }
             _ => None,
         };
         let mut protocol = Protocol::Smb;
@@ -349,7 +352,13 @@ impl NetDialog {
             NetDialogKind::Login { share } => Some(share.clone()),
             NetDialogKind::Map { .. } | NetDialogKind::RemoteLogin { .. } => {
                 let text = self.folder.read(cx).committed_text();
-                let text = text.trim().trim_matches('"').trim().replace('/', "\\");
+                let text = text.trim().trim_matches('"').trim();
+                // smb://server/share is how a Mac says \\server\share.
+                let text = match text.get(..6).filter(|p| p.eq_ignore_ascii_case("smb://")) {
+                    Some(_) => format!("//{}", &text[6..]),
+                    None => text.to_owned(),
+                }
+                .replace('/', "\\");
                 // Needs both a host and a share name.
                 let mut parts = text
                     .strip_prefix(r"\\")?
@@ -455,7 +464,9 @@ impl NetDialog {
         cx.notify();
         // No letter: the share is kept as a network location, which Windows lists under
         // Network by its name, and signs in to with the credentials it keeps (#1291).
-        let locate = matches!(self.kind, NetDialogKind::Map { .. }) && self.letter.is_none();
+        let locate = matches!(self.kind, NetDialogKind::Map { .. })
+            && self.letter.is_none()
+            && !cfg!(target_os = "macos");
         let shell = Arc::clone(&self.shell);
         let (tx, rx) = flume::bounded(1);
         crate::explorer::spawn_thread("net-connect", move || {
@@ -1128,8 +1139,10 @@ impl NetDialog {
             .when(is_map, |d| {
                 d.child(label(t!("net.folder").into_owned()))
                     .child(field(&self.folder, window, cx))
-                    .child(label(t!("net.letter").into_owned()))
-                    .child(self.render_letters(cx))
+                    .when(!cfg!(target_os = "macos"), |d| {
+                        d.child(label(t!("net.letter").into_owned()))
+                            .child(self.render_letters(cx))
+                    })
             })
             .child(label(if is_map {
                 t!("net.user_optional").into_owned()
@@ -1428,7 +1441,7 @@ impl Render for NetDialog {
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.submit(cx))),
         )
         .danger(ok_danger)
-        .when(is_map && !remote, |d| {
+        .when(is_map && !remote && !cfg!(target_os = "macos"), |d| {
             d.child(
                 Link::new("net-system-dialog", t!("net.use_system").into_owned())
                     .key_stop()
@@ -1458,7 +1471,8 @@ impl Render for NetDialog {
             .when(crate::a11y::active(), |d| {
                 d.child(crate::a11y::end_label_scope())
             })
-            .child(
+            // Not for a share on a Mac: it has nowhere to keep the credentials.
+            .children((!cfg!(target_os = "macos") || remote).then(|| {
                 Checkbox::new(
                     "net-remember",
                     t!("net.remember").into_owned(),
@@ -1470,8 +1484,8 @@ impl Render for NetDialog {
                         this.remember = want;
                         cx.notify();
                     });
-                }),
-            )
+                })
+            }))
             .children(self.render_host_key())
             .children(self.render_insecure())
             .children(self.render_redirect())

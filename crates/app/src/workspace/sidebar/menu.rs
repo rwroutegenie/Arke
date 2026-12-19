@@ -344,6 +344,9 @@ pub(super) const fn menu_checked(action: &SidebarAction) -> bool {
 
 /// Whether `path` is the drive Windows runs from (`%SystemDrive%`).
 fn is_system_drive(path: &Path) -> bool {
+    if cfg!(target_os = "macos") {
+        return std::fs::canonicalize(path).is_ok_and(|p| p == Path::new("/"));
+    }
     std::env::var("SystemDrive").is_ok_and(|d| {
         path.to_string_lossy()
             .trim_end_matches('\\')
@@ -656,10 +659,13 @@ impl Workspace {
                         SidebarAction::FormatDrive(place.clone()),
                     ));
                 }
-                items.push(row(
-                    t!("menu.disk_cleanup"),
-                    SidebarAction::DiskCleanup(place.clone()),
-                ));
+                // Windows' Disk Cleanup has no Mac counterpart.
+                if !cfg!(target_os = "macos") {
+                    items.push(row(
+                        t!("menu.disk_cleanup"),
+                        SidebarAction::DiskCleanup(place.clone()),
+                    ));
+                }
             }
             if mapped || net_place {
                 items.push(row(

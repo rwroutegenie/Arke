@@ -102,8 +102,25 @@ fn mac_words<'a>(locale: &str, text: &'a str) -> Cow<'a, str> {
     if !locale.starts_with("en") {
         return Cow::Borrowed(text);
     }
-    if text == "Properties" {
-        return Cow::Borrowed("Get Info");
+    // Whole texts the Windows wording of which makes no sense on a Mac.
+    const SAYS: [(&str, &str); 5] = [
+        (
+            "Add a shared folder, with its own drive letter or without one",
+            "Connect to a shared folder (SMB) on a server or another computer",
+        ),
+        (
+            "User name (leave empty to use your Windows account)",
+            "User name (leave empty to be asked, or to join as a guest)",
+        ),
+        (
+            "Enter a shared folder, like \\\\server\\share",
+            "Enter a shared folder, like smb://server/share",
+        ),
+        ("Format…", "Erase…"),
+        ("Disk Cleanup", "Disk Utility"),
+    ];
+    if let Some((_, to)) = SAYS.iter().find(|(from, _)| *from == text) {
+        return Cow::Borrowed(to);
     }
     const WORDS: [(&str, &str); 3] = [
         ("Windows File Explorer", "Finder"),

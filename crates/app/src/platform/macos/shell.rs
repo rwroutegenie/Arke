@@ -447,15 +447,6 @@ impl Shell for SystemShell {
         Ok(true)
     }
 
-    /// Get Info, Finder's Properties.
-    fn show_properties(
-        &self,
-        paths: &[PathBuf],
-        _owner: Option<WindowRef>,
-    ) -> Result<(), ShellError> {
-        super::menu::get_info(paths)
-    }
-
     fn create_shortcuts(
         &self,
         sources: &[PathBuf],
@@ -493,6 +484,55 @@ impl Shell for SystemShell {
 
     fn ejects_with_windows(&self) -> bool {
         false
+    }
+
+    /// A volume under /Volumes other than the startup disk.
+    fn is_ejectable(&self, root: &Path) -> bool {
+        root.starts_with("/Volumes")
+            && std::fs::canonicalize(root).is_ok_and(|p| p != Path::new("/"))
+    }
+
+    /// Erasing a disk is Disk Utility's.
+    fn format_drive(&self, _root: &Path, _owner: Option<WindowRef>) -> Result<(), ShellError> {
+        run("open", &["-a".as_ref(), "Disk Utility".as_ref()])
+    }
+
+    /// Mounts an SMB share the way Finder's Connect to Server does; it appears in /Volumes.
+    fn net_connect(&self, request: &crate::shell::NetConnect) -> Result<Option<u32>, ShellError> {
+        let text = request.share.to_string_lossy().replace('\\', "/");
+        let address = format!("smb://{}", text.trim_start_matches('/'));
+        let mut script = format!("mount volume {}", applescript_string(&address));
+        if let Some((user, password)) = &request.credentials {
+            script.push_str(&format!(
+                " as user name {} with password {}",
+                applescript_string(user),
+                applescript_string(password)
+            ));
+        }
+        // The script goes in on stdin, so a password is never on a command line.
+        let mut child = Command::new("osascript")
+            .arg("-")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()?;
+        if let Some(mut stdin) = child.stdin.take() {
+            stdin.write_all(script.as_bytes())?;
+        }
+        let output = child.wait_with_output()?;
+        if output.status.success() {
+            Ok(None)
+        } else {
+            let text = String::from_utf8_lossy(&output.stderr);
+            // "execution error: ... (-1)": the part before the code.
+            let reason = text
+                .split("execution error:")
+                .nth(1)
+                .unwrap_or(&text)
+                .trim()
+                .to_owned();
+            Err(io_error(reason))
+        }
     }
 
     fn disk_spaces(&self, roots: &[PathBuf]) -> Vec<(PathBuf, (u64, u64))> {

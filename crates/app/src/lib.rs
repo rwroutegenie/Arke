@@ -526,6 +526,15 @@ fn app_main(mut args: Args) {
     let app = application()
         .with_assets(Assets)
         .with_quit_mode(QuitMode::Explicit);
+    // Folders and files the system hands to Arke arrive before any window exists.
+    #[cfg(target_os = "macos")]
+    let url_rx = {
+        let (tx, rx) = flume::unbounded::<Vec<String>>();
+        app.on_open_urls(move |urls| {
+            let _ = tx.send(urls);
+        });
+        rx
+    };
     app.run(move |cx: &mut App| {
         if elevated && !resident {
             cx.set_global(explorer::AdminAlone);
@@ -627,7 +636,7 @@ fn app_main(mut args: Args) {
         #[cfg(target_os = "macos")]
         if bench.is_none() {
             open_with_option_e(cx, services.clone());
-            open_urls_from_system(cx, services.clone());
+            open_urls_from_system(cx, services.clone(), url_rx.clone());
         }
         // The shell registration follows the setting in every process that is running, resident
         // or not; only the resident Arke decides whether the folder verbs call it.
@@ -771,11 +780,7 @@ fn open_with_option_e(cx: &mut gpui::App, services: Services) {
 /// Folders (and files, shown in their folder) the system hands to Arke: `open` on a folder while
 /// Arke is the folder handler, a drop on its Dock icon, "Open With".
 #[cfg(target_os = "macos")]
-fn open_urls_from_system(cx: &mut gpui::App, services: Services) {
-    let (tx, rx) = flume::unbounded::<Vec<String>>();
-    cx.on_open_urls(move |urls| {
-        let _ = tx.send(urls);
-    });
+fn open_urls_from_system(cx: &mut gpui::App, services: Services, rx: flume::Receiver<Vec<String>>) {
     cx.spawn(async move |cx| {
         while let Ok(urls) = rx.recv_async().await {
             cx.update(|cx| {

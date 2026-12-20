@@ -217,6 +217,39 @@ fn is_network_path(path: &Path) -> bool {
 }
 
 /// The startup volume and what is mounted under `/Volumes`.
+/// The folders the sync clients keep: OneDrive, Dropbox, Google Drive and the like live under
+/// `~/Library/CloudStorage` (a link to the one in the home folder, if any, is the same place).
+fn cloud_places() -> Vec<Place> {
+    let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else {
+        return Vec::new();
+    };
+    let mut roots: Vec<PathBuf> = std::fs::read_dir(home.join("Library/CloudStorage"))
+        .map(|read| read.filter_map(Result::ok).map(|e| e.path()).collect())
+        .unwrap_or_default();
+    roots.sort();
+    for legacy in ["Dropbox", "OneDrive"] {
+        roots.push(home.join(legacy));
+    }
+    let mut places: Vec<Place> = Vec::new();
+    for root in roots {
+        let Ok(real) = std::fs::canonicalize(&root) else {
+            continue;
+        };
+        if !real.is_dir() || places.iter().any(|p| p.path == real) {
+            continue;
+        }
+        let name = real
+            .file_name()
+            .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+        places.push(Place {
+            label: name.replacen('-', " - ", 1),
+            path: real,
+            kind: PlaceKind::Cloud,
+        });
+    }
+    places
+}
+
 fn drive_places() -> Vec<Place> {
     let mut places = vec![Place {
         label: "Macintosh HD".to_owned(),
@@ -259,6 +292,7 @@ impl Shell for SystemShell {
             .map(PathBuf::from)
             .map(|home| folder_places(&home))
             .unwrap_or_default();
+        places.extend(cloud_places());
         places.extend(drive_places());
         places
     }

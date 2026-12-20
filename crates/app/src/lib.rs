@@ -623,6 +623,11 @@ fn app_main(mut args: Args) {
                 cx,
             );
         }
+        // ⌥E opens Arke from any program, on a Mac, where Win+E has no counterpart.
+        #[cfg(target_os = "macos")]
+        if bench.is_none() {
+            open_with_option_e(cx, services.clone());
+        }
         // The shell registration follows the setting in every process that is running, resident
         // or not; only the resident Arke decides whether the folder verbs call it.
         if bench.is_none() {
@@ -736,4 +741,28 @@ fn app_main(mut args: Args) {
             cx.activate(true);
         }
     });
+}
+
+/// Keeps ⌥E registered for as long as Arke runs; each press brings Arke forward.
+#[cfg(target_os = "macos")]
+fn open_with_option_e(cx: &mut gpui::App, services: Services) {
+    use crate::platform::hotkey::Chord;
+    struct Held(#[allow(dead_code)] Box<dyn std::any::Any>);
+    impl gpui::Global for Held {}
+    let Some(chord) = Chord::parse("alt-e") else {
+        return;
+    };
+    let (tx, rx) = flume::bounded::<()>(4);
+    match crate::platform::hotkey::register(&chord, tx) {
+        Ok(registration) => {
+            cx.set_global(Held(Box::new(registration)));
+            cx.spawn(async move |cx| {
+                while rx.recv_async().await.is_ok() {
+                    cx.update(|cx| open_request::bring_forward(cx, &services));
+                }
+            })
+            .detach();
+        }
+        Err(err) => log::warn!("option-e: not registered: {err}"),
+    }
 }

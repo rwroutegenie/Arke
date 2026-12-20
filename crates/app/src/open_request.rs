@@ -531,6 +531,20 @@ pub(crate) fn bring_forward_to_search(cx: &mut App, services: &Services) {
     handle_search(cx, services, String::new(), Instant::now());
 }
 
+/// The macOS key ⌥E: the window used last comes forward, or a new one opens when Arke has none.
+#[cfg(target_os = "macos")]
+pub(crate) fn bring_forward(cx: &mut App, services: &Services) {
+    if let Some(host) = last_window(cx) {
+        let shown = host.update(cx, |_, window, _| bring_to_front(window, None));
+        if shown.is_ok() {
+            cx.activate(true);
+            return;
+        }
+    }
+    open_fresh(cx, services, Instant::now());
+    cx.activate(true);
+}
+
 /// Starts a whole computer search for `text` in the window used last.
 pub(crate) fn search_computer(cx: &mut App, text: String) {
     if let Some(host) = last_window(cx) {

@@ -508,7 +508,21 @@ fn attributes_of(meta: &std::fs::Metadata) -> u32 {
     meta.file_attributes()
 }
 
-#[cfg(not(windows))]
+/// On a Mac, a file whose content a sync client (OneDrive, Dropbox, iCloud) keeps online only is
+/// "dataless" (`SF_DATALESS`): reading it downloads it. It is given the attribute Windows uses
+/// for the same thing, so the badges, the thumbnails (which leave it alone) and the rest follow.
+#[cfg(target_os = "macos")]
+fn attributes_of(meta: &std::fs::Metadata) -> u32 {
+    use std::os::macos::fs::MetadataExt;
+    const SF_DATALESS: u32 = 0x4000_0000;
+    if meta.st_flags() & SF_DATALESS != 0 {
+        FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS
+    } else {
+        0
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 fn attributes_of(_meta: &std::fs::Metadata) -> u32 {
     0
 }

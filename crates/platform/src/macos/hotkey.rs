@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::ffi::c_void;
 use std::sync::OnceLock;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicPtr, AtomicU32, Ordering};
 
 use parking_lot::Mutex;
 
@@ -235,8 +235,124 @@ fn install_handler() -> Result<(), HotkeyError> {
     }
 }
 
+/// Keys that only Option (and Shift) go with: macOS 15 stopped delivering these to
+/// `RegisterEventHotKey`, so they are read from a listen-only event tap instead. It needs the
+/// Input Monitoring permission, and does not take the key from the program in front.
+struct Tapped {
+    id: u32,
+    code: u32,
+    flags: u64,
+    presses: flume::Sender<()>,
+}
+
+static TAPPED: Mutex<Vec<Tapped>> = Mutex::new(Vec::new());
+static TAP: AtomicPtr<c_void> = AtomicPtr::new(std::ptr::null_mut());
+
+const FLAG_SHIFT: u64 = 0x2_0000;
+const FLAG_CONTROL: u64 = 0x4_0000;
+const FLAG_OPTION: u64 = 0x8_0000;
+const FLAG_COMMAND: u64 = 0x10_0000;
+const FLAGS_ALL: u64 = FLAG_SHIFT | FLAG_CONTROL | FLAG_OPTION | FLAG_COMMAND;
+
+type TapCallback = extern "C" fn(*mut c_void, u32, *mut c_void, *mut c_void) -> *mut c_void;
+
+#[link(name = "CoreGraphics", kind = "framework")]
+unsafe extern "C" {
+    fn CGEventTapCreate(
+        tap: u32,
+        place: u32,
+        options: u32,
+        mask: u64,
+        callback: TapCallback,
+        user: *mut c_void,
+    ) -> *mut c_void;
+    fn CGEventTapEnable(tap: *mut c_void, enable: bool);
+    fn CGEventGetIntegerValueField(event: *mut c_void, field: u32) -> i64;
+    fn CGEventGetFlags(event: *mut c_void) -> u64;
+    fn CGPreflightListenEventAccess() -> bool;
+    fn CGRequestListenEventAccess() -> bool;
+}
+
+#[link(name = "CoreFoundation", kind = "framework")]
+unsafe extern "C" {
+    fn CFMachPortCreateRunLoopSource(
+        allocator: *const c_void,
+        port: *mut c_void,
+        order: isize,
+    ) -> *mut c_void;
+    fn CFRunLoopGetMain() -> *mut c_void;
+    fn CFRunLoopAddSource(run_loop: *mut c_void, source: *mut c_void, mode: *const c_void);
+    static kCFRunLoopCommonModes: *const c_void;
+}
+
+extern "C" fn tapped(
+    _proxy: *mut c_void,
+    kind: u32,
+    event: *mut c_void,
+    _user: *mut c_void,
+) -> *mut c_void {
+    // A tap the system switched off for being slow (or by the user) is switched back on.
+    if kind == 0xFFFF_FFFE || kind == 0xFFFF_FFFF {
+        let tap = TAP.load(Ordering::Relaxed);
+        if !tap.is_null() {
+            // SAFETY: the tap made by `install_tap`, never freed.
+            unsafe { CGEventTapEnable(tap, true) };
+        }
+        return event;
+    }
+    // SAFETY: `event` is the live key event the system passed in.
+    let (code, flags, repeat) = unsafe {
+        (
+            CGEventGetIntegerValueField(event, 9),
+            CGEventGetFlags(event) & FLAGS_ALL,
+            CGEventGetIntegerValueField(event, 8),
+        )
+    };
+    if repeat == 0 {
+        for key in TAPPED.lock().iter() {
+            if i64::from(key.code) == code && key.flags == flags {
+                let _ = key.presses.send(());
+            }
+        }
+    }
+    event
+}
+
+/// Starts reading key presses, the first time.
+fn install_tap() -> Result<(), HotkeyError> {
+    if !TAP.load(Ordering::Relaxed).is_null() {
+        return Ok(());
+    }
+    // SAFETY: no arguments.
+    if !unsafe { CGPreflightListenEventAccess() } {
+        // SAFETY: no arguments; this shows the system's permission prompt.
+        unsafe { CGRequestListenEventAccess() };
+        return Err(HotkeyError::Failed(
+            "allow Arke under System Settings > Privacy & Security > Input Monitoring, then \
+             start Arke again"
+                .to_owned(),
+        ));
+    }
+    // SAFETY: a listen-only tap on key presses (type 10) with a plain function as callback.
+    let tap = unsafe {
+        CGEventTapCreate(1, 0, 1, 1 << 10, tapped, std::ptr::null_mut())
+    };
+    if tap.is_null() {
+        return Err(HotkeyError::Failed("the key listener could not start".to_owned()));
+    }
+    // SAFETY: `tap` is the live port just made; the source goes on the main loop, which GPUI runs.
+    unsafe {
+        let source = CFMachPortCreateRunLoopSource(std::ptr::null(), tap, 0);
+        CFRunLoopAddSource(CFRunLoopGetMain(), source, kCFRunLoopCommonModes);
+        CGEventTapEnable(tap, true);
+    }
+    TAP.store(tap, Ordering::Relaxed);
+    Ok(())
+}
+
 /// A registered key; dropping it gives the key back.
 pub struct Registration {
+    /// Null for a key read through the event tap.
     hotkey: *mut c_void,
     id: u32,
 }
@@ -246,8 +362,11 @@ unsafe impl Send for Registration {}
 
 impl Drop for Registration {
     fn drop(&mut self) {
-        // SAFETY: made by `RegisterEventHotKey`, given back once.
-        unsafe { UnregisterEventHotKey(self.hotkey) };
+        if !self.hotkey.is_null() {
+            // SAFETY: made by `RegisterEventHotKey`, given back once.
+            unsafe { UnregisterEventHotKey(self.hotkey) };
+        }
+        TAPPED.lock().retain(|k| k.id != self.id);
         if let Some(map) = LISTENERS.lock().as_mut() {
             map.remove(&self.id);
         }
@@ -275,6 +394,25 @@ pub fn register(chord: &Chord, presses: flume::Sender<()>) -> Result<Registratio
         }
     }
     let id = NEXT.fetch_add(1, Ordering::Relaxed);
+    if modifiers & (CMD | CONTROL) == 0 {
+        install_tap()?;
+        let mut flags = 0;
+        for (on, flag) in [(chord.alt, FLAG_OPTION), (chord.shift, FLAG_SHIFT)] {
+            if on {
+                flags |= flag;
+            }
+        }
+        TAPPED.lock().push(Tapped {
+            id,
+            code,
+            flags,
+            presses,
+        });
+        return Ok(Registration {
+            hotkey: std::ptr::null_mut(),
+            id,
+        });
+    }
     LISTENERS
         .lock()
         .get_or_insert_with(HashMap::new)

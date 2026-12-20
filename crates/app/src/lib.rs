@@ -627,6 +627,7 @@ fn app_main(mut args: Args) {
         #[cfg(target_os = "macos")]
         if bench.is_none() {
             open_with_option_e(cx, services.clone());
+            open_urls_from_system(cx, services.clone());
         }
         // The shell registration follows the setting in every process that is running, resident
         // or not; only the resident Arke decides whether the folder verbs call it.
@@ -765,4 +766,70 @@ fn open_with_option_e(cx: &mut gpui::App, services: Services) {
         }
         Err(err) => log::warn!("option-e: not registered: {err}"),
     }
+}
+
+/// Folders (and files, shown in their folder) the system hands to Arke: `open` on a folder while
+/// Arke is the folder handler, a drop on its Dock icon, "Open With".
+#[cfg(target_os = "macos")]
+fn open_urls_from_system(cx: &mut gpui::App, services: Services) {
+    let (tx, rx) = flume::unbounded::<Vec<String>>();
+    cx.on_open_urls(move |urls| {
+        let _ = tx.send(urls);
+    });
+    cx.spawn(async move |cx| {
+        while let Ok(urls) = rx.recv_async().await {
+            cx.update(|cx| {
+                for url in urls {
+                    let Some(path) = file_url_path(&url) else {
+                        continue;
+                    };
+                    let (folder, select) = if path.is_dir() {
+                        (path, Vec::new())
+                    } else {
+                        let name = path
+                            .file_name()
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .into_iter()
+                            .collect();
+                        (
+                            path.parent().map(std::path::Path::to_path_buf).unwrap_or(path),
+                            name,
+                        )
+                    };
+                    open_request::open_target(
+                        cx,
+                        &services,
+                        arke_core::takeover::Target::Folder(folder),
+                        &select,
+                        None,
+                    );
+                }
+                cx.activate(true);
+            });
+        }
+    })
+    .detach();
+}
+
+/// The path of a `file://` URL, its `%` escapes undone.
+#[cfg(target_os = "macos")]
+fn file_url_path(url: &str) -> Option<std::path::PathBuf> {
+    let rest = url.strip_prefix("file://")?;
+    let rest = rest.strip_prefix("localhost").unwrap_or(rest);
+    let bytes = rest.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%'
+            && let Some(hex) = rest.get(i + 1..i + 3)
+            && let Ok(byte) = u8::from_str_radix(hex, 16)
+        {
+            out.push(byte);
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    Some(std::path::PathBuf::from(String::from_utf8(out).ok()?))
 }

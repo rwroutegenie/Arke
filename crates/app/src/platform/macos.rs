@@ -7,7 +7,8 @@ mod trash;
 mod menu;
 pub(crate) mod shell;
 pub(crate) mod sys;
+pub(crate) mod takeover;
 pub(crate) mod tray;
 
-pub(crate) use super::unported::{Extraction, SharedTexture, VirtualDrop, http, takeover};
+pub(crate) use super::unported::{Extraction, SharedTexture, VirtualDrop, http};
 pub(crate) use shell::SystemShell;

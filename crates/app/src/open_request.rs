@@ -531,17 +531,14 @@ pub(crate) fn bring_forward_to_search(cx: &mut App, services: &Services) {
     handle_search(cx, services, String::new(), Instant::now());
 }
 
-/// The macOS key ⌥E: the window used last comes forward, or a new one opens when Arke has none.
+/// The macOS key ⌥E, as Win+E opens File Explorer: every press opens a window of its own, in
+/// front of the program in use.
 #[cfg(target_os = "macos")]
 pub(crate) fn bring_forward(cx: &mut App, services: &Services) {
-    if let Some(host) = last_window(cx) {
-        let shown = host.update(cx, |_, window, _| bring_to_front(window, None));
-        if shown.is_ok() {
-            cx.activate(true);
-            return;
-        }
+    let now = Instant::now();
+    if let Some(handle) = open_explorer_window(cx, services, None, None, now, Some(now)) {
+        let _ = handle.update(cx, |_, window, _| bring_to_front(window, None));
     }
-    open_fresh(cx, services, Instant::now());
     cx.activate(true);
 }
 

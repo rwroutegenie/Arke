@@ -2,46 +2,33 @@
 
 <h1 align="center">Routgenie Explorer</h1>
 
-<p align="center"><b>Um explorador de arquivos para Windows que nunca trava.</b><br>
+<p align="center"><b>Um explorador de arquivos para Windows, Mac e Linux.</b><br>
 Renderizado pela GPU, escrito em Rust, um único exe pequeno.</p>
 
 <p align="center">
-  <a href="https://github.com/Koimsurai/Arke/releases"><img src="https://img.shields.io/github/v/release/Koimsurai/Arke?label=version&color=c2410c" alt="Última versão"></a>
-  <a href="https://github.com/Koimsurai/Arke/stargazers"><img src="https://img.shields.io/github/stars/Koimsurai/Arke?style=flat&label=stars&color=c2410c" alt="Estrelas no GitHub"></a>
+  <a href="https://github.com/rwroutegenie/Routgenie-Explorer/releases"><img src="https://img.shields.io/github/v/release/rwroutegenie/Routgenie-Explorer?include_prereleases?label=version&color=c2410c" alt="Última versão"></a>
+  <a href="https://github.com/rwroutegenie/Routgenie-Explorer/stargazers"><img src="https://img.shields.io/github/stars/rwroutegenie/Routgenie-Explorer?style=flat&label=stars&color=c2410c" alt="Estrelas no GitHub"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-c2410c" alt="Windows 10 e 11">
+  <a href="README.md#macos"><img src="https://img.shields.io/badge/macOS-preview-c2410c" alt="macOS preview"></a>
   <a href="#prévia-para-linux"><img src="https://img.shields.io/badge/Linux-beta-c2410c" alt="Linux (beta)"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-c2410c" alt="AGPL-3.0"></a>
 </p>
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/358399"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/trendshift/repositories/358399/daily?language=Rust&theme=dark"><img src="https://trendshift.io/api/badge/trendshift/repositories/358399/daily?language=Rust" width="250" height="55" alt="Trendshift: nº 1 do dia entre os repositórios em Rust"></picture></a>
-  <a href="https://upstar.dev/r/Koimsurai/Arke"><picture><source media="(prefers-color-scheme: dark)" srcset="https://upstar.dev/badge/Koimsurai/Arke/award/windows-dark.svg"><img src="https://upstar.dev/badge/Koimsurai/Arke/award/windows.svg" width="250" height="55" alt="Upstar, Windows: nº 1 em ascensão da semana"></picture></a>
-</p>
-
 <p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <b>Português (Brasil)</b> · <a href="README.ru.md">Русский</a> · <a href="README.fr.md">Français</a> · <a href="README.ko.md">한국어</a></p>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.webp">
-  <img src=".github/assets/hero.webp" alt="Routgenie Explorer exibindo uma pasta com o painel de visualização e o menu de contexto">
-</picture>
 
 <div align="center">
 
-### Download
+**Windows** · **macOS** · **Linux**
 
-| | x64 | ARM64 |
-| --- | --- | --- |
-| **Instalador** | [arke-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-setup.exe) | [arke-arm64-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64-setup.exe) |
-| **Portátil** | [arke.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke.exe) | [arke-arm64.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64.exe) |
-
-Não sabe qual escolher? A maioria dos PCs é x64.
-
-[Todas as versões](https://github.com/Koimsurai/Arke/releases) · [Scoop](#instalação) · [Prévia para Linux](#prévia-para-linux)
+[Windows](https://github.com/Koimsurai/Arke/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
 
 </div>
 
-> [!IMPORTANT]
-> O Routgenie Explorer só é publicado aqui, no [GitHub Releases](https://github.com/Koimsurai/Arke/releases), e no [bucket do Scoop](https://github.com/Koimsurai/scoop-bucket), com um espelho no [SourceForge](https://sourceforge.net/projects/arke/). Outros sites de download não são meus, e os arquivos deles não correspondem às versões oficiais; `arke-explorer.com` e `github.com/arke-file-explorer` [distribuem malware](https://github.com/Koimsurai/Arke/issues/1034). Cada versão traz somas SHA-256 para conferir, e o Routgenie Explorer nunca pede permissão de administrador na primeira vez que é aberto.
+> [!NOTE]
+> Routgenie Explorer is a fork of [Arke](https://github.com/Koimsurai/Arke) by Koimsurai (AGPL-3.0), extended
+> to run on Windows, macOS and Linux. Windows and Linux builds come from the original project's
+> [releases](https://github.com/Koimsurai/Arke/releases); macOS builds from this repository's
+> [releases](https://github.com/rwroutegenie/Routgenie-Explorer/releases). Details: [README.md](README.md).
 
 <table align="center">
   <tr>
@@ -71,21 +58,6 @@ Se o Routgenie Explorer é útil para você, uma ⭐ no GitHub ajuda outras pess
 
 ## Recursos
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/layout-editor-dark.webp"><img src=".github/assets/layout-editor.webp" alt="Arrastando o botão Excluir da barra de ferramentas para a lixeira do editor de layout"></picture><br><b>Editor de layout</b><br>Arraste os botões da barra de ferramentas e as seções da barra lateral direto na janela, e oculte o que você não usa.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/photos-dark.webp"><img src=".github/assets/photos.webp" alt="Rolando pela exibição de fotos, com os meses e os anos ao lado"></picture><br><b>Exibição de fotos</b><br>Imagens no formato original, sem cortes, com os meses e os anos ao lado.</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/split-view-dark.webp"><img src=".github/assets/split-view.webp" alt="Uma guia dividida em dois painéis, detalhes à esquerda e ícones à direita"></picture><br><b>Exibição dividida</b><br>Dois painéis em uma guia que navegam em sincronia ou comparam seus conteúdos.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/quick-look-dark.webp"><img src=".github/assets/quick-look.webp" alt="Visualização rápida exibindo um arquivo Markdown"></picture><br><b>Visualização rápida</b><br>O Espaço mostra uma prévia de imagens, arquivos raw de câmera, PDF, Office, Markdown, código, arquivos compactados, vídeos e áudio.</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/context-menu-dark.webp"><img src=".github/assets/context-menu.webp" alt="Menu de contexto do Routgenie Explorer"></picture><br><b>Um menu de contexto rápido</b><br>O do próprio Routgenie Explorer, com o menu completo do Windows a um clique de distância.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/themes-dark.webp"><img src=".github/assets/themes.webp" alt="Configurações de tema e cor de destaque, claro e escuro"></picture><br><b>Suas cores</b><br>Temas claro, escuro e cinza escuro, cores de destaque e um matiz ou imagem de fundo.</td>
-  </tr>
-</table>
-
 - **Pesquisa**: enquanto você digita, em uma pasta ou em todo o computador, com filtros de tipo,
   tamanho e data, e dentro de arquivos ([sintaxe de pesquisa](docs/search.md), em inglês).
 - **Exibições**: Detalhes, Lista, ícones, colunas e Fotos. Cada pasta lembra a própria exibição,
@@ -104,16 +76,8 @@ Se o Routgenie Explorer é útil para você, uma ⭐ no GitHub ajuda outras pess
 
 ## Desempenho
 
-<p align="center"><img src=".github/assets/responsive.gif" alt="Routgenie Explorer em uma pasta com 100.000 arquivos: rolando, invertendo a ordenação e abrindo a pesquisa enquanto a lista é montada, e depois informando um servidor offline enquanto a navegação continua (tempo real)"></p>
-
 Lado a lado, no mesmo PC e com os mesmos arquivos, cronometrado desde o aperto da tecla (os
 cronômetros mostram segundos reais):
-
-<p align="center"><img src=".github/assets/copy-compare.gif" alt="Copiando uma pasta de 20.011 arquivos (154 MB) para outra pasta: Routgenie Explorer em 22,2 s, Explorador de Arquivos em 208,1 s (velocidade 8×; os cronômetros mostram segundos reais)"><br><sub>Copiando 20.011 arquivos (154 MB) para outra pasta · velocidade 8×</sub></p>
-
-<p align="center"><img src=".github/assets/delete-compare.gif" alt="Enviando uma pasta de 20.011 arquivos para a Lixeira: Routgenie Explorer em 0,2 s, Explorador de Arquivos em 22,0 s (velocidade 2×; os cronômetros mostram segundos reais)"><br><sub>Enviando essa pasta para a Lixeira · velocidade 2×</sub></p>
-
-<p align="center"><img src=".github/assets/search-compare.gif" alt="Pesquisando mintty.exe em todo o C:, fora das pastas que o Windows Search indexa: o Routgenie Explorer o encontra em 3,4 s, o Explorador de Arquivos não tem resultado após 90 s (velocidade 6×; os cronômetros mostram segundos reais)"><br><sub>Encontrando um arquivo em qualquer lugar do C: · velocidade 6×</sub></p>
 
 | | Routgenie Explorer 0.14 | Para comparação |
 | --- | --- | --- |
@@ -306,14 +270,6 @@ mundo já conhece. Routgenie Explorer também tinha asas cintilantes, até ficar
 Há quem diga que ela é o segundo arco-íris, mais fraco, ao lado do da irmã; procure por ela na próxima
 vez que vir um duplo. O nome também é uma homenagem ao navegador Arc.
 
-## Evolução das estrelas
-
-<a href="https://www.star-history.com/#Koimsurai/Arke&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date" alt="Estrelas do Routgenie Explorer no GitHub ao longo do tempo">
-  </picture>
-</a>
 
 ## Licença
 

@@ -2,46 +2,33 @@
 
 <h1 align="center">Routgenie Explorer</h1>
 
-<p align="center"><b>永远不卡的 Windows 文件管理器。</b><br>
+<p align="center"><b>适用于 Windows、Mac 和 Linux 的资源管理器。</b><br>
 GPU 渲染，用 Rust 写成，只有一个小小的 exe。</p>
 
 <p align="center">
-  <a href="https://github.com/Koimsurai/Arke/releases"><img src="https://img.shields.io/github/v/release/Koimsurai/Arke?label=version&color=c2410c" alt="最新版本"></a>
-  <a href="https://github.com/Koimsurai/Arke/stargazers"><img src="https://img.shields.io/github/stars/Koimsurai/Arke?style=flat&label=stars&color=c2410c" alt="GitHub 星标数"></a>
+  <a href="https://github.com/rwroutegenie/Routgenie-Explorer/releases"><img src="https://img.shields.io/github/v/release/rwroutegenie/Routgenie-Explorer?include_prereleases?label=version&color=c2410c" alt="最新版本"></a>
+  <a href="https://github.com/rwroutegenie/Routgenie-Explorer/stargazers"><img src="https://img.shields.io/github/stars/rwroutegenie/Routgenie-Explorer?style=flat&label=stars&color=c2410c" alt="GitHub 星标数"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-c2410c" alt="Windows 10 和 11">
+  <a href="README.md#macos"><img src="https://img.shields.io/badge/macOS-preview-c2410c" alt="macOS preview"></a>
   <a href="#linux-预览版"><img src="https://img.shields.io/badge/Linux-beta-c2410c" alt="Linux 测试版"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-c2410c" alt="AGPL-3.0"></a>
 </p>
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/358399"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/trendshift/repositories/358399/daily?language=Rust&theme=dark"><img src="https://trendshift.io/api/badge/trendshift/repositories/358399/daily?language=Rust" width="250" height="55" alt="Trendshift：Rust 项目日榜第 1"></picture></a>
-  <a href="https://upstar.dev/r/Koimsurai/Arke"><picture><source media="(prefers-color-scheme: dark)" srcset="https://upstar.dev/badge/Koimsurai/Arke/award/windows-dark.svg"><img src="https://upstar.dev/badge/Koimsurai/Arke/award/windows.svg" width="250" height="55" alt="Upstar：Windows 类别上升最快周榜第 1"></picture></a>
-</p>
-
 <p align="center"><a href="README.md">English</a> · <b>简体中文</b> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.fr.md">Français</a> · <a href="README.ko.md">한국어</a></p>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.webp">
-  <img src=".github/assets/hero.webp" alt="Routgenie Explorer 显示一个文件夹，带预览窗格和右键菜单">
-</picture>
 
 <div align="center">
 
-### 下载
+**Windows** · **macOS** · **Linux**
 
-| | x64 | ARM64 |
-| --- | --- | --- |
-| **安装版** | [arke-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-setup.exe) | [arke-arm64-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64-setup.exe) |
-| **便携版** | [arke.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke.exe) | [arke-arm64.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64.exe) |
-
-不确定选哪个？大多数电脑是 x64。
-
-[所有版本](https://github.com/Koimsurai/Arke/releases) · [Scoop](#安装) · [Linux 预览版](#linux-预览版)
+[Windows](https://github.com/Koimsurai/Arke/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
 
 </div>
 
-> [!IMPORTANT]
-> Routgenie Explorer 只在 [GitHub Releases](https://github.com/Koimsurai/Arke/releases) 和 [Scoop bucket](https://github.com/Koimsurai/scoop-bucket) 发布，[SourceForge](https://sourceforge.net/projects/arke/) 上有镜像。其他下载站都不是我经营的，上面的文件也和官方版本不一致；`arke-explorer.com` 和 `github.com/arke-file-explorer` [提供的文件带有木马](https://github.com/Koimsurai/Arke/issues/1034)。每个版本都附有 SHA-256 校验值可以核对；官方的 Routgenie Explorer 第一次启动时也不会要求管理员权限。
+> [!NOTE]
+> Routgenie Explorer is a fork of [Arke](https://github.com/Koimsurai/Arke) by Koimsurai (AGPL-3.0), extended
+> to run on Windows, macOS and Linux. Windows and Linux builds come from the original project's
+> [releases](https://github.com/Koimsurai/Arke/releases); macOS builds from this repository's
+> [releases](https://github.com/rwroutegenie/Routgenie-Explorer/releases). Details: [README.md](README.md).
 
 <table align="center">
   <tr>
@@ -64,21 +51,6 @@ GPU 渲染，用 Rust 写成，只有一个小小的 exe。</p>
 
 ## 功能
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/layout-editor-dark.webp"><img src=".github/assets/layout-editor.webp" alt="把工具栏的删除按钮拖进布局编辑器的垃圾桶"></picture><br><b>布局编辑器</b><br>直接在窗口上拖动工具栏的按钮和侧边栏的区块，用不到的可以隐藏。</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/photos-dark.webp"><img src=".github/assets/photos.webp" alt="滚动浏览照片视图，旁边标出月份和年份"></picture><br><b>照片视图</b><br>照片按原本的长宽比排列，不裁切，旁边标出月份和年份。</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/split-view-dark.webp"><img src=".github/assets/split-view.webp" alt="分成左右两个窗格的标签页，左边详细信息、右边图标"></picture><br><b>拆分视图</b><br>一个标签页里放两个窗格，同步浏览或比较两边的内容。</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/quick-look-dark.webp"><img src=".github/assets/quick-look.webp" alt="快速预览 Markdown 文件"></picture><br><b>快速预览</b><br>按空格键就能查看图片、相机 RAW 文件、PDF、Office、Markdown、代码、压缩包、视频和音频。</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/context-menu-dark.webp"><img src=".github/assets/context-menu.webp" alt="Routgenie Explorer 的右键菜单"></picture><br><b>快速的右键菜单</b><br>Routgenie Explorer 自己的菜单；完整的 Windows 菜单也只差一次点击。</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/themes-dark.webp"><img src=".github/assets/themes.webp" alt="浅色与深色的主题和强调色设置"></picture><br><b>自己的配色</b><br>浅色、深色、深灰三种主题，可以换强调色、背景色调或背景图片。</td>
-  </tr>
-</table>
-
 - **搜索**：边打边找，范围可以是文件夹或整台电脑，能按类型、大小、日期筛选，也能搜索文件内容（[搜索语法](docs/search.md)，英文）。
 - **视图**：详细信息、列表、图标、分栏和照片；每个文件夹会记住自己的视图、排序、分组和列。
 - **文件操作**：每个任务都能单独暂停，能撤销和重做；批量重命名；用暂存架收集文件。
@@ -90,15 +62,7 @@ GPU 渲染，用 Rust 写成，只有一个小小的 exe。</p>
 
 ## 性能
 
-<p align="center"><img src=".github/assets/responsive.gif" alt="Routgenie Explorer 面对十万个文件的文件夹：列出文件的同时滚动、反向排序、打开搜索；接着报告离线的服务器，浏览则照常进行（真实速度）"></p>
-
 在同一台电脑、同样的文件上并排比较，从按下按键开始计时（计时器是真实秒数）：
-
-<p align="center"><img src=".github/assets/copy-compare.gif" alt="把一个有 20,011 个文件（154 MB）的文件夹复制到另一个文件夹：Routgenie Explorer 22.2 秒，文件资源管理器 208.1 秒（8 倍速，计时器是真实秒数）"><br><sub>复制 20,011 个文件（154 MB）到另一个文件夹 · 8 倍速</sub></p>
-
-<p align="center"><img src=".github/assets/delete-compare.gif" alt="把一个有 20,011 个文件的文件夹删除到回收站：Routgenie Explorer 0.2 秒，文件资源管理器 22.0 秒（2 倍速，计时器是真实秒数）"><br><sub>把那个文件夹删除到回收站 · 2 倍速</sub></p>
-
-<p align="center"><img src=".github/assets/search-compare.gif" alt="在 Windows Search 没有建立索引的位置，搜索整个 C 盘里的 mintty.exe：Routgenie Explorer 3.4 秒找到，文件资源管理器 90 秒后仍没有结果（6 倍速，计时器是真实秒数）"><br><sub>在整个 C 盘找一个文件 · 6 倍速</sub></p>
 
 | | Routgenie Explorer 0.14 | 对照 |
 | --- | --- | --- |
@@ -229,14 +193,6 @@ Routgenie Explorer 是播客 [Windows Weekly 第 1013 期](https://twit.tv/shows
 
 在希腊神话里，Routgenie Explorer（读作 AR-kee）是彩虹女神、众神信使 Iris 的双胞胎姐妹。我一开始想叫它 Iris：快、漂亮，总是把东西从一个地方带到另一个地方。但 Iris 大家都认识了。Routgenie Explorer 原本也有闪着虹光的翅膀，后来她站到了泰坦那一边，翅膀被宙斯收走。也有人说，她就是姐妹身旁那道比较淡的第二道彩虹，下次看到双彩虹，不妨找找她。这个名字也是在向 Arc 浏览器致敬。
 
-## Star 趋势
-
-<a href="https://www.star-history.com/#Koimsurai/Arke&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date" alt="Routgenie Explorer 的 GitHub star 数变化">
-  </picture>
-</a>
 
 ## 许可证
 

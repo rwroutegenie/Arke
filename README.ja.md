@@ -2,46 +2,33 @@
 
 <h1 align="center">Routgenie Explorer</h1>
 
-<p align="center"><b>フリーズしない Windows 用ファイル マネージャー。</b><br>
+<p align="center"><b>Windows、Mac、Linux に対応したエクスプローラー。</b><br>
 GPU レンダリング、Rust 製、小さな exe 1 つ。</p>
 
 <p align="center">
-  <a href="https://github.com/Koimsurai/Arke/releases"><img src="https://img.shields.io/github/v/release/Koimsurai/Arke?label=version&color=c2410c" alt="最新リリース"></a>
-  <a href="https://github.com/Koimsurai/Arke/stargazers"><img src="https://img.shields.io/github/stars/Koimsurai/Arke?style=flat&label=stars&color=c2410c" alt="GitHub のスター数"></a>
+  <a href="https://github.com/rwroutegenie/Routgenie-Explorer/releases"><img src="https://img.shields.io/github/v/release/rwroutegenie/Routgenie-Explorer?include_prereleases?label=version&color=c2410c" alt="最新リリース"></a>
+  <a href="https://github.com/rwroutegenie/Routgenie-Explorer/stargazers"><img src="https://img.shields.io/github/stars/rwroutegenie/Routgenie-Explorer?style=flat&label=stars&color=c2410c" alt="GitHub のスター数"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-c2410c" alt="Windows 10 および 11">
+  <a href="README.md#macos"><img src="https://img.shields.io/badge/macOS-preview-c2410c" alt="macOS preview"></a>
   <a href="#linux-プレビュー版"><img src="https://img.shields.io/badge/Linux-beta-c2410c" alt="Linux（ベータ）"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-c2410c" alt="AGPL-3.0"></a>
 </p>
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/358399"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/trendshift/repositories/358399/daily?language=Rust&theme=dark"><img src="https://trendshift.io/api/badge/trendshift/repositories/358399/daily?language=Rust" width="250" height="55" alt="Trendshift: Rust リポジトリのデイリー 1 位"></picture></a>
-  <a href="https://upstar.dev/r/Koimsurai/Arke"><picture><source media="(prefers-color-scheme: dark)" srcset="https://upstar.dev/badge/Koimsurai/Arke/award/windows-dark.svg"><img src="https://upstar.dev/badge/Koimsurai/Arke/award/windows.svg" width="250" height="55" alt="Upstar: Windows 部門の週間急上昇 1 位"></picture></a>
-</p>
-
 <p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>日本語</b> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.fr.md">Français</a> · <a href="README.ko.md">한국어</a></p>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.webp">
-  <img src=".github/assets/hero.webp" alt="プレビュー ペインとコンテキスト メニューを表示してフォルダーを開いた Routgenie Explorer">
-</picture>
 
 <div align="center">
 
-### ダウンロード
+**Windows** · **macOS** · **Linux**
 
-| | x64 | ARM64 |
-| --- | --- | --- |
-| **インストーラー** | [arke-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-setup.exe) | [arke-arm64-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64-setup.exe) |
-| **ポータブル版** | [arke.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke.exe) | [arke-arm64.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64.exe) |
-
-どちらか迷ったら、ほとんどの PC は x64 です。
-
-[すべてのリリース](https://github.com/Koimsurai/Arke/releases) · [Scoop](#インストール) · [Linux プレビュー版](#linux-プレビュー版)
+[Windows](https://github.com/Koimsurai/Arke/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
 
 </div>
 
-> [!IMPORTANT]
-> Routgenie Explorer を公開しているのは [GitHub Releases](https://github.com/Koimsurai/Arke/releases) と [Scoop bucket](https://github.com/Koimsurai/scoop-bucket)、ミラーの [SourceForge](https://sourceforge.net/projects/arke/) だけです。ほかのダウンロードサイトは私が運営しているものではなく、そこにあるファイルは公式リリースと一致しません。`arke-explorer.com` と `github.com/arke-file-explorer` は[マルウェアを配布しています](https://github.com/Koimsurai/Arke/issues/1034)。各リリースには確認用の SHA-256 チェックサムがあります。また、公式の Routgenie Explorer が初回起動時に管理者権限を求めることはありません。
+> [!NOTE]
+> Routgenie Explorer is a fork of [Arke](https://github.com/Koimsurai/Arke) by Koimsurai (AGPL-3.0), extended
+> to run on Windows, macOS and Linux. Windows and Linux builds come from the original project's
+> [releases](https://github.com/Koimsurai/Arke/releases); macOS builds from this repository's
+> [releases](https://github.com/rwroutegenie/Routgenie-Explorer/releases). Details: [README.md](README.md).
 
 <table align="center">
   <tr>
@@ -64,21 +51,6 @@ Routgenie Explorer が役に立ったら、GitHub で ⭐ を付けていただ�
 
 ## 機能
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/layout-editor-dark.webp"><img src=".github/assets/layout-editor.webp" alt="ツール バーの削除ボタンをレイアウト エディターのごみ箱へドラッグしている様子"></picture><br><b>レイアウト エディター</b><br>ツール バーのボタンやサイドバーのセクションをウィンドウ上で直接ドラッグして並べ替え、使わないものは非表示にできます。</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/photos-dark.webp"><img src=".github/assets/photos.webp" alt="写真表示をスクロールしている様子。横に月と年が表示されている"></picture><br><b>写真表示</b><br>写真を元の縦横比のまま、切り抜かずに並べ、横に月と年を表示します。</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/split-view-dark.webp"><img src=".github/assets/split-view.webp" alt="2 つのペインに分割したタブ。左は詳細表示、右はアイコン表示"></picture><br><b>分割表示</b><br>1 つのタブに 2 つのペインを置き、同期して閲覧したり、内容を比較したりできます。</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/quick-look-dark.webp"><img src=".github/assets/quick-look.webp" alt="Markdown ファイルを表示しているクイックルック"></picture><br><b>クイックルック</b><br>スペース キーで、画像、カメラの RAW ファイル、PDF、Office、Markdown、コード、アーカイブ、動画、音声をプレビューできます。</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/context-menu-dark.webp"><img src=".github/assets/context-menu.webp" alt="Routgenie Explorer のコンテキスト メニュー"></picture><br><b>高速なコンテキスト メニュー</b><br>Routgenie Explorer 独自のメニューで、Windows の完全なメニューもワンクリックで開けます。</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/themes-dark.webp"><img src=".github/assets/themes.webp" alt="ライトとダークのテーマとアクセント カラーの設定"></picture><br><b>好みの配色</b><br>ライト、ダーク、ダーク グレーのテーマ、アクセント カラー、背景の色合いや画像。</td>
-  </tr>
-</table>
-
 - **検索**：入力に合わせて、フォルダーまたは PC 全体を検索します。種類、サイズ、日付でのフィルターや、ファイルの中身の検索にも対応します（[検索構文](docs/search.md)、英語）。
 - **表示**：詳細、一覧、アイコン、カラム、写真。フォルダーごとに表示、並べ替え、グループ化、列を覚えます。
 - **ファイル**：1 つずつ一時停止できるジョブ、元に戻すとやり直し、一括名前変更、ファイルを集めておくシェルフ。
@@ -90,15 +62,7 @@ Routgenie Explorer が役に立ったら、GitHub で ⭐ を付けていただ�
 
 ## パフォーマンス
 
-<p align="center"><img src=".github/assets/responsive.gif" alt="100,000 個のファイルがあるフォルダーでの Routgenie Explorer：一覧を表示している最中にスクロール、並べ替えの反転、検索を開き、その後、閲覧を続けたままオフラインのサーバーを報告する様子（実時間）"></p>
-
 同じ PC、同じファイルで並べて比較し、キーを押した時点から計測しています（タイマーは実時間の秒数）。
-
-<p align="center"><img src=".github/assets/copy-compare.gif" alt="20,011 個のファイル (154 MB) があるフォルダーを別のフォルダーにコピー：Routgenie Explorer は 22.2 秒、エクスプローラーは 208.1 秒（8 倍速。タイマーは実時間の秒数）"><br><sub>20,011 個のファイル (154 MB) を別のフォルダーにコピー · 8 倍速</sub></p>
-
-<p align="center"><img src=".github/assets/delete-compare.gif" alt="20,011 個のファイルがあるフォルダーをごみ箱に移動：Routgenie Explorer は 0.2 秒、エクスプローラーは 22.0 秒（2 倍速。タイマーは実時間の秒数）"><br><sub>そのフォルダーをごみ箱に移動 · 2 倍速</sub></p>
-
-<p align="center"><img src=".github/assets/search-compare.gif" alt="Windows Search がインデックス化するフォルダーの外で、C: 全体から mintty.exe を検索：Routgenie Explorer は 3.4 秒で見つけ、エクスプローラーは 90 秒たっても結果なし（6 倍速。タイマーは実時間の秒数）"><br><sub>C: のどこかにある 1 つのファイルを探す · 6 倍速</sub></p>
 
 | | Routgenie Explorer 0.14 | 比較対象 |
 | --- | --- | --- |
@@ -229,14 +193,6 @@ Routgenie Explorer はポッドキャスト [Windows Weekly 1013](https://twit.t
 
 Routgenie Explorer（アルケー）は、ギリシャ神話の虹の女神で神々の使者でもあるイリスの双子の姉妹です。最初は Iris と名付けるつもりでした。速く、美しく、いつもものをある場所から別の場所へ運んでいるからです。でも、イリスはもう誰もが知っています。アルケーにも虹色に輝く翼がありましたが、ティターン側についたため、ゼウスに取り上げられました。イリスの虹の隣に見える、淡い二本目の虹がアルケーだという話もあります。次に二重の虹を見たら、探してみてください。この名前は Arc ブラウザーへのオマージュでもあります。
 
-## スター数の推移
-
-<a href="https://www.star-history.com/#Koimsurai/Arke&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date" alt="Routgenie Explorer の GitHub スター数の推移">
-  </picture>
-</a>
 
 ## ライセンス
 

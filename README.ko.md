@@ -2,46 +2,33 @@
 
 <h1 align="center">Routgenie Explorer</h1>
 
-<p align="center"><b>멈추지 않는 Windows용 파일 탐색기.</b><br>
+<p align="center"><b>Windows, Mac, Linux용 탐색기.</b><br>
 GPU 렌더링, Rust로 작성, 작은 exe 하나.</p>
 
 <p align="center">
-  <a href="https://github.com/Koimsurai/Arke/releases"><img src="https://img.shields.io/github/v/release/Koimsurai/Arke?label=version&color=c2410c" alt="최신 릴리스"></a>
-  <a href="https://github.com/Koimsurai/Arke/stargazers"><img src="https://img.shields.io/github/stars/Koimsurai/Arke?style=flat&label=stars&color=c2410c" alt="GitHub 별"></a>
+  <a href="https://github.com/rwroutegenie/Routgenie-Explorer/releases"><img src="https://img.shields.io/github/v/release/rwroutegenie/Routgenie-Explorer?include_prereleases?label=version&color=c2410c" alt="최신 릴리스"></a>
+  <a href="https://github.com/rwroutegenie/Routgenie-Explorer/stargazers"><img src="https://img.shields.io/github/stars/rwroutegenie/Routgenie-Explorer?style=flat&label=stars&color=c2410c" alt="GitHub 별"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-c2410c" alt="Windows 10 및 11">
+  <a href="README.md#macos"><img src="https://img.shields.io/badge/macOS-preview-c2410c" alt="macOS preview"></a>
   <a href="#linux-미리-보기"><img src="https://img.shields.io/badge/Linux-beta-c2410c" alt="Linux(베타)"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-c2410c" alt="AGPL-3.0"></a>
 </p>
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/358399"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/trendshift/repositories/358399/daily?language=Rust&theme=dark"><img src="https://trendshift.io/api/badge/trendshift/repositories/358399/daily?language=Rust" width="250" height="55" alt="Trendshift: 오늘의 Rust 저장소 1위"></picture></a>
-  <a href="https://upstar.dev/r/Koimsurai/Arke"><picture><source media="(prefers-color-scheme: dark)" srcset="https://upstar.dev/badge/Koimsurai/Arke/award/windows-dark.svg"><img src="https://upstar.dev/badge/Koimsurai/Arke/award/windows.svg" width="250" height="55" alt="Upstar, Windows: 주간 급상승 1위"></picture></a>
-</p>
-
 <p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.fr.md">Français</a> · <b>한국어</b></p>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.webp">
-  <img src=".github/assets/hero.webp" alt="미리 보기 창과 바로 가기 메뉴가 열린 폴더를 표시하는 Routgenie Explorer">
-</picture>
 
 <div align="center">
 
-### 다운로드
+**Windows** · **macOS** · **Linux**
 
-| | x64 | ARM64 |
-| --- | --- | --- |
-| **설치 프로그램** | [arke-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-setup.exe) | [arke-arm64-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64-setup.exe) |
-| **휴대용** | [arke.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke.exe) | [arke-arm64.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64.exe) |
-
-어느 것인지 모르겠다면, 대부분의 PC는 x64입니다.
-
-[모든 릴리스](https://github.com/Koimsurai/Arke/releases) · [Scoop](#설치) · [Linux 미리 보기](#linux-미리-보기)
+[Windows](https://github.com/Koimsurai/Arke/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
 
 </div>
 
-> [!IMPORTANT]
-> Routgenie Explorer는 [GitHub Releases](https://github.com/Koimsurai/Arke/releases)와 [Scoop bucket](https://github.com/Koimsurai/scoop-bucket), 미러인 [SourceForge](https://sourceforge.net/projects/arke/)에서만 배포됩니다. 다른 다운로드 사이트는 제가 운영하지 않으며, 그곳의 파일은 공식 릴리스와 일치하지 않습니다. `arke-explorer.com`과 `github.com/arke-file-explorer`는 [악성 코드를 배포합니다](https://github.com/Koimsurai/Arke/issues/1034). 모든 릴리스에는 확인용 SHA-256 체크섬이 있고, 공식 Routgenie Explorer는 처음 실행할 때 관리자 권한을 요구하지 않습니다.
+> [!NOTE]
+> Routgenie Explorer is a fork of [Arke](https://github.com/Koimsurai/Arke) by Koimsurai (AGPL-3.0), extended
+> to run on Windows, macOS and Linux. Windows and Linux builds come from the original project's
+> [releases](https://github.com/Koimsurai/Arke/releases); macOS builds from this repository's
+> [releases](https://github.com/rwroutegenie/Routgenie-Explorer/releases). Details: [README.md](README.md).
 
 <table align="center">
   <tr>
@@ -71,21 +58,6 @@ Routgenie Explorer가 도움이 되었다면 GitHub에서 ⭐를 눌러 다른 �
 
 ## 기능
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/layout-editor-dark.webp"><img src=".github/assets/layout-editor.webp" alt="도구 모음의 삭제 단추를 레이아웃 편집기의 휴지통으로 끌어 놓는 모습"></picture><br><b>레이아웃 편집기</b><br>도구 모음의 단추와 사이드바의 섹션을 창에서 바로 끌어 옮기고, 쓰지 않는 것은 숨길 수 있습니다.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/photos-dark.webp"><img src=".github/assets/photos.webp" alt="사진 보기를 스크롤하는 모습. 옆에 월과 연도가 표시됨"></picture><br><b>사진 보기</b><br>사진을 각자의 비율대로, 잘라 내지 않고 표시하며, 옆에 월과 연도가 나타납니다.</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/split-view-dark.webp"><img src=".github/assets/split-view.webp" alt="두 창으로 나눈 탭. 왼쪽은 자세히 보기, 오른쪽은 아이콘 보기"></picture><br><b>분할 보기</b><br>탭 하나에 두 창을 두고 동기화하여 탐색하거나 내용을 비교합니다.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/quick-look-dark.webp"><img src=".github/assets/quick-look.webp" alt="Markdown 파일을 표시하는 빠른 미리 보기"></picture><br><b>빠른 미리 보기</b><br>Space 키로 이미지, 카메라 RAW 파일, PDF, Office, Markdown, 코드, 압축 파일, 동영상, 오디오를 미리 봅니다.</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/context-menu-dark.webp"><img src=".github/assets/context-menu.webp" alt="Routgenie Explorer의 바로 가기 메뉴"></picture><br><b>빠른 바로 가기 메뉴</b><br>Routgenie Explorer 자체 메뉴이며, Windows의 전체 메뉴도 한 번의 클릭으로 열 수 있습니다.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/themes-dark.webp"><img src=".github/assets/themes.webp" alt="밝은 테마와 어두운 테마, 강조 색 설정"></picture><br><b>원하는 색</b><br>밝은 테마, 어두운 테마, 어두운 회색 테마, 강조 색, 배경 색조 또는 이미지.</td>
-  </tr>
-</table>
-
 - **검색**: 입력하는 대로 폴더 또는 컴퓨터 전체를 검색하며, 종류, 크기, 날짜 필터와 파일 내용
   검색을 지원합니다([검색 구문](docs/search.md), 영어).
 - **보기**: 자세히, 목록, 아이콘, 열, 사진. 폴더마다 보기, 정렬, 그룹, 열을 기억합니다.
@@ -103,15 +75,7 @@ Routgenie Explorer가 도움이 되었다면 GitHub에서 ⭐를 눌러 다른 �
 
 ## 성능
 
-<p align="center"><img src=".github/assets/responsive.gif" alt="파일 100,000개가 있는 폴더에서의 Routgenie Explorer: 목록을 불러오는 동안 스크롤하고, 정렬을 뒤집고, 검색을 연 뒤, 탐색을 계속하면서 오프라인 서버를 알리는 모습(실시간)"></p>
-
 같은 PC, 같은 파일로 나란히 비교했으며, 모두 키를 누른 순간부터 쟀습니다(타이머는 실제 초).
-
-<p align="center"><img src=".github/assets/copy-compare.gif" alt="파일 20,011개(154 MB)가 든 폴더를 다른 폴더로 복사하기: Routgenie Explorer는 22.2초, 파일 탐색기는 208.1초(8배속. 타이머는 실제 초)"><br><sub>파일 20,011개(154 MB)를 다른 폴더로 복사 · 8배속</sub></p>
-
-<p align="center"><img src=".github/assets/delete-compare.gif" alt="파일 20,011개가 든 폴더를 휴지통으로 보내기: Routgenie Explorer는 0.2초, 파일 탐색기는 22.0초(2배속. 타이머는 실제 초)"><br><sub>그 폴더를 휴지통으로 보내기 · 2배속</sub></p>
-
-<p align="center"><img src=".github/assets/search-compare.gif" alt="Windows Search가 인덱싱하는 폴더 밖에 있는 mintty.exe를 C: 전체에서 검색하기: Routgenie Explorer는 3.4초 만에 찾았고, 파일 탐색기는 90초 후에도 결과가 없음(6배속. 타이머는 실제 초)"><br><sub>C:의 어딘가에 있는 파일 하나 찾기 · 6배속</sub></p>
 
 | | Routgenie Explorer 0.14 | 비교 대상 |
 | --- | --- | --- |
@@ -293,14 +257,6 @@ Iris라고 부르려고 했습니다. 빠르고 아름다우며, 늘 무언가�
 빼앗겼습니다. 이리스의 무지개 옆에 희미하게 보이는 두 번째 무지개가 아르케라는 이야기도 있으니,
 다음에 쌍무지개를 보면 찾아보세요. 이 이름은 Arc 브라우저에 대한 오마주이기도 합니다.
 
-## 스타 수 변화
-
-<a href="https://www.star-history.com/#Koimsurai/Arke&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date" alt="Routgenie Explorer의 GitHub 스타 수 변화">
-  </picture>
-</a>
 
 ## 라이선스
 

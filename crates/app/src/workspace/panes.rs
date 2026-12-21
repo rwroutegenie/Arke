@@ -17,6 +17,27 @@ fn pane_min() -> gpui::Pixels {
     crate::theme::scaled_px(420.)
 }
 
+/// Where a tab dropped on the content area goes next to the one shown there.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Dock {
+    Left,
+    Right,
+    Up,
+    Down,
+}
+
+impl Dock {
+    /// The dropped tab is the first pane (the left or the top one).
+    const fn first(self) -> bool {
+        matches!(self, Self::Left | Self::Up)
+    }
+
+    /// The panes are one above the other.
+    const fn stacked(self) -> bool {
+        matches!(self, Self::Up | Self::Down)
+    }
+}
+
 /// A split tab put together by dragging a tab onto another (`merge_tabs`): what the dragged tab
 /// had of its own, so closing the split gives both tabs back (#1300).
 pub(super) struct Merged {
@@ -62,6 +83,7 @@ impl Workspace {
         tab.panes.push(pane);
         tab.active_pane = 1;
         tab.ratio = 0.5;
+        tab.stacked = false;
         self.active = tab_ix;
         self.focus_active(window, cx);
         cx.notify();
@@ -140,13 +162,15 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Drops tab `from` on the right half of the content area: merges it with tab `into` as a split, `from` on the right.
+    /// Drops tab `from` on an edge of the content area: merges it with tab `into` as a split, `from`
+    /// on the side `dock` says (left or right, above or below).
     /// A pinned `from` keeps its pin: the merged tab is pinned too, in the place `from` had, so
     /// closing a side later doesn't leave the pinned folder behind as an ordinary tab (#1300).
     pub(crate) fn merge_tabs(
         &mut self,
         from: usize,
         into: usize,
+        dock: Dock,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -176,10 +200,18 @@ impl Workspace {
             tab.pinned = true;
             tab.name = moved.name;
         }
-        tab.panes.extend(moved.panes);
+        if dock.first() {
+            let mut panes = moved.panes;
+            panes.append(&mut tab.panes);
+            tab.panes = panes;
+            tab.active_pane = 0;
+        } else {
+            tab.panes.extend(moved.panes);
+            tab.active_pane = 1;
+        }
         tab.hold_all();
-        tab.active_pane = 1;
         tab.ratio = 0.5;
+        tab.stacked = dock.stacked();
         if carries_pin {
             // Back among the pinned tabs, where `from` was (they are always a prefix).
             let pinned = self.tabs.iter().filter(|t| t.pinned).count();
@@ -209,6 +241,7 @@ impl Workspace {
         // then: it would only say so, in a panel taking room from the columns (#806).
         let active = tab.view().read(cx);
         let shared = if split
+            && !tab.stacked
             && !home(tab.active_pane)
             && active.display.preview_pane
             && !active.columns_active()
@@ -246,7 +279,7 @@ impl Workspace {
                 syncable: split && !tab.pinned,
                 comparing: split && tab.compare.is_some(),
                 pair_toggles: split && i == last,
-                share: match (split, i) {
+                share: match (split && !tab.stacked, i) {
                     (false, _) => 1.,
                     (true, 0) => tab.ratio,
                     (true, _) => 1. - tab.ratio,
@@ -269,6 +302,17 @@ impl Workspace {
         let width = window.viewport_size().width - theme::sidebar_width() - reserve;
         let ratio = (x - theme::sidebar_width()) / width;
         let min = (pane_min() / width).min(0.5);
+        self.tabs[self.active].ratio = ratio.clamp(min, 1. - min);
+        cx.notify();
+    }
+
+    /// The divider between stacked panes moved: the top pane takes the share of the area under the
+    /// title rows that the pointer is at, each keeping some height.
+    fn drag_pane_gutter_y(&mut self, y: gpui::Pixels, window: &Window, cx: &mut Context<Self>) {
+        let top = Self::top_rows_height(cx);
+        let height = window.viewport_size().height - top - theme::paper_gap();
+        let ratio = (y - top) / height;
+        let min = (crate::theme::scaled_px(160.) / height).min(0.5);
         self.tabs[self.active].ratio = ratio.clamp(min, 1. - min);
         cx.notify();
     }
@@ -325,6 +369,9 @@ impl Workspace {
                 .w_full()
                 .child(tab.view().clone())
                 .into_any_element();
+        }
+        if tab.stacked {
+            return self.render_stacked_panes(tab, window, cx);
         }
         // Zero-width divider; the hit area extends left into the gap between the two papers,
         // centered on it.
@@ -409,6 +456,74 @@ impl Workspace {
             .into_any_element()
     }
 
+    /// The panes of a tab split one above the other, with a divider between them.
+    fn render_stacked_panes(
+        &self,
+        tab: &Tab,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let gap = theme::paper_gap();
+        let hit = div()
+            .absolute()
+            .left_0()
+            .right_0()
+            .top(-gap / 2. - theme::s_6())
+            .h(theme::s_12())
+            .flex()
+            .items_center()
+            .justify_center();
+        let pill = div()
+            .h(crate::theme::scaled_px(3.))
+            .w(theme::s_32() + theme::s_8())
+            .rounded(theme::R_FULL)
+            .bg(theme::line_strong());
+        let handle = Splitter::new("pane-gutter", gpui::CursorStyle::ResizeRow)
+            .round(true)
+            .dragging(self.dividers.panes)
+            .on_start(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                this.dividers.panes = true;
+                cx.notify();
+            }))
+            .on_double_click(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                this.tabs[this.active].ratio = 0.5;
+                cx.notify();
+            }))
+            .on_drag(cx.listener(|this, e: &MouseMoveEvent, window, cx| {
+                this.drag_pane_gutter_y(e.position.y, window, cx);
+            }))
+            .on_end(cx.listener(|this, _: &DragEnd, _, cx| {
+                if std::mem::take(&mut this.dividers.panes) {
+                    cx.notify();
+                }
+            }))
+            .render(hit, pill);
+        let gutter = div().relative().h(px(0.)).w_full().child(handle);
+        let first = self
+            .render_home_side(0, window, cx)
+            .unwrap_or_else(|| tab.panes[0].view.clone().into_any_element());
+        let second = self
+            .render_home_side(1, window, cx)
+            .unwrap_or_else(|| tab.panes[1].view.clone().into_any_element());
+        div()
+            .relative()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h_0()
+            .w_full()
+            .child(
+                div()
+                    .w_full()
+                    .h(gpui::relative(tab.ratio))
+                    .flex_none()
+                    .child(first),
+            )
+            .child(gutter)
+            .child(div().w_full().flex_1().min_h_0().child(second))
+            .into_any_element()
+    }
+
     /// The right pane of a split tab, `right` drawn. Just split, it slides in from the right as
     /// it fades in, already laid out (the left pane has its new width at once) and taking clicks.
     fn render_split_right(&self, tab: &Tab, right: AnyElement, window: &Window) -> gpui::Div {
@@ -424,8 +539,14 @@ impl Workspace {
         }
     }
 
-    /// While dragging a tab over the content area, the right half is a drop zone for split view (Arc's split gesture).
-    pub(super) fn render_split_drop_zone(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    /// While dragging a tab over the content area, five drop zones show: the four edges split the
+    /// area, putting the tab above, below, left or right of the one shown, and the middle puts it
+    /// back in the tab bar.
+    pub(super) fn render_split_drop_zone(
+        &self,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
         let from = self.tab_drag.tab?;
         let into = self.active;
         if from == into
@@ -434,15 +555,13 @@ impl Workspace {
         {
             return None;
         }
-        let title = self.tabs[from].view().read(cx).tab_title();
-        Some(
+        let zone = |id: &'static str,
+                    arrow: &str,
+                    label: String,
+                    dock: Option<Dock>,
+                    cx: &mut Context<Self>| {
             div()
-                .id("split-drop-zone")
-                .absolute()
-                .top(Self::top_rows_height(cx))
-                .bottom(theme::paper_gap())
-                .right(theme::paper_gap())
-                .w((self.panes_width_hint() - theme::paper_gap()) / 2.)
+                .id(id)
                 .flex()
                 .items_center()
                 .justify_center()
@@ -452,13 +571,46 @@ impl Workspace {
                 .bg(theme::signal_wash())
                 .text_color(theme::text())
                 .font_weight(theme::FW_STRONG)
-                .child(t!("split.drop_here", name = title).to_string())
+                .child(format!("{arrow}{label}"))
                 .drag_over::<DraggedTab>(|s, _, _, _| s.border_color(theme::signal()))
                 .on_drop(cx.listener(move |this, dragged: &DraggedTab, window, cx| {
                     // The tab may already have moved during the drag; use its current index.
                     let from = this.tab_drag.tab.take().unwrap_or(dragged.ix);
-                    this.merge_tabs(from, into, window, cx);
+                    match dock {
+                        Some(dock) => this.merge_tabs(from, into, dock, window, cx),
+                        // The middle: the tab stays in the tab bar, where the drag left it.
+                        None => cx.notify(),
+                    }
                 }))
+        };
+        let _ = window;
+        let up = zone("dock-up", "↑ ", t!("split.zone_up").to_string(), Some(Dock::Up), cx);
+        let down = zone("dock-down", "↓ ", t!("split.zone_down").to_string(), Some(Dock::Down), cx);
+        let left = zone("dock-left", "← ", t!("split.zone_left").to_string(), Some(Dock::Left), cx);
+        let right = zone("dock-right", "→ ", t!("split.zone_right").to_string(), Some(Dock::Right), cx);
+        let middle = zone("dock-middle", "", t!("split.zone_center").to_string(), None, cx);
+        Some(
+            div()
+                .absolute()
+                .top(Self::top_rows_height(cx))
+                .bottom(theme::paper_gap())
+                .left(theme::sidebar_width())
+                .right(theme::paper_gap())
+                .flex()
+                .flex_col()
+                .gap(theme::s_8())
+                .child(up.h(gpui::relative(0.25)).flex_none())
+                .child(
+                    div()
+                        .flex()
+                        .flex_1()
+                        .min_h_0()
+                        .gap(theme::s_8())
+                        .child(left.w(gpui::relative(0.25)).flex_none())
+                        .child(middle.flex_1().min_w_0())
+                        .child(right.w(gpui::relative(0.25)).flex_none()),
+                )
+                .child(down.h(gpui::relative(0.25)).flex_none())
                 .into_any_element(),
         )
     }

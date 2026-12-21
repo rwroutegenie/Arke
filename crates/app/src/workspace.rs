@@ -205,8 +205,10 @@ struct Tab {
     /// One pane normally, two in dual pane.
     panes: Vec<Pane>,
     active_pane: usize,
-    /// Width fraction of the left pane.
+    /// Share of the first pane (the left one, or the top one when `stacked`).
     ratio: f32,
+    /// Dual pane with the panes one above the other, not side by side.
+    stacked: bool,
     /// Pinned tabs sit at the top of the list (always a prefix of `Workspace::tabs`), look
     /// compact, and middle click, "Close other tabs" and "Close all tabs" leave them open.
     pinned: bool,
@@ -250,6 +252,7 @@ impl Tab {
             panes: vec![pane],
             active_pane: 0,
             ratio: 0.5,
+            stacked: false,
             pinned: false,
             name: None,
             synced: false,

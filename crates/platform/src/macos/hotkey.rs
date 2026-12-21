@@ -424,7 +424,7 @@ pub fn register(chord: &Chord, presses: flume::Sender<()>) -> Result<Registratio
             code,
             modifiers,
             EventHotKeyId {
-                signature: four(b"ROUTGENIE"),
+                signature: four(b"RTGN"),
                 id,
             },
             GetApplicationEventTarget(),

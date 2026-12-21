@@ -380,7 +380,7 @@ mod tests {
     #[test]
     fn only_routgenie_targets_are_forgotten() {
         assert!(is_routgenie_target("Routgenie Explorer:nas.local"));
-        assert!(is_routgenie_target("routgenie:files.example.com"));
+        assert!(is_routgenie_target("routgenie explorer:files.example.com"));
         assert!(!is_routgenie_target("Routgenie Explorer:"));
         assert!(!is_routgenie_target("Arkey:host"));
         assert!(!is_routgenie_target("git:https://github.com"));

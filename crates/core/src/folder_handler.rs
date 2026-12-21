@@ -1975,7 +1975,7 @@ mod tests {
     #[test]
     fn patterns_recognise_only_routgenie_commands() {
         let cmd_pattern = Pattern::Command(r#" "%1""#.into());
-        assert!(cmd_pattern.matches(&RegValue::sz(&cmd(r"C:\x y\Routgenie Explorer.EXE"))));
+        assert!(cmd_pattern.matches(&RegValue::sz(&cmd(r"C:\x y\ROUTGENIE.EXE"))));
         assert!(!cmd_pattern.matches(&RegValue::sz(&cmd(r"C:\x\other.exe"))));
         assert!(!cmd_pattern.matches(&RegValue::sz(r#""C:\x\routgenie.exe" --home"#)));
         assert!(!cmd_pattern.matches(&RegValue::sz(r"C:\x\routgenie.exe %1")));

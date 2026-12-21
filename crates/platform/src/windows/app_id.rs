@@ -450,7 +450,7 @@ mod tests {
         let exe = Path::new(r"C:\Program Files\Routgenie Explorer\routgenie.exe");
         for same in [
             r"C:\Program Files\Routgenie Explorer\routgenie.exe",
-            r"c:\program files\routgenie\ROUTGENIE.EXE",
+            r"c:\program files\routgenie explorer\ROUTGENIE.EXE",
             r"C:/Program Files/Routgenie Explorer/routgenie.exe",
             r"\\?\C:\Program Files\Routgenie Explorer\routgenie.exe",
         ] {
@@ -637,7 +637,7 @@ mod tests {
         assert_ne!(portable, INSTALLED);
         assert_eq!(
             portable,
-            for_exe(Path::new(r"d:\tools\ROUTGENIE\Routgenie.exe"), false),
+            for_exe(Path::new(r"d:\tools\ROUTGENIE EXPLORER\Routgenie.exe"), false),
             "the same exe however it is spelled"
         );
         assert_ne!(

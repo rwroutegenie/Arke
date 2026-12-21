@@ -14,12 +14,12 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "Arke contributors"
-      VALUE "FileDescription", "Arke"
+      VALUE "CompanyName", "Routgenie"
+      VALUE "FileDescription", "Routgenie Explorer"
       VALUE "FileVersion", "@VERSION@"
       VALUE "InternalName", "arke"
       VALUE "OriginalFilename", "arke.exe"
-      VALUE "ProductName", "Arke"
+      VALUE "ProductName", "Routgenie Explorer"
       VALUE "ProductVersion", "@VERSION@"
     END
   END

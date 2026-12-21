@@ -545,8 +545,7 @@ impl Workspace {
             None => view
                 .read(cx)
                 .display_path()
-                .map(super::sidebar::display_name)
-                .unwrap_or_default(),
+                .map_or_default(super::sidebar::display_name),
         };
         let active = tab.active_pane == side;
         let close = crate::components::IconButton::new(

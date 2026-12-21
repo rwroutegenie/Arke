@@ -338,7 +338,7 @@ impl SettingsPanel {
                 .map(|custom| (custom.name.clone(), custom.resolve()))
         };
         let (name, colors) = shown.unwrap_or_default();
-        let mut sync = |input: &Entity<TextInput>, text: String, cx: &mut Context<Self>| {
+        let sync = |input: &Entity<TextInput>, text: String, cx: &mut Context<Self>| {
             if input.focus_handle(cx).is_focused(window) {
                 return;
             }

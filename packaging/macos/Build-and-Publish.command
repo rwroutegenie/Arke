@@ -20,6 +20,19 @@ if ! xcode-select -p >/dev/null 2>&1; then
     fail "Install the command line tools in the window that opened, then double-click this file again."
 fi
 
+say "Metal shader compiler (needs the full Xcode app, not only the command line tools)"
+if ! xcrun -f metal >/dev/null 2>&1; then
+    if [ -d /Applications/Xcode.app ]; then
+        sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+        sudo xcodebuild -license accept || true
+        xcodebuild -downloadComponent MetalToolchain || true
+    else
+        open "macappstore://apps.apple.com/app/xcode/id497799835" || true
+        fail "Install Xcode from the App Store (it opens now), start it once so it finishes setting up, then double-click this file again."
+    fi
+    xcrun -f metal >/dev/null 2>&1 || fail "The Metal compiler is still missing. Open Xcode once, then in Terminal run: xcodebuild -downloadComponent MetalToolchain   and double-click this file again."
+fi
+
 say "Rust"
 if ! command -v cargo >/dev/null 2>&1; then
     [ -f "$HOME/.cargo/env" ] || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal

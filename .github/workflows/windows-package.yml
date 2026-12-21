@@ -5,6 +5,8 @@ name: windows-package
 on:
   push:
     branches: [main]
+    # Text and documents alone don't change what is built.
+    paths-ignore: ["**.md", "docs/**", "LICENSE", "NOTICE"]
   workflow_dispatch:
 
 concurrency:

@@ -5,6 +5,8 @@ on:
   # Every change builds the .dmg and puts it on the Releases page as "macos-latest".
   push:
     branches: [main]
+    # Text and documents alone don't change what is built.
+    paths-ignore: ["**.md", "docs/**", "LICENSE", "NOTICE"]
   workflow_dispatch:
 
 # A newer push replaces a build that is still running.

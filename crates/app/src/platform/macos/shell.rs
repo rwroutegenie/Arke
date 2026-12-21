@@ -286,7 +286,49 @@ fn drive_places() -> Vec<Place> {
     places
 }
 
+/// The login item: a launch agent that starts the app in the background at every login, so the
+/// ⌥E key is there even before the app was opened.
+fn launch_agent_path() -> Option<PathBuf> {
+    let home = std::env::var_os("HOME").map(PathBuf::from)?;
+    Some(
+        home.join("Library/LaunchAgents")
+            .join("io.github.rwroutegenie.Routgenie.plist"),
+    )
+}
+
+fn xml_escape(text: &str) -> String {
+    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+}
+
 impl Shell for SystemShell {
+    fn set_autostart(&self, on: bool) -> Result<(), ShellError> {
+        let Some(path) = launch_agent_path() else {
+            return Ok(());
+        };
+        if !on {
+            return match std::fs::remove_file(&path) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.into()),
+                _ => Ok(()),
+            };
+        }
+        let exe = std::env::current_exe()?;
+        let plist = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+             <!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n\
+             <plist version=\"1.0\">\n<dict>\n\
+             \t<key>Label</key>\n\t<string>io.github.rwroutegenie.Routgenie</string>\n\
+             \t<key>ProgramArguments</key>\n\t<array>\n\t\t<string>{}</string>\n\t\t<string>--background</string>\n\t</array>\n\
+             \t<key>RunAtLoad</key>\n\t<true/>\n\
+             </dict>\n</plist>\n",
+            xml_escape(&exe.to_string_lossy())
+        );
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        std::fs::write(&path, plist)?;
+        Ok(())
+    }
+
     fn load_places(&self) -> Vec<Place> {
         let mut places = std::env::var_os("HOME")
             .map(PathBuf::from)

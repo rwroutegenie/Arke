@@ -531,10 +531,19 @@ pub(crate) fn bring_forward_to_search(cx: &mut App, services: &Services) {
     handle_search(cx, services, String::new(), Instant::now());
 }
 
-/// The macOS key ⌥E, as Win+E opens File Explorer: every press opens a window of its own, in
-/// front of the program in use.
+/// The macOS key ⌥E: brings the window used last to the front, or opens one when there is none
+/// (the app runs in the background, from the login item, or from the tray).
 #[cfg(target_os = "macos")]
 pub(crate) fn bring_forward(cx: &mut App, services: &Services) {
+    // A window is open already: bring it forward, and leave it as it is.
+    if let Some(host) = last_window(cx)
+        && host
+            .update(cx, |_, window, _| bring_to_front(window, None))
+            .is_ok()
+    {
+        cx.activate(true);
+        return;
+    }
     let now = Instant::now();
     if let Some(handle) = open_explorer_window(cx, services, None, None, now, Some(now)) {
         let _ = handle.update(cx, |_, window, _| bring_to_front(window, None));

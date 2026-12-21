@@ -321,6 +321,8 @@ impl Properties {
                     .flex_1()
                     .h_full()
                     .px(theme::s_16())
+                    // On macOS the window's own buttons sit over the left end of the bar.
+                    .when(cfg!(target_os = "macos"), |d| d.pl(px(80.)))
                     .flex()
                     .items_center()
                     .gap(theme::s_8())

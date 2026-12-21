@@ -3915,7 +3915,7 @@ fn a_pinned_tab_dragged_into_a_split_stays_pinned(cx: &mut TestAppContext) {
     // Tab 0 (a) is pinned; tab 2 (c) is the one it is dropped on.
     ws.update(cx, |ws, cx| ws.toggle_pin(0, cx));
     cx.run_until_parked();
-    ws.update_in(cx, |ws, window, cx| ws.merge_tabs(0, 2, window, cx));
+    ws.update_in(cx, |ws, window, cx| ws.merge_tabs(0, 2, crate::workspace::panes::Dock::Right, window, cx));
     cx.run_until_parked();
     ws.update(cx, |ws, cx| {
         assert_eq!(pinned_tabs(ws, cx), [true, false]);
@@ -3947,7 +3947,7 @@ fn closing_a_split_made_by_dragging_gives_both_tabs_back(cx: &mut TestAppContext
     let first = ws.update(cx, |ws, _| ws.active_view().clone());
     wait_until(cx, &first, "a", loaded(r"C:\a"));
     open_tabs(&ws, cx, &[r"C:\b"]);
-    ws.update_in(cx, |ws, window, cx| ws.merge_tabs(1, 0, window, cx));
+    ws.update_in(cx, |ws, window, cx| ws.merge_tabs(1, 0, crate::workspace::panes::Dock::Right, window, cx));
     cx.run_until_parked();
     assert_eq!(tab_count(&ws, cx), 1);
     let right = ws.update(cx, |ws, _| ws.active_view().clone());

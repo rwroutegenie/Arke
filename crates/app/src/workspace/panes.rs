@@ -19,7 +19,7 @@ fn pane_min() -> gpui::Pixels {
 
 /// Where a tab dropped on the content area goes next to the one shown there.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Dock {
+pub(crate) enum Dock {
     Left,
     Right,
     Up,

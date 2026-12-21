@@ -41,7 +41,7 @@ pub(crate) mod menuprefs;
 mod nav;
 mod pages;
 mod palette_overlay;
-mod panes;
+pub(crate) mod panes;
 pub(crate) mod pindrop;
 mod place_rename;
 mod rail;

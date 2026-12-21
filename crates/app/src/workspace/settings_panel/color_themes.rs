@@ -4,7 +4,7 @@
 
 use std::borrow::Cow;
 
-use gpui::{AnyElement, ClickEvent, Context, Entity, Window, div, prelude::*, px};
+use gpui::{AnyElement, ClickEvent, Context, Entity, Focusable as _, Window, div, prelude::*, px};
 use routgenie_ui::themes::{self, PRESETS};
 use rust_i18n::t;
 

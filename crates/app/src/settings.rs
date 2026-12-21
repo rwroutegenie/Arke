@@ -1487,6 +1487,8 @@ impl Default for Settings {
             tint: Tint::default(),
             material: Material::default(),
             dark_shade: DarkShade::default(),
+            color_theme: String::new(),
+            custom_themes: Vec::new(),
             sidebar_collapsed: false,
             sidebar_peek: false,
             sidebar_follow: false,

@@ -2,15 +2,18 @@ name: macos-package
 
 # Builds Routgenie Explorer.app, a .zip and a .dmg for Apple silicon on the fork while the port is written.
 on:
+  # Every change builds the .dmg and puts it on the Releases page as "macos-latest".
   push:
-    branches: [macos-port]
-    paths:
-      - "packaging/macos/**"
-      - ".github/workflows/macos-package.yml"
+    branches: [main]
   workflow_dispatch:
 
+# A newer push replaces a build that is still running.
+concurrency:
+  group: macos-package
+  cancel-in-progress: true
+
 permissions:
-  contents: read
+  contents: write
 
 env:
   ARKE_UNPORTED: "1"
@@ -62,3 +65,17 @@ jobs:
             dist/*.dmg
             dist/*.zip
             dist/*.sha256
+      - name: Publish as the latest macOS build
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/macos-port'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eux
+          cp dist/*.dmg dist/Routgenie-Explorer-macos-arm64.dmg
+          cp dist/*.zip dist/Routgenie-Explorer-macos-arm64.zip
+          (cd dist && shasum -a 256 Routgenie-Explorer-macos-arm64.dmg Routgenie-Explorer-macos-arm64.zip > Routgenie-Explorer-macos-arm64.sha256)
+          gh release delete macos-latest --cleanup-tag --yes || true
+          gh release create macos-latest --prerelease --target "$GITHUB_SHA" \
+            --title "macOS: latest build" \
+            --notes "The newest macOS build (Apple silicon), made automatically from commit ${GITHUB_SHA:0:8} on $(date -u +%Y-%m-%d). Not notarized: see the README for how to open it." \
+            dist/Routgenie-Explorer-macos-arm64.dmg dist/Routgenie-Explorer-macos-arm64.zip dist/Routgenie-Explorer-macos-arm64.sha256

@@ -34,7 +34,7 @@ Fast, never freezes, GPU-rendered and written in Rust.</p>
 | Platform | Where |
 | --- | --- |
 | **Windows** (x64, ARM64) | [releases of the original project](https://github.com/Koimsurai/Arke/releases/latest): installer or portable exe |
-| **macOS** (Apple silicon) | [releases of this repository](https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest): `.dmg` or `.zip` · [How to open it](#macos) |
+| **macOS** (Apple silicon) | [**Routgenie-Explorer-macos-arm64.dmg**](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [.zip](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.zip) · updated with every change · [How to open it](#macos) |
 | **Linux** (x86_64, ARM64) | [Linux install script](#linux) |
 
 Most Windows PCs are x64.
@@ -183,7 +183,7 @@ expect rough edges and please [open an issue](https://github.com/rwroutegenie/Ro
 
 **Install**
 
-1. Download the newest [`Routgenie-Explorer-<version>-macos-arm64.dmg`](https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest)
+1. Download [`Routgenie-Explorer-macos-arm64.dmg`](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg), always the newest build
    (check it against the `.sha256` file on the release page).
 2. Open it and drag **Routgenie Explorer** onto **Applications**.
 3. The app isn't notarized by Apple, so macOS blocks a downloaded copy. Run this once, then open Routgenie Explorer

@@ -37,11 +37,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use arke_core::archive_path::in_archive;
-use arke_core::archive_service::fixed_by_name;
-use arke_core::filetype::{FileKind, MAX_THUMBNAIL_SOURCE, can_thumbnail, wants_system_icon};
-use arke_core::site::{Site, off_disk, site_of};
-use arke_core::thumbs::{THUMBNAIL_SIZE, Thumbnail, decode_thumbnail};
+use routgenie_core::archive_path::in_archive;
+use routgenie_core::archive_service::fixed_by_name;
+use routgenie_core::filetype::{FileKind, MAX_THUMBNAIL_SOURCE, can_thumbnail, wants_system_icon};
+use routgenie_core::site::{Site, off_disk, site_of};
+use routgenie_core::thumbs::{THUMBNAIL_SIZE, Thumbnail, decode_thumbnail};
 use gpui::{
     AnyElement, App, Bounds, Context, DispatchPhase, DragMoveEvent, Entity, ExternalPaths,
     InteractiveElement, IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
@@ -267,7 +267,7 @@ pub(crate) struct PendingDragOut {
     /// Remote items, handed over as virtual files (#529), listed already.
     pub(crate) remote: Option<Arc<crate::remote_shell::RemoteItems>>,
     /// One of them whose archive needs its password first: another program couldn't ask for it,
-    /// so the drag stays in Arke.
+    /// so the drag stays in Routgenie Explorer.
     pub(crate) locked: Option<PathBuf>,
     /// Image that follows the cursor, once the background job finishes.
     pub(crate) image: Option<DragImage>,
@@ -597,7 +597,7 @@ impl DragPreview {
     /// Other programs get remote items as virtual files, read from the server as they take
     /// them (#529). Their names and sizes are listed first, in the background, and the drag can
     /// leave the window once they are (the drag's data object, on the UI thread, never waits on
-    /// the server). Nothing is downloaded. Drops inside Arke don't wait for this; they transfer
+    /// the server). Nothing is downloaded. Drops inside Routgenie Explorer don't wait for this; they transfer
     /// from the server directly.
     fn stage_remote(
         paths: Vec<PathBuf>,
@@ -606,13 +606,13 @@ impl DragPreview {
         services: &super::Services,
         cx: &mut App,
     ) {
-        let items = if paths.iter().all(|p| arke_core::remote::is_remote(p)) {
+        let items = if paths.iter().all(|p| routgenie_core::remote::is_remote(p)) {
             let remotes = Arc::clone(&services.remotes);
             crate::remote_shell::RemoteItems::new(remotes, paths.clone(), false)
         } else if let Some(items) = services.shell.archive_items(&paths) {
             items
         } else {
-            // Items on the disk and others in one drag: only Arke takes them.
+            // Items on the disk and others in one drag: only Routgenie Explorer takes them.
             return;
         };
         let (tx, rx) = flume::bounded(1);
@@ -754,7 +754,7 @@ impl DragPreview {
                 if label == Label::OpenWith {
                     return program_name(dest);
                 }
-                arke_core::path::shown_name(dest)
+                routgenie_core::path::shown_name(dest)
             });
             t!(key, dest = name).into_owned()
         } else {
@@ -923,9 +923,9 @@ fn report<T: 'static>(
 }
 
 /// Whether the cursor of Windows' drag shows the drop's effect on this move: for a drag from
-/// another program, and for one of Arke's own files that Arke handed to Windows ([`DraggingOutside`])
-/// and that is now over another Arke window of this process (#1259). There Windows' drop target
-/// finds Arke's own drag still running, so the window sees the files as `DraggedFiles` and not as
+/// another program, and for one of Routgenie Explorer's own files that Routgenie Explorer handed to Windows ([`DraggingOutside`])
+/// and that is now over another Routgenie Explorer window of this process (#1259). There Windows' drop target
+/// finds Routgenie Explorer's own drag still running, so the window sees the files as `DraggedFiles` and not as
 /// `ExternalPaths`; without this the cursor stayed a copy, whatever the drop did and the keys held.
 const fn shows_ole_effect(external_paths: bool, own_drag_outside: bool) -> bool {
     external_paths || own_drag_outside
@@ -981,7 +981,7 @@ impl Render for DragPreview {
 pub(crate) fn volume(path: &Path) -> Option<String> {
     match site_of(path) {
         Site::Server(url) => return Some(url.origin()),
-        Site::Archive(place) => return Some(arke_core::path::key(&place.archive())),
+        Site::Archive(place) => return Some(routgenie_core::path::key(&place.archive())),
         Site::Unknown => return None,
         Site::Disk => {}
     }
@@ -1011,7 +1011,7 @@ pub(crate) fn dest_kind(path: &Path) -> DestKind {
 }
 
 /// [`dest_kind`], with what a device allows where `path` is from `allows`.
-fn kind_of(path: &Path, allows: impl Fn(&Path) -> Option<arke_remote::mtp::Access>) -> DestKind {
+fn kind_of(path: &Path, allows: impl Fn(&Path) -> Option<routgenie_remote::mtp::Access>) -> DestKind {
     match site_of(path) {
         Site::Server(url) if url.scheme.is_mtp() => {
             let fixed = allows(path).is_some_and(|access| !access.create);
@@ -1054,7 +1054,7 @@ fn into_itself(sources: &[PathBuf], dest: &Path) -> bool {
     let inside = in_archive(dest);
     sources
         .iter()
-        .any(|p| dest.starts_with(p) || (inside && arke_core::path::is_within(dest, p)))
+        .any(|p| dest.starts_with(p) || (inside && routgenie_core::path::is_within(dest, p)))
 }
 
 /// Whether an item named `name` (not a folder) opens files dropped on it, as File Explorer has
@@ -1131,7 +1131,7 @@ struct Waited {
     modifiers: Modifiers,
     button: Button,
     at: Point<Pixels>,
-    /// The paths are Arke's own hold on files a program extracted for the drop
+    /// The paths are Routgenie Explorer's own hold on files a program extracted for the drop
     /// ([`hold_temp_drop`]).
     held: bool,
     virtual_files: Option<crate::platform::VirtualDrop>,
@@ -1791,7 +1791,7 @@ pub(crate) trait TakesDrops: InteractiveElement + Sized {
                 Box::new(move |_: &App| {
                     // Windows doesn't say which are folders; the shelf finds out. Files a
                     // program extracted to the temp folder for this drop are gone once it
-                    // returns: Arke holds them.
+                    // returns: Routgenie Explorer holds them.
                     let (paths, _) = hold_temp_drop(list);
                     paths.into_iter().map(|p| (p, false)).collect()
                 }),
@@ -2380,7 +2380,7 @@ pub(crate) struct PendingDrop {
     pub(crate) sources: Vec<PathBuf>,
     /// The folder it goes into; `None` on the Recycle Bin.
     pub(crate) dest: Option<PathBuf>,
-    /// The sources are files Arke holds for a program that extracted them to the temp folder
+    /// The sources are files Routgenie Explorer holds for a program that extracted them to the temp folder
     /// ([`hold_temp_drop`]): its own copies, moved in whatever is chosen.
     pub(crate) held: bool,
     /// Virtual files, read from their program while the drop was handled.
@@ -2488,7 +2488,7 @@ pub(crate) fn apply(
         Op::OpenWith => {
             if let Some(program) = dest {
                 // Files a program extracted to the temp folder for this drop are gone once it
-                // returns: Arke holds them for the program it starts.
+                // returns: Routgenie Explorer holds them for the program it starts.
                 let paths = if source == Source::External {
                     hold_temp_drop(paths).0
                 } else {
@@ -2565,7 +2565,7 @@ fn transfer_into(
     }
 }
 
-/// Files a program extracted to the temp folder for this drop are gone once it returns: Arke holds
+/// Files a program extracted to the temp folder for this drop are gone once it returns: Routgenie Explorer holds
 /// them, and moves its own copies in. Whether it does, with the paths to take them from. A drop
 /// that waited holds them already.
 fn hold_dropped(paths: Vec<PathBuf>, waited: Option<&Waited>) -> (Vec<PathBuf>, bool) {
@@ -2737,7 +2737,7 @@ impl Explorer {
         }
         let (model, view) = (self.model.as_ref()?, self.view()?);
         let at = view.get(ix)?;
-        let dragged: Vec<&arke_core::Entry> = if self.selection.contains(&at.name) {
+        let dragged: Vec<&routgenie_core::Entry> = if self.selection.contains(&at.name) {
             view.iter()
                 .filter(|e| self.selection.contains(&e.name))
                 .collect()
@@ -2798,11 +2798,11 @@ impl Explorer {
     fn drag_kind(&self, ix: usize) -> FileKind {
         if self.search.mode {
             return self.search_hit(Some(ix)).map_or(FileKind::Other, |hit| {
-                arke_core::filetype::file_kind(&hit.entry)
+                routgenie_core::filetype::file_kind(&hit.entry)
             });
         }
         self.view()
-            .and_then(|v| v.get(ix).map(arke_core::filetype::file_kind))
+            .and_then(|v| v.get(ix).map(routgenie_core::filetype::file_kind))
             .unwrap_or(FileKind::Other)
     }
 
@@ -2906,10 +2906,10 @@ mod tests {
 
     #[test]
     fn the_cursor_follows_the_drop_for_drags_windows_carries() {
-        // From another program, or Arke's own files handed to Windows (#1259).
+        // From another program, or Routgenie Explorer's own files handed to Windows (#1259).
         assert!(shows_ole_effect(true, false));
         assert!(shows_ole_effect(false, true));
-        // An ordinary drag inside the window has Arke's own cursor and no OLE loop to tell.
+        // An ordinary drag inside the window has Routgenie Explorer's own cursor and no OLE loop to tell.
         assert!(!shows_ole_effect(false, false));
     }
 
@@ -2973,7 +2973,7 @@ mod tests {
     /// asked as the drop runs.
     #[test]
     fn a_device_folder_takes_what_the_device_said() {
-        use arke_remote::mtp::Access;
+        use routgenie_remote::mtp::Access;
         let folder = Path::new("mtp://camera/Card/DCIM");
         let said = |access: Option<Access>| kind_of(folder, move |_| access);
         assert_eq!(said(None), DestKind::Phone);

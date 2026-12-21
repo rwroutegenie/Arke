@@ -44,7 +44,7 @@ fn pick_on_bus(request: &Request<'_>) -> zbus::Result<Option<PathBuf>> {
     static COUNTER: AtomicU32 = AtomicU32::new(0);
     let bus = Connection::session()?;
     let token = format!(
-        "arke_{}_{}",
+        "routgenie_{}_{}",
         std::process::id(),
         COUNTER.fetch_add(1, Ordering::Relaxed)
     );

@@ -1,4 +1,4 @@
-//! `arke [folder] --bench list [--bench-out file]`: list and sort a folder of 100,000 items,
+//! `routgenie [folder] --bench list [--bench-out file]`: list and sort a folder of 100,000 items,
 //! headless, and report the timings and the peak memory. It is the CI performance gate's
 //! benchmark (`.github/workflows/perf.yml`); no window or GPU is needed.
 //!
@@ -21,9 +21,9 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use arke_core::fs::{Fs as _, RealFs};
-use arke_core::sort::SortSpec;
-use arke_core::{DirService, IoEvent, ListOptions};
+use routgenie_core::fs::{Fs as _, RealFs};
+use routgenie_core::sort::SortSpec;
+use routgenie_core::{DirService, IoEvent, ListOptions};
 
 use crate::bench_index::{console, peak_working_set};
 
@@ -42,7 +42,7 @@ pub(crate) fn run(folder: Option<&Path>, out: Option<&Path>) -> ExitCode {
     match measure(folder) {
         Ok(report) => {
             let text = format!(
-                "== arke bench list {}\n{}",
+                "== routgenie bench list {}\n{}",
                 crate::build_info::VERSION,
                 report.body()
             );
@@ -119,7 +119,7 @@ impl Report {
 fn measure(folder: Option<&Path>) -> io::Result<Report> {
     let temp = folder
         .is_none()
-        .then(|| std::env::temp_dir().join(format!("arke-bench-list-{}", std::process::id())));
+        .then(|| std::env::temp_dir().join(format!("routgenie-bench-list-{}", std::process::id())));
     let dir = folder
         .map(Path::to_path_buf)
         .or_else(|| temp.clone())
@@ -268,7 +268,7 @@ mod tests {
 
     #[test]
     fn fill_tops_up_and_a_second_call_adds_nothing() {
-        let dir = std::env::temp_dir().join(format!("arke-bench-list-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("routgenie-bench-list-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         fill(&dir, 25).expect("fill");
         assert_eq!(std::fs::read_dir(&dir).expect("read").count(), 25);

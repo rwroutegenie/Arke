@@ -4,9 +4,9 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use arke_core::dirsize;
-use arke_core::filetype::{can_thumbnail, can_video_thumbnail, wants_system_icon, wants_type_icon};
-use arke_core::{Entry, EntryKind};
+use routgenie_core::dirsize;
+use routgenie_core::filetype::{can_thumbnail, can_video_thumbnail, wants_system_icon, wants_type_icon};
+use routgenie_core::{Entry, EntryKind};
 use gpui::RenderImage;
 
 use super::{Drive, Loaded, PhotoMeta, Row, is_drive_root, root_of};
@@ -123,8 +123,8 @@ fn hero_of(services: &Services, row: &Row) -> (Option<Arc<RenderImage>>, bool, O
     if can_thumbnail(entry)
         && let Ok(bytes) = services
             .fs
-            .read(&row.path, arke_core::filetype::MAX_THUMBNAIL_SOURCE)
-        && let Ok(photo) = arke_core::thumbs::decode_photo(&bytes, HERO_DECODE)
+            .read(&row.path, routgenie_core::filetype::MAX_THUMBNAIL_SOURCE)
+        && let Ok(photo) = routgenie_core::thumbs::decode_photo(&bytes, HERO_DECODE)
     {
         let image = crate::media::to_render_image(photo.image);
         return (
@@ -139,9 +139,9 @@ fn hero_of(services: &Services, row: &Row) -> (Option<Arc<RenderImage>>, bool, O
     }
     // A `.ts` file shows a frame if it is a recording (D703).
     if (can_video_thumbnail(entry)
-        || (arke_core::filetype::maybe_transport_stream(entry)
-            && arke_core::filetype::sniffed_kind(services.fs.as_ref(), &row.path, entry)
-                == arke_core::filetype::FileKind::Video))
+        || (routgenie_core::filetype::maybe_transport_stream(entry)
+            && routgenie_core::filetype::sniffed_kind(services.fs.as_ref(), &row.path, entry)
+                == routgenie_core::filetype::FileKind::Video))
         && let Ok(Some(frame)) = services.shell.video_thumbnail(&row.path, HERO_DECODE)
     {
         let image = crate::media::to_render_image(frame);

@@ -1,8 +1,8 @@
-//! The menu bar icon of the resident Arke: an `NSStatusItem` with a menu. AppKit wants all of it
+//! The menu bar icon of the resident Routgenie Explorer: an `NSStatusItem` with a menu. AppKit wants all of it
 //! on the main thread, so what other threads ask is handed over to it.
 //!
 //! A click on a menu entry reaches Rust through a small Objective-C class made at run time
-//! (`ArkeTrayTarget`), whose one method reads the entry's tag.
+//! (`RoutgenieTrayTarget`), whose one method reads the entry's tag.
 
 use std::ffi::{c_char, c_void};
 use std::sync::OnceLock;
@@ -16,9 +16,9 @@ use crate::tray::TrayCommand;
 /// The menu's words.
 #[derive(Clone, Debug)]
 pub struct Labels {
-    /// "Open Arke".
+    /// "Open Routgenie Explorer".
     pub open: String,
-    /// "Open folders in Arke".
+    /// "Open folders in Routgenie Explorer".
     pub takeover: String,
     /// "Quit".
     pub quit: String,
@@ -88,7 +88,7 @@ fn on_main(job: impl FnOnce() + Send + 'static) {
     }
 }
 
-/// The method of `ArkeTrayTarget` a menu entry calls: `command:`.
+/// The method of `RoutgenieTrayTarget` a menu entry calls: `command:`.
 extern "C" fn command(_this: Object, _sel: Object, sender: Object) {
     let tag: unsafe extern "C" fn(Object, Object) -> isize = send_fn();
     // SAFETY: `sender` is the NSMenuItem, and `tag` has this signature.
@@ -105,12 +105,12 @@ extern "C" fn command(_this: Object, _sel: Object, sender: Object) {
     }
 }
 
-/// An instance of `ArkeTrayTarget`, the class made on first use.
+/// An instance of `RoutgenieTrayTarget`, the class made on first use.
 fn make_target() -> Object {
     static CLASS: OnceLock<usize> = OnceLock::new();
     let class_ptr = *CLASS.get_or_init(|| {
         // SAFETY: a NUL-terminated name for a new subclass of NSObject.
-        let new = unsafe { objc_allocateClassPair(class(c"NSObject"), c"ArkeTrayTarget".as_ptr(), 0) };
+        let new = unsafe { objc_allocateClassPair(class(c"NSObject"), c"RoutgenieTrayTarget".as_ptr(), 0) };
         if new.is_null() {
             return 0;
         }
@@ -274,7 +274,7 @@ pub fn set_visible(visible: bool) -> bool {
     visible
 }
 
-/// Checks or unchecks "Open folders in Arke".
+/// Checks or unchecks "Open folders in Routgenie Explorer".
 pub fn set_takeover(on: bool) {
     change(|s| s.takeover = on);
 }

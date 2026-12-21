@@ -1,4 +1,4 @@
-//! Running in the background with no window (tray only, or autostart at sign-in): Arke gives back
+//! Running in the background with no window (tray only, or autostart at sign-in): Routgenie Explorer gives back
 //! what it doesn't need until a window opens again.
 //!
 //! - Frees its own caches: decoded thumbnails and icons, and the in-memory compressed thumbnails.
@@ -60,7 +60,7 @@ pub(crate) fn leave() {
     }
 }
 
-/// Whether Arke is in background mode (tests).
+/// Whether Routgenie Explorer is in background mode (tests).
 #[cfg(test)]
 pub(crate) fn is_resident() -> bool {
     RESIDENT.load(Ordering::Acquire)

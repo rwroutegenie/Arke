@@ -399,7 +399,7 @@ impl FlyoutKeys {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Choice {
     /// Sort: a column.
-    SortBy(arke_core::SortColumn),
+    SortBy(routgenie_core::SortColumn),
     /// Sort: ascending (`true`) or descending.
     SortOrder(bool),
     /// Sort: where folders go (#309).
@@ -407,7 +407,7 @@ pub(super) enum Choice {
     /// Sort: not grouped.
     GroupOff,
     /// Sort: grouped by a column, or by the sort's (`None`, #402).
-    GroupBy(Option<arke_core::SortColumn>),
+    GroupBy(Option<routgenie_core::SortColumn>),
     /// Sort: folders as a group of their own (#995).
     FoldersOwnGroup,
     /// Sort: the row that opens "Group by" or where folders go.

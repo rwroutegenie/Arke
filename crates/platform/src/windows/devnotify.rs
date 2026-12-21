@@ -1,13 +1,13 @@
-//! Lets drives be ejected, locked or dismounted from outside Arke (the taskbar's "Safely Remove
-//! Hardware", another app, VeraCrypt, chkdsk) while Arke has folders on them open.
+//! Lets drives be ejected, locked or dismounted from outside Routgenie Explorer (the taskbar's "Safely Remove
+//! Hardware", another app, VeraCrypt, chkdsk) while Routgenie Explorer has folders on them open.
 //!
-//! Arke's directory watchers keep a handle on their folder, and Windows refuses to remove or lock
+//! Routgenie Explorer's directory watchers keep a handle on their folder, and Windows refuses to remove or lock
 //! a volume with open handles. A hidden window on its own thread holds a query-only handle to the
 //! root of every local drive and registers it for device notifications. Before a removal
 //! (`DBT_DEVICEQUERYREMOVE`) or a lock (`GUID_IO_VOLUME_LOCK`) goes ahead, Windows asks that
 //! window first: it closes its own handle and every watcher on the drive
-//! (`arke_core::watches::release_volume`, which waits until the handles are gone) before
-//! answering, and tells the UI to move tabs on that drive to the home folder like Arke's own
+//! (`routgenie_core::watches::release_volume`, which waits until the handles are gone) before
+//! answering, and tells the UI to move tabs on that drive to the home folder like Routgenie Explorer's own
 //! eject does. If the removal or lock is cancelled, everything is reopened and rescanned. Some
 //! drives send none of this, or only that they are dismounted: the app looks for those itself
 //! (`crates/app/src/drive_check.rs`, #1782).
@@ -25,7 +25,7 @@
 //!
 //! And it hears the broadcast that the system's or the user's environment variables changed
 //! (`WM_SETTINGCHANGE`, "Environment"), which `env_sync.rs` answers on a thread of its own, so
-//! what Arke starts gets the new values (#1568).
+//! what Routgenie Explorer starts gets the new values (#1568).
 
 use crate::DriveEvent;
 use std::cell::RefCell;
@@ -33,7 +33,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use arke_core::wide;
+use routgenie_core::wide;
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Storage::FileSystem::{
     CreateFileW, FILE_FLAG_BACKUP_SEMANTICS, FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE,
@@ -302,7 +302,7 @@ impl Watcher {
                 Step::Release => {
                     // Closes our own handle (the registration stays, for the notices to come).
                     volume.handle = None;
-                    let closed = arke_core::watches::release_volume(&root(letter));
+                    let closed = routgenie_core::watches::release_volume(&root(letter));
                     log::info!("{letter}: closed {closed} watchers");
                 }
                 Step::LeaveTabs => {
@@ -311,7 +311,7 @@ impl Watcher {
                 Step::Rearm => {
                     // Unregisters; `open` below registers the new handle.
                     volume.notify = None;
-                    let opened = arke_core::watches::rearm_volume(&root(letter));
+                    let opened = routgenie_core::watches::rearm_volume(&root(letter));
                     log::info!("{letter}: reopened {opened} watchers");
                 }
                 Step::Forget => {}
@@ -354,7 +354,7 @@ impl Watcher {
     fn forget(&mut self, letter: char) {
         // Dropping the volume unregisters it and closes its handle.
         self.volumes.remove(&letter);
-        arke_core::watches::forget_volume(&root(letter));
+        routgenie_core::watches::forget_volume(&root(letter));
     }
 }
 
@@ -526,7 +526,7 @@ extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPA
     }
     if msg == WM_DEVICECHANGE {
         on_device_change(wparam, lparam);
-        // TRUE: never deny a removal (BROADCAST_QUERY_DENY); Arke only gets out of the way.
+        // TRUE: never deny a removal (BROADCAST_QUERY_DENY); Routgenie Explorer only gets out of the way.
         return LRESULT(1);
     }
     if msg == WM_SHELL_NOTICE {
@@ -549,7 +549,7 @@ pub fn start() -> flume::Receiver<DriveEvent> {
 }
 
 fn run(events: flume::Sender<DriveEvent>) -> windows::core::Result<()> {
-    let class = w!("ArkeDeviceNotify");
+    let class = w!("RoutgenieDeviceNotify");
     // SAFETY: module handle of this exe; the class struct and its strings outlive the call.
     let instance = unsafe { GetModuleHandleW(None) }?;
     let wc = WNDCLASSW {
@@ -569,7 +569,7 @@ fn run(events: flume::Sender<DriveEvent>) -> windows::core::Result<()> {
         CreateWindowExW(
             WS_EX_TOOLWINDOW,
             class,
-            w!("Arke device notifications"),
+            w!("Routgenie Explorer device notifications"),
             WS_POPUP,
             0,
             0,

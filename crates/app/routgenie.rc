@@ -17,8 +17,8 @@ BEGIN
       VALUE "CompanyName", "Routgenie"
       VALUE "FileDescription", "Routgenie Explorer"
       VALUE "FileVersion", "@VERSION@"
-      VALUE "InternalName", "arke"
-      VALUE "OriginalFilename", "arke.exe"
+      VALUE "InternalName", "routgenie"
+      VALUE "OriginalFilename", "routgenie.exe"
       VALUE "ProductName", "Routgenie Explorer"
       VALUE "ProductVersion", "@VERSION@"
     END

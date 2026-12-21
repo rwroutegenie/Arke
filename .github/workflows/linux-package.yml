@@ -31,8 +31,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     container: almalinux:9
     env:
-      ARKE_UNPORTED: "1"
-      ARKE_REQUIRE_PACKAGES: "1"
+      ROUTGENIE_UNPORTED: "1"
+      ROUTGENIE_REQUIRE_PACKAGES: "1"
     steps:
       - name: git
         run: dnf -y install git
@@ -56,14 +56,14 @@ jobs:
         run: |
           set -eux
           ls -l dist-fast
-          notes=$(ls dist-fast/arke-*.md | head -1)
-          v=${notes#dist-fast/arke-}; v=${v%.md}
+          notes=$(ls dist-fast/routgenie-*.md | head -1)
+          v=${notes#dist-fast/routgenie-}; v=${v%.md}
           mkdir out
           for ext in tar.gz deb rpm pkg.tar.zst; do
-            cp "dist-fast/arke-$v-linux-${{ matrix.arch }}.$ext" "out/Routgenie-Explorer-linux-${{ matrix.arch }}.$ext"
+            cp "dist-fast/routgenie-$v-linux-${{ matrix.arch }}.$ext" "out/Routgenie-Explorer-$v-linux-${{ matrix.arch }}.$ext"
           done
           echo "$v" > "out/version-${{ matrix.arch }}.txt"
-          (cd out && sha256sum Routgenie-Explorer-* > "Routgenie-Explorer-linux-${{ matrix.arch }}.sha256")
+          (cd out && sha256sum Routgenie-Explorer-* > "Routgenie-Explorer-$v-linux-${{ matrix.arch }}.sha256")
           ls -l out
       - uses: actions/upload-artifact@v4
         with:

@@ -2,12 +2,12 @@
 //!
 //! - Version, channel, commit and update source come from env vars set by `cargo xtask build`;
 //!   unset means a dev build. `build_info.rs` reads them with `env!`.
-//!   - `ARKE_VERSION`: full version (`0.2.0`, `0.2.0-rc.1`, `0.2.0-nightly.20261110`), defaults to
+//!   - `ROUTGENIE_VERSION`: full version (`0.2.0`, `0.2.0-rc.1`, `0.2.0-nightly.20261110`), defaults to
 //!     the Cargo version
-//!   - `ARKE_CHANNEL`: `stable`, `rc`, `nightly`; defaults to `dev`
-//!   - `ARKE_COMMIT`: short commit hash; defaults to asking git
-//!   - `ARKE_RELEASES_REPO`: GitHub repo with releases (`owner/name`); empty disables update checks
-//! - Icon and file version info (`arke.rc` template). The icon is generated from SVG by
+//!   - `ROUTGENIE_CHANNEL`: `stable`, `rc`, `nightly`; defaults to `dev`
+//!   - `ROUTGENIE_COMMIT`: short commit hash; defaults to asking git
+//!   - `ROUTGENIE_RELEASES_REPO`: GitHub repo with releases (`owner/name`); empty disables update checks
+//! - Icon and file version info (`routgenie.rc` template). The icon is generated from SVG by
 //!   `cargo run -p genicon`.
 
 #![expect(
@@ -200,8 +200,8 @@ fn whats_new_media(manifest: &Path, channel: &str) {
 }
 
 /// DLLs that only the window (graphics, text, accessibility, networking, devices) needs are
-/// loaded on first use instead of at start. A short-lived `arke.exe` that only hands a folder to
-/// the running Arke (Win+E, opening a folder from another program, `--api`) then skips them.
+/// loaded on first use instead of at start. A short-lived `routgenie.exe` that only hands a folder to
+/// the running Routgenie Explorer (Win+E, opening a folder from another program, `--api`) then skips them.
 /// A delayed load that fails is an exception that ends the process, so what is here must be
 /// there or never called:
 /// - Core DLLs every Windows has (graphics, text, window manager, common controls, crypto,
@@ -244,9 +244,9 @@ fn delay_load() {
         return;
     }
     for dll in DELAY_LOADED {
-        println!("cargo:rustc-link-arg-bin=arke=/DELAYLOAD:{dll}");
+        println!("cargo:rustc-link-arg-bin=routgenie=/DELAYLOAD:{dll}");
     }
-    println!("cargo:rustc-link-arg-bin=arke=delayimp.lib");
+    println!("cargo:rustc-link-arg-bin=routgenie=delayimp.lib");
 }
 
 /// The checkout's git directory: `.git` itself, or in a linked worktree the folder its `.git` file
@@ -283,30 +283,30 @@ fn common_dir(git: &Path) -> PathBuf {
 }
 
 fn main() {
-    // Arke runs on Windows only for now: say so up front. On other systems the platform layer is
+    // Routgenie Explorer runs on Windows only for now: say so up front. On other systems the platform layer is
     // stand-ins that answer "unsupported" (`platform/unported.rs`), enough for CI to check that
-    // shared code builds there, not for an app that works. `ARKE_UNPORTED=1` builds it anyway.
-    println!("cargo:rerun-if-env-changed=ARKE_UNPORTED");
+    // shared code builds there, not for an app that works. `ROUTGENIE_UNPORTED=1` builds it anyway.
+    println!("cargo:rerun-if-env-changed=ROUTGENIE_UNPORTED");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows")
-        && std::env::var_os("ARKE_UNPORTED").is_none()
+        && std::env::var_os("ROUTGENIE_UNPORTED").is_none()
     {
         println!(
-            "cargo::error=Arke builds for Windows only for now. See \"Will there be a Linux or \
-             macOS version?\" in the README: https://github.com/Koimsurai/Arke#faq"
+            "cargo::error=Routgenie Explorer builds for Windows only for now. See \"Will there be a Linux or \
+             macOS version?\" in the README: https://github.com/rwroutegenie/Routgenie-Explorer#faq"
         );
         return;
     }
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default());
-    let version = env_or("ARKE_VERSION", || {
+    let version = env_or("ROUTGENIE_VERSION", || {
         std::env::var("CARGO_PKG_VERSION").unwrap_or_default()
     });
-    let channel = env_or("ARKE_CHANNEL", || "dev".into());
-    let commit = env_or("ARKE_COMMIT", git_commit);
-    let repo = env_or("ARKE_RELEASES_REPO", String::new);
-    println!("cargo:rustc-env=ARKE_VERSION={version}");
-    println!("cargo:rustc-env=ARKE_CHANNEL={channel}");
-    println!("cargo:rustc-env=ARKE_COMMIT={commit}");
-    println!("cargo:rustc-env=ARKE_RELEASES_REPO={repo}");
+    let channel = env_or("ROUTGENIE_CHANNEL", || "dev".into());
+    let commit = env_or("ROUTGENIE_COMMIT", git_commit);
+    let repo = env_or("ROUTGENIE_RELEASES_REPO", String::new);
+    println!("cargo:rustc-env=ROUTGENIE_VERSION={version}");
+    println!("cargo:rustc-env=ROUTGENIE_CHANNEL={channel}");
+    println!("cargo:rustc-env=ROUTGENIE_COMMIT={commit}");
+    println!("cargo:rustc-env=ROUTGENIE_RELEASES_REPO={repo}");
     // Rerun on a new commit so dev builds don't show a stale hash. A path that doesn't exist would
     // rerun the script on every build, so outside a checkout nothing is watched.
     if let Some(git) = git_dir(&manifest.join("../..")) {
@@ -334,8 +334,8 @@ fn main() {
     pack_interface_texts(&manifest);
     delay_load();
 
-    println!("cargo:rerun-if-changed=arke.rc");
-    println!("cargo:rerun-if-changed=assets/brand/arke.ico");
+    println!("cargo:rerun-if-changed=routgenie.rc");
+    println!("cargo:rerun-if-changed=assets/brand/routgenie.ico");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
@@ -354,16 +354,16 @@ fn main() {
         .map(u32::to_string)
         .collect::<Vec<_>>()
         .join(",");
-    let icon = manifest.join("assets/brand/arke.ico");
-    let template = std::fs::read_to_string(manifest.join("arke.rc"))
-        .unwrap_or_else(|err| panic!("cannot read arke.rc: {err}"));
+    let icon = manifest.join("assets/brand/routgenie.ico");
+    let template = std::fs::read_to_string(manifest.join("routgenie.rc"))
+        .unwrap_or_else(|err| panic!("cannot read routgenie.rc: {err}"));
     let rc = template
         .replace("@ICON@", &icon.display().to_string().replace('\\', "/"))
         .replace("@FILEVERSION@", &file_version)
         .replace("@VERSION@", &version);
-    let out = PathBuf::from(std::env::var("OUT_DIR").unwrap_or_default()).join("arke.rc");
+    let out = PathBuf::from(std::env::var("OUT_DIR").unwrap_or_default()).join("routgenie.rc");
     std::fs::write(&out, rc).unwrap_or_else(|err| panic!("cannot write {}: {err}", out.display()));
     embed_resource::compile(&out, embed_resource::NONE)
         .manifest_optional()
-        .unwrap_or_else(|err| panic!("cannot compile Windows resource arke.rc: {err}"));
+        .unwrap_or_else(|err| panic!("cannot compile Windows resource routgenie.rc: {err}"));
 }

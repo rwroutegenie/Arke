@@ -9,7 +9,7 @@
 //! is kept for the next menu.
 //!
 //! Windows lists the apps and opens the file with one in the menu host (`shell_host.rs`), never
-//! in Arke's process, which loads nothing third-party: an app may be started through objects of
+//! in Routgenie Explorer's process, which loads nothing third-party: an app may be started through objects of
 //! its own in the process that asks. A host that fails, hangs or crashes leaves the submenu with
 //! the apps added in Settings and "Choose another app".
 
@@ -69,7 +69,7 @@ pub(super) fn open_with_submenu(apps: &[OpenWithApp]) -> MenuEntry {
     }
 }
 
-/// The row of the `ix`th app Windows offers: its name, with its icon (Arke's "Open with" icon
+/// The row of the `ix`th app Windows offers: its name, with its icon (Routgenie Explorer's "Open with" icon
 /// for a packaged app, whose icon isn't in a file).
 fn type_app_row(ix: usize, app: &TypeApp) -> MenuEntry {
     let icon = app
@@ -120,7 +120,7 @@ fn has_added_apps(entries: &[MenuEntry]) -> bool {
 }
 
 /// Gives the rows of the `ix`th added app (`C::OpenWith(ix)`), in submenus too, `icon` in the
-/// place of Arke's generic glyph.
+/// place of Routgenie Explorer's generic glyph.
 fn give_added_app_icon(entries: &mut [MenuEntry], ix: usize, icon: &MenuIcon) {
     for entry in entries {
         match entry {
@@ -136,7 +136,7 @@ fn give_added_app_icon(entries: &mut [MenuEntry], ix: usize, icon: &MenuIcon) {
 
 impl Explorer {
     /// The menu just shown has rows for apps added in Settings: reads their programs' own icons,
-    /// off the UI thread, and the rows keep Arke's generic glyph until (and unless) they come in.
+    /// off the UI thread, and the rows keep Routgenie Explorer's generic glyph until (and unless) they come in.
     pub(super) fn request_added_app_icons(&self, cx: &mut gpui::App) {
         let Some(menu) = self.context_menu.open.as_ref() else {
             return;
@@ -155,7 +155,7 @@ impl Explorer {
         let tx = self.events_tx.clone();
         spawn_thread("open-with-icons", move || {
             // A program that has no icon to read is left out: its rows keep the glyph.
-            let icons: Vec<(PathBuf, arke_core::thumbs::Thumbnail)> = exes
+            let icons: Vec<(PathBuf, routgenie_core::thumbs::Thumbnail)> = exes
                 .into_iter()
                 .filter_map(|exe| {
                     let icon = shell.icon_resource(&exe, 0, icon_px)?;
@@ -175,7 +175,7 @@ impl Explorer {
     pub(super) fn handle_added_app_icons(
         &mut self,
         serial: u64,
-        icons: Vec<(PathBuf, arke_core::thumbs::Thumbnail)>,
+        icons: Vec<(PathBuf, routgenie_core::thumbs::Thumbnail)>,
         cx: &mut Context<Self>,
     ) {
         let exes: Vec<PathBuf> = open_with_list(&SettingsStore::global(cx).read(cx).settings)

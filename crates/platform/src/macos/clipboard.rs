@@ -1,6 +1,6 @@
 //! The general pasteboard: files as file URLs (what Finder reads and writes), text and pictures.
 //!
-//! Finder has no cut, so which copy was a cut is Arke's own to remember (the app does, by the
+//! Finder has no cut, so which copy was a cut is Routgenie Explorer's own to remember (the app does, by the
 //! change count).
 
 use std::path::PathBuf;
@@ -34,7 +34,7 @@ pub fn change_count() -> u32 {
         let f: unsafe extern "C" fn(Object, Object) -> isize = send_fn();
         // SAFETY: `pb` is the pasteboard, and `changeCount` has this signature.
         let n = unsafe { f(pb, super::icons::selector(c"changeCount")) };
-        // The count wraps in 32 bits; Arke only compares for equality.
+        // The count wraps in 32 bits; Routgenie Explorer only compares for equality.
         n as u32
     })
 }

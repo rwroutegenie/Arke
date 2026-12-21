@@ -1,8 +1,8 @@
-//! Folders pinned to Quick Access in Windows' File Explorer also become Arke favorites (#45).
+//! Folders pinned to Quick Access in Windows' File Explorer also become Routgenie Explorer favorites (#45).
 //!
-//! One way only: Arke reads Explorer's pins and never changes them. A pin that appears in
-//! Windows is added to the favorites once; unpinning in Windows leaves Arke's favorite alone, and
-//! a favorite removed in Arke stays removed while the folder is still pinned in Windows (that is
+//! One way only: Routgenie Explorer reads Explorer's pins and never changes them. A pin that appears in
+//! Windows is added to the favorites once; unpinning in Windows leaves Routgenie Explorer's favorite alone, and
+//! a favorite removed in Routgenie Explorer stays removed while the folder is still pinned in Windows (that is
 //! what `Settings::quick_access_seen` remembers).
 
 use std::collections::HashSet;
@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use arke_core::path::key;
+use routgenie_core::path::key;
 use gpui::{App, Global};
 
 use crate::settings::{Settings, SettingsStore};
@@ -200,9 +200,9 @@ mod tests {
         .collect()
     }
 
-    /// What Arke lacks comes in, into the list under the tiles, which stay as they were (#486).
+    /// What Routgenie Explorer lacks comes in, into the list under the tiles, which stay as they were (#486).
     #[test]
-    fn first_sync_imports_what_arke_lacks() {
+    fn first_sync_imports_what_routgenie_lacks() {
         let mut st = Settings::default();
         assert!(sync(&mut st, &[p("a"), p("b")], &places()));
         assert_eq!(st.pinned, vec![p("a"), p("b")]);
@@ -239,7 +239,7 @@ mod tests {
     }
 
     #[test]
-    fn a_favorite_removed_in_arke_stays_removed() {
+    fn a_favorite_removed_in_routgenie_stays_removed() {
         let mut st = Settings::default();
         sync(&mut st, &[p("a")], &places());
         st.unpin(&p("a"), &places());

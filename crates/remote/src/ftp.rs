@@ -23,7 +23,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
-use arke_core::{Entry, EntryKind};
+use routgenie_core::{Entry, EntryKind};
 use parking_lot::Mutex;
 
 use self::listing::{Item, Kind};
@@ -319,7 +319,7 @@ pub(crate) fn temp_path(path: &str) -> String {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let parent = path.rsplit_once('/').map_or("", |(parent, _)| parent);
     let n = NEXT.fetch_add(1, Ordering::Relaxed);
-    format!("{parent}/.arke-{}-{n}.part", std::process::id())
+    format!("{parent}/.routgenie-{}-{n}.part", std::process::id())
 }
 
 fn is_timeout(err: &io::Error) -> bool {
@@ -1232,7 +1232,7 @@ mod tests {
 
     fn fixture(options: FtpOptions, tuning: Tuning) -> Fixture {
         let guard = tempfile::Builder::new()
-            .prefix("arke-ftp-")
+            .prefix("routgenie-ftp-")
             .tempdir()
             .unwrap();
         let root = guard.path().to_path_buf();
@@ -1713,11 +1713,11 @@ mod tests {
         }
         let temp = temp_path("/dir/a.txt");
         assert!(
-            temp.starts_with("/dir/.arke-") && temp.strip_suffix(".part").is_some(),
+            temp.starts_with("/dir/.routgenie-") && temp.strip_suffix(".part").is_some(),
             "{temp}"
         );
         assert_ne!(temp, temp_path("/dir/a.txt"));
-        assert!(temp_path("/a.txt").starts_with("/.arke-"));
+        assert!(temp_path("/a.txt").starts_with("/.routgenie-"));
     }
 
     #[test]

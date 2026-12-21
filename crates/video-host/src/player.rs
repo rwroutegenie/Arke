@@ -1,9 +1,9 @@
-//! GStreamer's player as the host's loop plays with it (`arke_video::host::Player`).
+//! GStreamer's player as the host's loop plays with it (`routgenie_video::host::Player`).
 //!
 //! `playbin` picks the demuxer, the decoders and the sound sink (PulseAudio, PipeWire, ALSA:
 //! what the desktop has); its picture goes to an `appsink` that asks for NV12 at no more than the
 //! size Quick Look shows, and [`GstPlayer::tick`] copies the newest frame into the ring of frames
-//! shared with Arke (`arke_video::ring`). GStreamer keeps time: the appsink hands a frame over
+//! shared with Routgenie Explorer (`routgenie_video::ring`). GStreamer keeps time: the appsink hands a frame over
 //! when it is due, and the sound plays on its own.
 //!
 //! Decoding is on the GPU where the system can (`hardware.rs` ranks its decoders first). Frames
@@ -22,8 +22,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use arke_video::host::{Event, OpenError, OpenRequest, Opened, Player};
-use arke_video::ring::{Color, Matrix, Writer};
+use routgenie_video::host::{Event, OpenError, OpenRequest, Opened, Player};
+use routgenie_video::ring::{Color, Matrix, Writer};
 use gstreamer as gst;
 use gstreamer::prelude::*;
 use gstreamer_app as gst_app;
@@ -34,7 +34,7 @@ use parking_lot::Mutex;
 
 use crate::hardware;
 
-/// Longest a video may take to load before it counts as unplayable (Arke gives up on the host
+/// Longest a video may take to load before it counts as unplayable (Routgenie Explorer gives up on the host
 /// after 15 s).
 const LOAD_TIMEOUT: Duration = Duration::from_secs(10);
 /// ... with a hardware decoder, before the host tries software instead (which may take
@@ -213,7 +213,7 @@ impl Pipeline {
     }
 
     /// Says (in the debug log) which decoder plays the video, how its frames come out, and at
-    /// what size they reach Arke.
+    /// what size they reach Routgenie Explorer.
     fn log_decoder(&self, width: u32, height: u32) {
         let Some(decoder) = self.decoder.lock().clone() else {
             return;
@@ -595,7 +595,7 @@ fn picture_sink(
                 .build(),
         )
         .build();
-    let bin = gst::Bin::with_name("arke-picture");
+    let bin = gst::Bin::with_name("routgenie-picture");
     let built = (|| {
         bin.add(&sink)?;
         let pad = sink
@@ -622,12 +622,12 @@ fn scale_in_cuda(picture: &gst::Element) {
     else {
         return;
     };
-    if ghost.is_linked() || bin.by_name("arke-cuda-scale").is_some() {
+    if ghost.is_linked() || bin.by_name("routgenie-cuda-scale").is_some() {
         return;
     }
     let (Ok(scale), Ok(download)) = (
         gst::ElementFactory::make("cudaconvertscale")
-            .name("arke-cuda-scale")
+            .name("routgenie-cuda-scale")
             .build(),
         gst::ElementFactory::make("cudadownload").build(),
     ) else {
@@ -703,7 +703,7 @@ fn stream_time(sample: &gst::Sample) -> Option<f64> {
     segment.to_stream_time(pts).map(gst::ClockTime::seconds_f64)
 }
 
-/// The color space Arke converts a frame's YCbCr with.
+/// The color space Routgenie Explorer converts a frame's YCbCr with.
 fn color(info: &gst_video::VideoInfo) -> Color {
     let colorimetry = info.colorimetry();
     Color {

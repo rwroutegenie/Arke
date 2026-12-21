@@ -7,11 +7,11 @@
 
 use super::*;
 
-/// `%TEMP%\arke-compress-<tag>-<random>\Report` with `a.txt`, `b.txt` and `c.txt`. The guard
+/// `%TEMP%\routgenie-compress-<tag>-<random>\Report` with `a.txt`, `b.txt` and `c.txt`. The guard
 /// deletes the folder when dropped.
 fn sandbox(tag: &str) -> (PathBuf, tempfile::TempDir) {
     let guard = tempfile::Builder::new()
-        .prefix(&format!("arke-compress-{tag}-"))
+        .prefix(&format!("routgenie-compress-{tag}-"))
         .tempdir()
         .unwrap();
     let dir = guard.path().join("Report");
@@ -222,7 +222,7 @@ fn a_cancelled_compression_changes_nothing(cx: &mut TestAppContext) {
     let (dir, _guard) = sandbox("cancelled");
     let (fs, view, cx) = open(cx, &dir, Vec::new());
     view.update(cx, |v, _| v.selection.select_name(Arc::from("a.txt")));
-    let summary = arke_core::archive::CompressSummary {
+    let summary = routgenie_core::archive::CompressSummary {
         cancelled: true,
         ..Default::default()
     };
@@ -244,7 +244,7 @@ fn a_failed_compression_changes_nothing(cx: &mut TestAppContext) {
     let (dir, _guard) = sandbox("failed");
     let (fs, view, cx) = open(cx, &dir, Vec::new());
     view.update(cx, |v, _| v.selection.select_name(Arc::from("a.txt")));
-    let error = arke_core::archive::ArchiveError::Exists {
+    let error = routgenie_core::archive::ArchiveError::Exists {
         path: dir.join("Report.zip"),
     };
     view.update(cx, |v, cx| {

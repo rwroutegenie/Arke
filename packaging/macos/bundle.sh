@@ -1,7 +1,7 @@
 #!/bin/sh
 # Packages a macOS build of Routgenie Explorer as "Routgenie Explorer.app", a .zip of it and a .dmg:
 #
-#   packaging/macos/bundle.sh <version> <arm64|x86_64> <path to the arke program> <out dir>
+#   packaging/macos/bundle.sh <version> <arm64|x86_64> <path to the routgenie program> <out dir>
 #
 # - Routgenie-Explorer-<version>-macos-<arch>.dmg: a disk image with the app and a link to /Applications.
 # - Routgenie-Explorer-<version>-macos-<arch>.zip: the app on its own (what an updater would download).
@@ -12,21 +12,21 @@
 # Signing: with no identity the app gets an ad-hoc signature, which an Apple silicon Mac needs to
 # run it at all but which Gatekeeper doesn't trust: a downloaded copy is opened with right
 # click > Open, or `xattr -dr com.apple.quarantine "/Applications/Routgenie Explorer.app"`. For a release signed
-# with a Developer ID, set ARKE_CODESIGN_IDENTITY="Developer ID Application: Name (TEAMID)"
+# with a Developer ID, set ROUTGENIE_CODESIGN_IDENTITY="Developer ID Application: Name (TEAMID)"
 # (hardened runtime and a timestamp are then added); notarizing the .dmg is a separate step
 # (`xcrun notarytool submit ... --wait`, then `xcrun stapler staple`) that needs the account's
 # credentials, so it isn't done here.
 set -eu
 
 if [ "$#" -ne 4 ]; then
-    echo "usage: $0 <version> <arm64|x86_64> <arke program> <out dir>" >&2
+    echo "usage: $0 <version> <arm64|x86_64> <routgenie program> <out dir>" >&2
     exit 2
 fi
 version=$1
 arch=$2
 program=$3
 dist=$4
-identity=${ARKE_CODESIGN_IDENTITY:--}
+identity=${ROUTGENIE_CODESIGN_IDENTITY:--}
 
 case "$arch" in
     arm64 | x86_64) ;;
@@ -53,12 +53,12 @@ trap 'rm -rf "$work"' EXIT INT TERM
 app="$work/Routgenie Explorer.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/licenses"
 
-install -m 755 "$program" "$app/Contents/MacOS/arke"
+install -m 755 "$program" "$app/Contents/MacOS/routgenie"
 sed "s/@SHORT_VERSION@/$short/g" "$here/Info.plist.in" >"$app/Contents/Info.plist"
 plutil -lint "$app/Contents/Info.plist" >/dev/null
 
 # The icon: one large PNG, scaled to the sizes an .icns holds.
-iconset="$work/arke.iconset"
+iconset="$work/routgenie.iconset"
 mkdir -p "$iconset"
 source_png="$here/icon-1024.png"
 for spec in 16:16x16 32:16x16@2x 32:32x32 64:32x32@2x 128:128x128 256:128x128@2x \
@@ -67,7 +67,7 @@ for spec in 16:16x16 32:16x16@2x 32:32x32 64:32x32@2x 128:128x128 256:128x128@2x
     label=${spec#*:}
     sips -z "$px" "$px" "$source_png" --out "$iconset/icon_$label.png" >/dev/null
 done
-iconutil -c icns "$iconset" -o "$app/Contents/Resources/arke.icns"
+iconutil -c icns "$iconset" -o "$app/Contents/Resources/routgenie.icns"
 
 for doc in LICENSE THIRD_PARTY_LICENSES.md THIRD_PARTY_NOTICES.md; do
     install -m 644 "$root/$doc" "$app/Contents/Resources/licenses/$doc"

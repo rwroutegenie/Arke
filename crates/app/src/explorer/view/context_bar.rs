@@ -6,9 +6,9 @@ use rust_i18n::t;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use arke_core::format::format_count;
-use arke_core::search::MAX_HITS;
-use arke_remote::mtp::Access;
+use routgenie_core::format::format_count;
+use routgenie_core::search::MAX_HITS;
+use routgenie_remote::mtp::Access;
 use gpui::{
     AnyElement, App, ClickEvent, Context, MouseButton, MouseDownEvent, Pixels, SharedString,
     Window, div, prelude::*, px, svg,
@@ -781,12 +781,12 @@ impl Explorer {
         let layout = fold::row_layout(room, share, &parts);
         // Once per change: the row draws on every hover.
         let seen = (path, info, tools, share, layout);
-        if log::log_enabled!(target: "arke::fold", log::Level::Debug)
+        if log::log_enabled!(target: "routgenie::fold", log::Level::Debug)
             && self.row_slots.logged.replace(Some(seen)) != Some(seen)
         {
             let (info_width, tools_width) = parts.widths(&layout);
             log::debug!(
-                target: "arke::fold",
+                target: "routgenie::fold",
                 "room {room} = path slot {path} + info {info} + tools {tools}; path bar's share \
                  {share}, info {info_width} and tools {tools_width} wide: {layout:?}",
             );
@@ -942,7 +942,7 @@ impl Explorer {
         {
             return Some((zip, true));
         }
-        arke_core::tree::parent(&entry.name).map(|parent| (model.path.join(parent), false))
+        routgenie_core::tree::parent(&entry.name).map(|parent| (model.path.join(parent), false))
     }
 
     /// Item `ix` as a place to drop on, if it is a program, a batch script or a shortcut, which
@@ -1041,7 +1041,7 @@ impl Explorer {
 
 /// The other pane's folder as Copy to/Move to name it.
 fn peer_name(peer: &Path) -> String {
-    arke_core::path::shown_name(peer)
+    routgenie_core::path::shown_name(peer)
 }
 
 /// The selection's buttons, as [`hide_order`] lists them.

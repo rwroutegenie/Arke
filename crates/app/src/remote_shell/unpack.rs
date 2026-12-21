@@ -1,5 +1,5 @@
 //! What comes out of archives, in the shell layer ([`RemoteShell`]), with
-//! [`arke_core::archive_service`] for what servers have a connection for. The file operations are
+//! [`routgenie_core::archive_service`] for what servers have a connection for. The file operations are
 //! in `archive_ops`.
 //!
 //! - Copying out takes all the items in one pass over each archive, straight to where they go,
@@ -18,13 +18,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use arke_core::archive::ExtractProgress;
-use arke_core::archive_path::{ArchivePath, in_archive};
-use arke_core::archive_service::{ArchiveConfig, Archives, Job, Question, TakeError};
-use arke_core::failure::FailReason;
-use arke_core::site::{Site, site_of};
-use arke_remote::hub::local_name;
-use arke_remote::{RemoteError, Remotes};
+use routgenie_core::archive::ExtractProgress;
+use routgenie_core::archive_path::{ArchivePath, in_archive};
+use routgenie_core::archive_service::{ArchiveConfig, Archives, Job, Question, TakeError};
+use routgenie_core::failure::FailReason;
+use routgenie_core::site::{Site, site_of};
+use routgenie_remote::hub::local_name;
+use routgenie_remote::{RemoteError, Remotes};
 use parking_lot::Mutex;
 
 use super::{RemoteShell, StageGuard, all_on_disk, on_disk, stage_dir};
@@ -160,7 +160,7 @@ impl Staged {
         }
     }
 
-    /// The copies stay when this goes; a later start of Arke deletes them.
+    /// The copies stay when this goes; a later start of Routgenie Explorer deletes them.
     pub(super) fn keep(mut self) -> Vec<PathBuf> {
         if let Some(folder) = &mut self.folder {
             folder.keep();
@@ -324,7 +324,7 @@ impl RemoteShell {
             out.push((item.clone(), target.clone()));
             if found.is_some() {
                 let n = NEXT.fetch_add(1, Ordering::Relaxed);
-                let part = format!("arke-new-{}-{n}.tmp", std::process::id());
+                let part = format!("routgenie-new-{}-{n}.tmp", std::process::id());
                 let part = item.folder.join(part);
                 swaps.push((part.clone(), target));
                 wanted.push((place, part));

@@ -69,7 +69,7 @@ pub(super) fn run_settled(
     progress: &Arc<OpProgress>,
 ) -> (Result<OpOutcome, ShellError>, Option<Undo>) {
     debug_assert!(
-        !arke_core::fs::is_ui_thread(),
+        !routgenie_core::fs::is_ui_thread(),
         "file operations must not run on the UI thread"
     );
     let moving = match &op.op {
@@ -184,7 +184,7 @@ pub(super) fn undo(
     progress: &Arc<OpProgress>,
 ) -> Result<OpOutcome, ShellError> {
     debug_assert!(
-        !arke_core::fs::is_ui_thread(),
+        !routgenie_core::fs::is_ui_thread(),
         "undo must not run on the UI thread"
     );
     match undo {

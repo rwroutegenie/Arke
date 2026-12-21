@@ -1,4 +1,4 @@
-//! The languages Arke has texts in, in one list ([`LANGS`]).
+//! The languages Routgenie Explorer has texts in, in one list ([`LANGS`]).
 //!
 //! What the app, the platform layer, the tests and `cargo xtask i18n` each used to repeat about a
 //! language is a field of its entry here: what it is called in its own words, which system locales
@@ -8,10 +8,10 @@
 //!
 //! Some things stay lists of their own, each checked by a test that names it (`cargo xtask i18n
 //! check` and the tests of `tools/xtask/src/i18n.rs`): the changelogs' three languages
-//! (`arke_notes::LANGS`), the Inno Setup languages (`installer/arke.iss`), the language links of
+//! (`routgenie_notes::LANGS`), the Inno Setup languages (`installer/routgenie.iss`), the language links of
 //! the READMEs, and the `.typos.toml` rule that skips the locale files' lines.
 
-/// The locale of the texts Arke falls back to: the source of every translation.
+/// The locale of the texts Routgenie Explorer falls back to: the source of every translation.
 pub const FALLBACK: &str = "en";
 
 /// Where a language's menus put the access keys: the letter that picks a row.
@@ -46,7 +46,7 @@ pub struct TextLocale {
     pub bare_counts: bool,
 }
 
-/// One language of Arke.
+/// One language of Routgenie Explorer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Lang {
     /// The locale code of its texts in `locales/*.yml` (`pt-BR`).
@@ -162,7 +162,7 @@ pub const LANGS: &[Lang] = &[
         system_scripts: &[],
         // The keys are Cyrillic letters of the words, not Latin ones after them.
         keys: AccessKeys::InWord,
-        // Russian has more forms; Arke gives it the two it has always had.
+        // Russian has more forms; Routgenie Explorer gives it the two it has always had.
         plural: Plural::OneOther,
         text_locale: None,
         readme: true,
@@ -280,7 +280,7 @@ pub fn is_language(lower: &str, code: &str) -> bool {
 }
 
 /// The language a system locale name (`zh-HK`, `de-AT`, `pt_PT`) stands for; `None` for one
-/// Arke has no texts in (it would read as English).
+/// Routgenie Explorer has no texts in (it would read as English).
 pub fn for_system(system: &str) -> Option<&'static Lang> {
     // POSIX names (`zh_TW`) and Windows' (`zh-TW`) are the same locale.
     let lower = system.to_ascii_lowercase().replace('_', "-");
@@ -298,7 +298,7 @@ pub fn for_system(system: &str) -> Option<&'static Lang> {
 }
 
 /// The language whose locale `locale` names, as the code or as a system locale (`ja-JP`): what
-/// `ARKE_LANG` and the locale the UI runs in may hold.
+/// `ROUTGENIE_LANG` and the locale the UI runs in may hold.
 pub fn for_locale(locale: &str) -> Option<&'static Lang> {
     find(locale).or_else(|| for_system(locale))
 }

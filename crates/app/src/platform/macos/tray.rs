@@ -1,7 +1,7 @@
-//! The menu bar icon on macOS (`arke_platform::macos::tray`): a status item with its menu.
+//! The menu bar icon on macOS (`routgenie_platform::macos::tray`): a status item with its menu.
 //! `platform/tray.rs` has what shared code needs of it.
 
-use arke_platform::macos::tray as icon;
+use routgenie_platform::macos::tray as icon;
 use rust_i18n::t;
 
 use crate::platform::tray::TrayCommand;
@@ -9,7 +9,7 @@ use crate::platform::tray::TrayCommand;
 pub(crate) use icon::{notify, remove, set_takeover, set_update, set_visible};
 
 /// The icon as a PNG.
-const ICON: &[u8] = include_bytes!("../../../assets/brand/arke-96.png");
+const ICON: &[u8] = include_bytes!("../../../assets/brand/routgenie-96.png");
 
 /// Sets up the command receiver (once); the icon is shown separately with [`set_visible`].
 pub(crate) fn install() -> Option<flume::Receiver<TrayCommand>> {

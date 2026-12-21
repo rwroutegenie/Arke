@@ -1,10 +1,10 @@
-//! The notification area icon of the resident Arke (Windows: `platform/src/windows/tray.rs`): what
-//! it can ask of Arke ([`TrayCommand`]) and the calls that show it and keep its menu current.
+//! The notification area icon of the resident Routgenie Explorer (Windows: `platform/src/windows/tray.rs`): what
+//! it can ask of Routgenie Explorer ([`TrayCommand`]) and the calls that show it and keep its menu current.
 
-pub(crate) use arke_platform::tray::TrayCommand;
+pub(crate) use routgenie_platform::tray::TrayCommand;
 
-// Showing or hiding the icon, the menu's "Open folders in Arke" check mark and update entry, and
-// taking the icon away before Arke quits
+// Showing or hiding the icon, the menu's "Open folders in Routgenie Explorer" check mark and update entry, and
+// taking the icon away before Routgenie Explorer quits
 #[cfg(not(windows))]
 pub(crate) use super::port::tray::{remove, set_takeover, set_update, set_visible};
 #[cfg(windows)]

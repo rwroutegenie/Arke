@@ -94,8 +94,8 @@ fn narrow_preview_pane_shows_every_detail_in_full(cx: &mut TestAppContext) {
             t!("col.location"),
         ]
     );
-    assert_eq!(rows[0].1, arke_core::format::type_label(&entry));
-    assert_eq!(rows[1].1, arke_core::format::format_size(1536));
+    assert_eq!(rows[0].1, routgenie_core::format::type_label(&entry));
+    assert_eq!(rows[1].1, routgenie_core::format::format_size(1536));
     assert_eq!(rows[2].1, "2026-01-01 00:00");
     assert_eq!(rows[4].1, r"C:\p");
 
@@ -297,7 +297,7 @@ fn a_video_previews_a_frame(cx: &mut TestAppContext) {
     assert_eq!(shown, ["1920 × 1080"], "{rows:?}");
 }
 
-/// A HEIC picture, which Arke can't decode, previews the picture Windows' provider for it makes
+/// A HEIC picture, which Routgenie Explorer can't decode, previews the picture Windows' provider for it makes
 /// (#1392), and shows no dimensions (the picture's size isn't the file's).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
@@ -661,16 +661,16 @@ fn a_previewed_folder_lists_its_total_size(cx: &mut TestAppContext) {
     wait_info(cx, &size, &t!("props.calculating"));
     // Another item is selected: its own size shows, and the walk for the folder is dropped.
     cx.simulate_keystrokes("down");
-    wait_info(cx, &size, &arke_core::format::format_size(7));
+    wait_info(cx, &size, &routgenie_core::format::format_size(7));
     fs.release(&sub);
     cx.run_until_parked();
     assert_eq!(
         info_value(cx, &size).as_deref(),
-        Some(arke_core::format::format_size(7).as_str()),
+        Some(routgenie_core::format::format_size(7).as_str()),
         "the folder's late result doesn't land on the file"
     );
     // Back on the folder: worked out meanwhile (the list's walk, started before its sizes were
     // turned off, went on once released), so it shows without asking.
     cx.simulate_keystrokes("up");
-    wait_info(cx, &size, &arke_core::format::format_size(1005));
+    wait_info(cx, &size, &routgenie_core::format::format_size(1005));
 }

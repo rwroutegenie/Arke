@@ -1,4 +1,4 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Routgenie Explorer 标志"></p>
+<p align="center"><img src="crates/app/assets/brand/routgenie.svg" width="96" alt="Routgenie Explorer 标志"></p>
 
 <h1 align="center">Routgenie Explorer</h1>
 
@@ -20,7 +20,7 @@ GPU 渲染，用 Rust 写成，只有一个小小的 exe。</p>
 
 **Windows** · **macOS** · **Linux**
 
-[Windows](https://github.com/Koimsurai/Arke/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
+[Windows](https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
 
 </div>
 
@@ -93,8 +93,8 @@ GPU 渲染，用 Rust 写成，只有一个小小的 exe。</p>
 用 [Scoop](https://scoop.sh) 安装，之后也由它负责更新：
 
 ```bash
-scoop bucket add arke https://github.com/Koimsurai/scoop-bucket
-scoop install arke/arke
+scoop bucket add routgenie https://github.com/Koimsurai/scoop-bucket
+scoop install routgenie/routgenie
 ```
 
 Routgenie Explorer 大约每小时向 GitHub 检查一次新版本，而且只安装用自己密钥签名过的文件。exe 没有 Windows 的代码签名，第一次运行时 SmartScreen 可能会让你确认。
@@ -104,10 +104,10 @@ Routgenie Explorer 大约每小时向 GitHub 检查一次新版本，而且只�
 Routgenie Explorer 也能在 Linux 上运行，目前是随候选版（RC）发布的预览版，支持 X11 和 Wayland、x86_64 和 ARM64。下面的命令会装到你的主目录，不需要 root：
 
 ```bash
-curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest/download/install.sh | sh
 ```
 
-[安装包、支持的发行版和目前可用的功能](https://github.com/Koimsurai/Arke/issues/65)（英文）
+[安装包、支持的发行版和目前可用的功能](https://github.com/rwroutegenie/Routgenie-Explorer/issues/65)（英文）
 
 ## 常见问题
 
@@ -128,25 +128,25 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 <details>
 <summary><b>为什么 SmartScreen 或杀毒软件会警告？</b></summary>
 
-exe 没有代码签名，新的未签名 exe 在 SmartScreen 那里没有信誉。每个版本都附 SHA-256 校验值和 VirusTotal 扫描结果；`gh attestation verify arke-<版本>.exe -R Koimsurai/Arke` 可以确认 exe 是由这个仓库的发布流程构建的，你也可以从源代码自己编译。
+exe 没有代码签名，新的未签名 exe 在 SmartScreen 那里没有信誉。每个版本都附 SHA-256 校验值和 VirusTotal 扫描结果；`gh attestation verify routgenie-<版本>.exe -R rwroutegenie/Routgenie-Explorer` 可以确认 exe 是由这个仓库的发布流程构建的，你也可以从源代码自己编译。
 
-有些杀毒软件会拦截每个新版本，直到你允许为止。如果更新后新版本被拦截，Routgenie Explorer 会换回你原来的版本并告诉你；允许 `arke.exe` 后再更新一次即可。
+有些杀毒软件会拦截每个新版本，直到你允许为止。如果更新后新版本被拦截，Routgenie Explorer 会换回你原来的版本并告诉你；允许 `routgenie.exe` 后再更新一次即可。
 
 </details>
 
 <details>
 <summary><b>会有 Linux 或 macOS 版吗？</b></summary>
 
-Linux 已经有[预览版](#linux-预览版)。macOS 版会晚一些：第一轮研究确认 Routgenie Explorer 能在 Mac 上运行，但还没有时间表（[目前进展](https://github.com/Koimsurai/Arke/discussions/1314)）。
+Linux 已经有[预览版](#linux-预览版)。macOS 版会晚一些：第一轮研究确认 Routgenie Explorer 能在 Mac 上运行，但还没有时间表（[目前进展](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1314)）。
 
 </details>
 
 ## Routgenie Explorer 不会做的事
 
-这些需求经常被提出，答案也已经确定；[原因和替代做法](docs/what-arke-wont-do.md)（英文）。
+这些需求经常被提出，答案也已经确定；[原因和替代做法](docs/what-routgenie-wont-do.md)（英文）。
 
 - **在 Routgenie Explorer 里运行的插件。** 其他程序通过[集成 API](docs/integration.md)（英文）与它配合。
-- **默认把代码放进其他程序。** 替换它们的“打开”和“保存”对话框就得这么做，[目前的情况看这里](https://github.com/Koimsurai/Arke/discussions/1288)。
+- **默认把代码放进其他程序。** 替换它们的“打开”和“保存”对话框就得这么做，[目前的情况看这里](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1288)。
 - **自己以管理员身份运行。** 只有需要权限的那项操作才会询问。
 - **为单个程序做专门支持。**
 - **换成 Windows 原生的右键菜单。** 其他程序的项目在 Routgenie Explorer 的菜单里也有，想全部放在第一层，打开 设置 › 右键菜单 ›“直接在菜单中显示‘更多选项’的项目”。
@@ -157,7 +157,7 @@ Linux 已经有[预览版](#linux-预览版)。macOS 版会晚一些：第一轮
 
 ## 反馈
 
-**设置 › 关于与更新 › 反馈问题** 会填好版本信息、主要设置和最近的日志，账户、计算机、服务器和文件名都会先去掉。另外也会附上 Routgenie Explorer 的安装方式（文件夹名称去掉）和内存用量、Windows 安全中心列出的杀毒软件及是否开启、杀毒的文件系统筛选器，以及每个磁盘的类型、文件系统、是否为 Dev Drive、BitLocker 是否锁定和剩余空间（卷标去掉）。发送前会先看到完整内容。如果 Routgenie Explorer 打不开，日志文件在 `%LOCALAPPDATA%\Arke\arke.log`（Linux 上是 `~/.local/state/arke/arke.log`）。想法和翻译用词的指正也欢迎提交 [issue](https://github.com/Koimsurai/Arke/issues)。
+**设置 › 关于与更新 › 反馈问题** 会填好版本信息、主要设置和最近的日志，账户、计算机、服务器和文件名都会先去掉。另外也会附上 Routgenie Explorer 的安装方式（文件夹名称去掉）和内存用量、Windows 安全中心列出的杀毒软件及是否开启、杀毒的文件系统筛选器，以及每个磁盘的类型、文件系统、是否为 Dev Drive、BitLocker 是否锁定和剩余空间（卷标去掉）。发送前会先看到完整内容。如果 Routgenie Explorer 打不开，日志文件在 `%LOCALAPPDATA%\Arke\routgenie.log`（Linux 上是 `~/.local/state/routgenie/routgenie.log`）。想法和翻译用词的指正也欢迎提交 [issue](https://github.com/rwroutegenie/Routgenie-Explorer/issues)。
 
 ## 支持 Routgenie Explorer
 
@@ -168,7 +168,7 @@ Routgenie Explorer 免费、开源，没有付费版，所有功能每个人都�
 需要 Windows 10 或 11、MSVC 生成工具和 rustup。
 
 ```bash
-cargo arke                     # run
+cargo routgenie                     # run
 cargo nextest run --workspace  # tests
 ```
 
@@ -187,7 +187,7 @@ Routgenie Explorer 不会收集或发送任何关于你或你的文件的数据�
 
 Routgenie Explorer 基于 Zed 编辑器的界面框架 [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui)。搜索语法参考了 [Everything](https://www.voidtools.com/)，外观深受 [Files](https://files.community/) 影响，标签页侧边栏则致敬了 Arc 浏览器。感谢 [LINUX DO](https://linux.do) 社区。
 
-Routgenie Explorer 是播客 [Windows Weekly 第 1013 期](https://twit.tv/shows/windows-weekly/episodes/1013)的推荐应用，登上了[阮一峰《科技爱好者周刊》第 420 期](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html)，[Thurrott](https://www.thurrott.com/windows/windows-11/344630/tip-get-this-free-rust-based-file-explorer-replacement)、[Neowin](https://www.neowin.net/news/all-new-windows-11-file-explorer-shows-insane-speed-feats-vs-official-microsoft-app/)、[Wccftech](https://wccftech.com/this-free-rust-based-windows-11-file-explorer-alternative-sends-20000-files-to-the-recycle-bin-in-just-0-2-seconds-over-200x-faster-than-microsofts-own/)、日本的[窗之杜](https://forest.watch.impress.co.jp/docs/review/2163895.html)、德国的 [WinFuture](https://winfuture.de/news,163197.html) 和法国的 [IT-Connect](https://www.it-connect.fr/arke-alternative-explorateur-fichiers-windows/) 也介绍过它。Routgenie Explorer 还收录在 [awesome-rust](https://github.com/rust-unofficial/awesome-rust)、[awesome-gpui](https://github.com/zed-industries/awesome-gpui) 和 [AlternativeTo](https://alternativeto.net/software/arke/about/)。
+Routgenie Explorer 是播客 [Windows Weekly 第 1013 期](https://twit.tv/shows/windows-weekly/episodes/1013)的推荐应用，登上了[阮一峰《科技爱好者周刊》第 420 期](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html)，[Thurrott](https://www.thurrott.com/windows/windows-11/344630/tip-get-this-free-rust-based-file-explorer-replacement)、[Neowin](https://www.neowin.net/news/all-new-windows-11-file-explorer-shows-insane-speed-feats-vs-official-microsoft-app/)、[Wccftech](https://wccftech.com/this-free-rust-based-windows-11-file-explorer-alternative-sends-20000-files-to-the-recycle-bin-in-just-0-2-seconds-over-200x-faster-than-microsofts-own/)、日本的[窗之杜](https://forest.watch.impress.co.jp/docs/review/2163895.html)、德国的 [WinFuture](https://winfuture.de/news,163197.html) 和法国的 [IT-Connect](https://www.it-connect.fr/routgenie-alternative-explorateur-fichiers-windows/) 也介绍过它。Routgenie Explorer 还收录在 [awesome-rust](https://github.com/rust-unofficial/awesome-rust)、[awesome-gpui](https://github.com/zed-industries/awesome-gpui) 和 [AlternativeTo](https://alternativeto.net/software/routgenie/about/)。
 
 ## 名字的由来
 

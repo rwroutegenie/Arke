@@ -3,7 +3,7 @@
 //!
 //! The bottom-right toast only says "working" and "just finished"; this keeps the list. Each
 //! running job has progress, speed, time left and cancel; finished jobs keep their result (count,
-//! duration, failure reasons) for later. Memory only, gone when Arke quits.
+//! duration, failure reasons) for later. Memory only, gone when Routgenie Explorer quits.
 
 use std::collections::VecDeque;
 
@@ -313,7 +313,7 @@ impl Job {
             return None;
         }
         if let Some(bytes) = self.byte_rate() {
-            let size = arke_core::format::format_size(bytes.round() as u64);
+            let size = routgenie_core::format::format_size(bytes.round() as u64);
             return Some(t!("ops.rate_bytes", size = size).into_owned());
         }
         self.rate().map(|rate| {
@@ -401,8 +401,8 @@ impl Job {
         Some(if self.progress.work_in_bytes.load(Ordering::Relaxed) {
             format!(
                 "{} / {}",
-                arke_core::format::format_size(done),
-                arke_core::format::format_size(total)
+                routgenie_core::format::format_size(done),
+                routgenie_core::format::format_size(total)
             )
         } else {
             format!("{done} / {total}")
@@ -496,7 +496,7 @@ impl Job {
                 // files over, #678): how much has come, and how fast.
                 let received = self.progress.bytes.load(Ordering::Relaxed);
                 if received > 0 && total == 0 {
-                    let size = arke_core::format::format_size(received);
+                    let size = routgenie_core::format::format_size(received);
                     return self.pace(t!("ops.state_received", size = size).into_owned());
                 }
                 // The copy engine counted the items but reports nothing until one finishes (a big
@@ -620,7 +620,7 @@ fn title_parts(verb: &str, subject: Option<(&str, usize)>, locale: &str) -> Titl
             count = COUNT_MARK
         ),
     };
-    TitleParts::split(&filled, name, &arke_core::format::format_count(count))
+    TitleParts::split(&filled, name, &routgenie_core::format::format_count(count))
 }
 
 /// Items per second; `None` when too short (fewer than two samples) or nothing moved.
@@ -799,7 +799,7 @@ impl OpCenter {
         }
     }
 
-    /// Shows the jobs' progress on the taskbar buttons of Arke's windows (#895). Called on each
+    /// Shows the jobs' progress on the taskbar buttons of Routgenie Explorer's windows (#895). Called on each
     /// tick, but a button is told only when what it shows changes (a whole percent at most, so a
     /// few times a second), and the platform layer makes the call off the UI thread.
     fn show_on_taskbar(cx: &mut App) {
@@ -825,7 +825,7 @@ impl OpCenter {
         }
     }
 
-    /// Long jobs that just ended get a notification of the system's when no window of Arke is in
+    /// Long jobs that just ended get a notification of the system's when no window of Routgenie Explorer is in
     /// front: whoever waits for them is in another program, where neither the list nor what a
     /// screen reader is told ([`crate::op_news`]) reaches them.
     fn notify_ended(cx: &mut App) {
@@ -886,7 +886,7 @@ impl OpCenter {
                     format!(", {:?} after cancel", since.elapsed())
                 });
             // What the operation did, from the platform layer: one line, for the copies, moves and
-            // deletes that leave one (`arke_platform::op_summary`).
+            // deletes that leave one (`routgenie_platform::op_summary`).
             let summary = job.progress.log.take_line();
             // Let go while stuck (`tick`): it stays cancelled, as its card has said since.
             if !job.running() && job.stopping_since.is_some() {
@@ -1346,7 +1346,7 @@ mod tests {
     #[test]
     fn the_title_keeps_the_count_apart_from_the_name() {
         let name = "ClassifiedArchive-2026-final.zip";
-        for locale in arke_lang::codes() {
+        for locale in routgenie_lang::codes() {
             for verb in ["op.copy", "op.move", "op.recycle"] {
                 let parts = title_parts(verb, Some((name, 1234)), locale);
                 assert_eq!(parts.name, name, "{locale} {verb}: {parts:?}");
@@ -1471,7 +1471,7 @@ mod tests {
     }
 
     /// #678: bytes coming with no total known (a virtual machine's tools bringing files over
-    /// before Arke copies them) show how much has come instead of "Getting ready".
+    /// before Routgenie Explorer copies them) show how much has come instead of "Getting ready".
     #[test]
     fn bytes_coming_with_no_total_show_how_much_has_come() {
         let progress = Arc::new(OpProgress::default());
@@ -1496,7 +1496,7 @@ mod tests {
         };
         assert_eq!(job.detail(), t!("ops.state_preparing"));
         progress.bytes.store(947 << 20, Ordering::Relaxed);
-        let size = arke_core::format::format_size(947 << 20);
+        let size = routgenie_core::format::format_size(947 << 20);
         assert_eq!(job.detail(), t!("ops.state_received", size = size));
     }
 

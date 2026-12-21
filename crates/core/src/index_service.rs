@@ -6,7 +6,7 @@
 //! - **Changes**: one recursive watch per root. Changed paths accumulate briefly, then get `stat`ed
 //!   in the background (attributes only, no open, so cloud placeholders aren't downloaded) and
 //!   recorded in the [`Overlay`], which checkpoints save (also when quitting), so a restart that
-//!   loads the saved index as is still has what was seen while Arke ran.
+//!   loads the saved index as is still has what was seen while Routgenie Explorer ran.
 //! - **Merge**: when the overlay grows too large, it is folded into a new saved index
 //!   ([`Index::merged`]) without walking again.
 //! - **Rebuild**: when too many changes arrive at once or watch events are lost (buffer overflow);
@@ -276,7 +276,7 @@ pub enum Rebuild {
     /// The saved index was built with other roots, build-folder or exclusion settings.
     SettingsChanged,
     /// Older than [`IndexOptions::refresh_after`] (volumes without the journal miss changes
-    /// made while Arke was closed).
+    /// made while Routgenie Explorer was closed).
     Stale,
     /// The saved journal position doesn't connect to the journal on disk (recreated, wrapped).
     JournalMismatch,
@@ -582,7 +582,7 @@ impl IndexService {
                     }
                     Start::Resume(_) => shared.build(Rebuild::Stale),
                     Start::NoJournal if shared.is_stale() => shared.build(shared.stale_reason()),
-                    // Cheap to rewalk (only changed folders): catch up on what changed while Arke
+                    // Cheap to rewalk (only changed folders): catch up on what changed while Routgenie Explorer
                     // was closed, so the index is current again.
                     Start::NoJournal
                         if shared.opts.incremental && shared.index.read().is_some() =>

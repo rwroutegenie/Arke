@@ -239,7 +239,7 @@ pub(super) fn section(
                 format!("{} {}", c.label(), keys.join(" "))
             })
             .collect();
-        arke_core::filter::rank_paths(&texts, &query)
+        routgenie_core::filter::rank_paths(&texts, &query)
             .into_iter()
             .map(|m| all[m.index])
             .collect()

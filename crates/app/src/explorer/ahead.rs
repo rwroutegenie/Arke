@@ -1,6 +1,6 @@
 //! The folder a window is asked to open on is listed while the window is still being made
 //! ([`ListAhead`]), with the options its pane will ask for. [`begin`] does so for a request that
-//! reaches a running Arke, [`ColdStart`] at a start, before there is an app. The first pane on that
+//! reaches a running Routgenie Explorer, [`ColdStart`] at a start, before there is an app. The first pane on that
 //! folder takes the listing over ([`take`]); one that nobody took ends with [`end`].
 //!
 //! Only for folders on this PC: a share, a server or a place in an archive is listed once its pane
@@ -9,7 +9,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use arke_core::{ListAhead, RealFs};
+use routgenie_core::{ListAhead, RealFs};
 use gpui::{App, Context, Global};
 use parking_lot::Mutex;
 
@@ -23,17 +23,17 @@ struct OpeningList(Option<ListAhead>);
 
 impl Global for OpeningList {}
 
-/// Whether `path` is one to list ahead. String handling only. With `ARKE_OLD_LISTING` none is.
+/// Whether `path` is one to list ahead. String handling only. With `ROUTGENIE_OLD_LISTING` none is.
 fn on_this_pc(path: &Path) -> bool {
-    !arke_core::site::off_disk(path)
-        && !arke_core::path::is_unc(path)
-        && !arke_core::fs::old_listing()
+    !routgenie_core::site::off_disk(path)
+        && !routgenie_core::path::is_unc(path)
+        && !routgenie_core::fs::old_listing()
 }
 
 /// Dotfiles and protected system files are hidden as `settings` say. A pane sets this when the
 /// settings change, so the first listing of a start went by the defaults.
 fn apply_hidden_rules(settings: &Settings) {
-    arke_core::entry::set_hidden_rules(settings.hide_dotfiles, settings.show_protected);
+    routgenie_core::entry::set_hidden_rules(settings.hide_dotfiles, settings.show_protected);
 }
 
 /// A window is about to open on `path`: starts listing it, unless that is under way already.
@@ -84,7 +84,7 @@ pub(crate) fn listed(cx: &App) -> bool {
         .is_some_and(ListAhead::is_listed)
 }
 
-/// The folder Arke was started with, listed while the graphics device is made and the app set up.
+/// The folder Routgenie Explorer was started with, listed while the graphics device is made and the app set up.
 /// A thread reads the settings and the remembered views it needs for that itself.
 pub(crate) struct ColdStart(Arc<Mutex<Slot>>);
 
@@ -105,7 +105,7 @@ impl ColdStart {
         let state = Arc::new(Mutex::new(Slot::default()));
         let slot = Arc::clone(&state);
         spawn_thread("list-ahead", move || {
-            use arke_core::net::NetProbe as _;
+            use routgenie_core::net::NetProbe as _;
             // A mapped drive is a share too.
             let probe = crate::platform::sys::SystemNetProbe;
             if probe.unc(&path).is_some() {

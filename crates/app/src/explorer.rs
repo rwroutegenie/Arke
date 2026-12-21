@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use arke_core::{
+use routgenie_core::{
     DirModel, DirService, Entry, Fs, Gen, History, IoEvent, ListTiming, NavKind, NavPage,
     SearchResults, SearchService, Selection, SortSpec, TypeAhead,
 };
@@ -361,7 +361,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     ]);
     // Same as Explorer: Ctrl+Shift+6 details, Ctrl+Shift+1/2/3/4 extra large, large, medium and
     // small icons, Ctrl+Shift+5 list. The photo wall takes Ctrl+Shift+9, which Explorer leaves
-    // free (its 7 and 8 are views Arke doesn't have, and a press there shouldn't land on the
+    // free (its 7 and 8 are views Routgenie Explorer doesn't have, and a press there shouldn't land on the
     // wall).
     // On Windows Shift+digit produces a symbol (Shift+2 = @). KeyBinding::new doesn't map that, so
     // KeyBinding::load is needed to apply the platform keyboard mapping or the keys never match.
@@ -407,7 +407,7 @@ pub(crate) enum ErrorAction {
     /// Run this file operation again: the items of a failed one that are worth retrying (a
     /// program had them open, say).
     RetryOp(Box<crate::shell::FileOp>),
-    /// Open this archive with the app Windows has for it: Arke can't read how it is compressed
+    /// Open this archive with the app Windows has for it: Routgenie Explorer can't read how it is compressed
     /// (#341).
     OpenDefault(PathBuf),
     /// Windows' dialog that unlocks this BitLocker drive, then open it (#623).
@@ -428,7 +428,7 @@ pub(crate) struct Services {
     pub(crate) shell: Arc<dyn Shell>,
     /// SFTP and WebDAV servers (sign-in, host keys); `fs` and `shell` already route remote
     /// paths there.
-    pub(crate) remotes: Arc<arke_remote::Remotes>,
+    pub(crate) remotes: Arc<routgenie_remote::Remotes>,
 }
 
 pub(crate) enum AppEvent {
@@ -500,9 +500,9 @@ pub(crate) enum AppEvent {
         verb: &'static str,
         items: Vec<PathBuf>,
     },
-    /// Open this folder in Arke (e.g. a shortcut to a folder).
+    /// Open this folder in Routgenie Explorer (e.g. a shortcut to a folder).
     OpenFolder(PathBuf),
-    /// Archives opened in a new tab or the other pane that Arke goes into, as folders
+    /// Archives opened in a new tab or the other pane that Routgenie Explorer goes into, as folders
     /// (`explorer/enter.rs`).
     EnterArchives {
         folders: Vec<PathBuf>,
@@ -514,7 +514,7 @@ pub(crate) enum AppEvent {
         dir: PathBuf,
         folder: Arc<str>,
         generation: Gen,
-        facts: Arc<arke_core::archive_fs::FolderFacts>,
+        facts: Arc<routgenie_core::archive_fs::FolderFacts>,
     },
     /// The location being opened as `generation` is the archive `path`: `folder` is where it is
     /// gone into, `None` when a program opens it.
@@ -534,7 +534,7 @@ pub(crate) enum AppEvent {
     /// Progress of the extraction or compression with this progress center id.
     ExtractProgress {
         job: u64,
-        progress: arke_core::archive::ExtractProgress,
+        progress: routgenie_core::archive::ExtractProgress,
     },
     /// One subfolder's size finished (None if unreadable).
     FolderSize {
@@ -551,13 +551,13 @@ pub(crate) enum AppEvent {
     },
     CompressDone {
         job: u64,
-        result: Result<arke_core::archive::CompressSummary, arke_core::archive::ArchiveError>,
+        result: Result<routgenie_core::archive::CompressSummary, routgenie_core::archive::ArchiveError>,
         name: String,
         dest: PathBuf,
     },
     ExtractDone {
         job: u64,
-        result: Result<arke_core::archive::ExtractSummary, arke_core::archive::ArchiveError>,
+        result: Result<routgenie_core::archive::ExtractSummary, routgenie_core::archive::ArchiveError>,
         folder: Option<String>,
         undo: extract_undo::ExtractUndo,
     },
@@ -589,7 +589,7 @@ pub(crate) enum AppEvent {
     /// A previewed video's or audio file's details (frame size, length, bitrate).
     PreviewMedia {
         generation: u64,
-        details: arke_core::media_info::MediaDetails,
+        details: routgenie_core::media_info::MediaDetails,
     },
     /// The pictures a previewed Markdown file shows from its folder (#554), by source as written.
     PreviewImages {
@@ -651,7 +651,7 @@ pub(crate) enum AppEvent {
     CloudItems {
         dir: PathBuf,
         checked: Vec<(Arc<str>, bool)>,
-        found: Vec<(Arc<str>, arke_core::entry::CloudSync)>,
+        found: Vec<(Arc<str>, routgenie_core::entry::CloudSync)>,
     },
     /// Listing the folder shown as `generation` (at `version`) again finished; `changed`: items
     /// came or went.
@@ -809,7 +809,7 @@ pub(crate) enum ExplorerEvent {
     /// Right-click on the empty part of the top bar (window drag area): window menu, owned by
     /// Workspace.
     WindowMenu(gpui::Point<gpui::Pixels>),
-    /// "Import Arke settings" on a `.json` (the settings page is owned by Workspace).
+    /// "Import Routgenie Explorer settings" on a `.json` (the settings page is owned by Workspace).
     ImportSettings(PathBuf),
     /// Dual pane: turn synchronized browsing on or off for this tab.
     ToggleSync,
@@ -975,7 +975,7 @@ impl StartClock {
 
 /// When the process started (set by `main`, except for a launch in the background, which opens
 /// no window). The window created with exactly this time is the first one; any other window (one
-/// a resident Arke opens hours later) would log hours as a "cold start".
+/// a resident Routgenie Explorer opens hours later) would log hours as a "cold start".
 static PROCESS_START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
 
 pub(crate) fn mark_process_start(at: Instant) {
@@ -1181,7 +1181,7 @@ pub(crate) struct Explorer {
     pub(crate) pane: PaneInfo,
     /// Dual pane folder compare: how this pane's items differ from the other side's, by name.
     /// Dropped on navigation.
-    pub(crate) compare: Option<Arc<std::collections::HashMap<Arc<str>, arke_core::compare::Mark>>>,
+    pub(crate) compare: Option<Arc<std::collections::HashMap<Arc<str>, routgenie_core::compare::Mark>>>,
     /// What the last presses and clicks on items left for the next one: a selection to narrow
     /// on release, a slow second click's rename, point to select's timer.
     press: Press,
@@ -1191,7 +1191,7 @@ pub(crate) struct Explorer {
     pub(crate) view_cue: crate::motion::Cue,
     /// Space-bar Quick Look, open or fading out (`preview.rs` keeps it).
     pub(crate) quick_look: preview::QuickLook,
-    /// The external preview program's preview, as Arke believes it to be (`preview.rs` keeps it).
+    /// The external preview program's preview, as Routgenie Explorer believes it to be (`preview.rs` keeps it).
     pub(crate) external_look: preview::ExternalLook,
     /// Tests: how many times the pane rendered (a playing video's frames must not add to it).
     #[cfg(test)]
@@ -1328,7 +1328,7 @@ impl DisplayPrefs {
             place_names: settings.place_names.clone(),
             language: crate::settings::Language::System,
             show_hidden: settings.show_hidden,
-            hidden_rules: arke_core::entry::hidden_rules_version(),
+            hidden_rules: routgenie_core::entry::hidden_rules_version(),
             density: settings.density,
             preview_pane: settings.preview_pane,
             search_in_path: top_bar::tabs_in_title_bar_of(settings),
@@ -1394,7 +1394,7 @@ pub(crate) fn short_path(path: &Path) -> String {
     if let Some(phone) = crate::remote_shell::phone_name(path) {
         return phone;
     }
-    let path = arke_core::path::shown(path);
+    let path = routgenie_core::path::shown(path);
     let parts: Vec<_> = path.components().collect();
     if parts.len() <= 3 {
         return path.display().to_string();
@@ -1407,7 +1407,7 @@ pub(crate) fn short_path(path: &Path) -> String {
 struct DeltaMerge {
     generation: Gen,
     /// Changes that arrived since, applied after the merge.
-    backlog: Vec<arke_core::Delta>,
+    backlog: Vec<routgenie_core::Delta>,
     _task: Task<()>,
 }
 
@@ -1636,7 +1636,7 @@ impl Explorer {
         let (events_tx, events_rx) = flume::unbounded::<AppEvent>();
         let io_tx = events_tx.clone();
         let fs = Arc::clone(&services.fs);
-        let sink: arke_core::service::Sink = Arc::new(move |event| {
+        let sink: routgenie_core::service::Sink = Arc::new(move |event| {
             let _ = io_tx.send(AppEvent::Io(event));
         });
         let mut dir_service = match ahead::take(start_path, cx) {
@@ -1686,7 +1686,7 @@ impl Explorer {
         let settings = settings.read(cx).settings.clone();
         // Saved SFTP locations may sign in with a key file (settings load after startup).
         for place in &settings.remote_places {
-            if let Some(url) = arke_core::remote::RemoteUrl::from_path(&place.url) {
+            if let Some(url) = routgenie_core::remote::RemoteUrl::from_path(&place.url) {
                 self.services
                     .remotes
                     .set_key_file(&url, place.key_file.clone());
@@ -1773,8 +1773,8 @@ impl Explorer {
         let show_hidden = settings.show_hidden;
         // Hidden rules (dotfiles, protected system files) live in core; set them and check whether
         // they changed.
-        arke_core::entry::set_hidden_rules(settings.hide_dotfiles, settings.show_protected);
-        let rules = arke_core::entry::hidden_rules_version();
+        routgenie_core::entry::set_hidden_rules(settings.hide_dotfiles, settings.show_protected);
+        let rules = routgenie_core::entry::hidden_rules_version();
         // Showing hidden items applies to all tabs (global, like Explorer).
         if show_hidden != self.display.show_hidden || rules != self.display.hidden_rules {
             self.display.hidden_rules = rules;
@@ -1791,7 +1791,7 @@ impl Explorer {
     /// Whether `dir` is on a local disk, whatever the setting for network locations says: for
     /// what reads folders, not only files (the pictures on a folder's icon, #324).
     pub(super) fn media_is_local(&self, dir: &Path, cx: &mut Context<Self>) -> bool {
-        !arke_core::site::off_disk(dir) && self.media.update(cx, |m, _| m.media_allowed(dir))
+        !routgenie_core::site::off_disk(dir) && self.media.update(cx, |m, _| m.media_allowed(dir))
     }
 
     /// Whether items in `dir` may be read for thumbnails and exe icons: yes on local disks, on
@@ -1801,7 +1801,7 @@ impl Explorer {
     pub(super) fn media_ok(&self, dir: &Path, cx: &mut Context<Self>) -> bool {
         // Thumbnails and file icons would download every file from the server, or unpack every one
         // in an archive.
-        if arke_core::site::off_disk(dir) {
+        if routgenie_core::site::off_disk(dir) {
             return false;
         }
         let network = self.display.network_thumbnails;
@@ -1816,7 +1816,7 @@ impl Explorer {
     /// tile for a picture still to load shows the type's icon and the name instead. Not for a
     /// drive that isn't probed yet (a local disk is one for a moment: its pictures are loading).
     pub(super) fn network_unread(&self, dir: &Path, cx: &mut Context<Self>) -> bool {
-        arke_core::site::off_disk(dir)
+        routgenie_core::site::off_disk(dir)
             || (!self.display.network_thumbnails
                 && self.media.update(cx, |m, _| m.known_remote(dir)))
     }
@@ -1847,8 +1847,8 @@ impl Drop for Explorer {
     }
 }
 
-/// Whether two paths are the same folder ([`arke_core::path::same`]): local ones ignoring case
+/// Whether two paths are the same folder ([`routgenie_core::path::same`]): local ones ignoring case
 /// and separators, remote URLs exactly (a server may tell `Docs` from `docs`).
 pub(crate) fn same_folder(a: &Path, b: &Path) -> bool {
-    arke_core::path::same(a, b)
+    routgenie_core::path::same(a, b)
 }

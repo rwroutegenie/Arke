@@ -1,10 +1,10 @@
 //! Whether a drive is a BitLocker drive that is locked (#623). A locked drive can't be listed, so
-//! Arke shows an Unlock button in place of its contents; the dialog it opens is Windows' own, run
+//! Routgenie Explorer shows an Unlock button in place of its contents; the dialog it opens is Windows' own, run
 //! with the shell's `unlock-bde` verb (`eject::run_shell_verb`). Nothing is written anywhere.
 
 use std::path::Path;
 
-use arke_core::wide;
+use routgenie_core::wide;
 use windows::Win32::Foundation::PROPERTYKEY;
 use windows::Win32::Storage::FileSystem::GetDriveTypeW;
 use windows::Win32::UI::Shell::PropertiesSystem::PSGetPropertyKeyFromName;

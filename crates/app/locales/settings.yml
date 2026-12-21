@@ -517,7 +517,7 @@ material.solid:
   it: Pieno
   pl: Jednolity
   uk: Цільний
-accent.arke:
+accent.routgenie:
   en: Routgenie Explorer orange
   zh-TW: Routgenie Explorer 橘
   zh-CN: Routgenie Explorer 橙
@@ -2245,7 +2245,7 @@ backup.not_json:
   it: questo non è un file JSON
   pl: to nie jest plik JSON
   uk: це не файл JSON
-backup.not_arke:
+backup.not_routgenie:
   en: this isn't an Routgenie Explorer settings backup
   zh-TW: 這不是 Routgenie Explorer 的設定備份
   zh-CN: 这不是 Routgenie Explorer 的设置备份
@@ -2566,21 +2566,21 @@ settings.last_tab_home:
   pl: Otwórz stronę główną
   uk: Відкрити Головну
 settings.portable:
-  en: "Portable mode: everything stays in the data folder next to arke.exe, so the options that would write to Windows (Start menu, startup, folder handling, the search service) are off."
-  zh-TW: "可攜模式：所有檔案都放在 arke.exe 旁的 data 資料夾，所以會寫入 Windows 的選項（開始功能表、開機啟動、資料夾接管、搜尋服務）都已關閉。"
-  zh-CN: "便携模式：所有文件都放在 arke.exe 旁的 data 文件夹，所以会写入 Windows 的选项（开始菜单、开机启动、文件夹接管、搜索服务）都已关闭。"
-  de: "Portabler Modus: Alles bleibt im Ordner data neben arke.exe, daher sind die Optionen, die in Windows schreiben würden (Startmenü, Autostart, Ordnerübernahme, Suchdienst), aus."
-  es: "Modo portátil: todo queda en la carpeta data junto a arke.exe, así que las opciones que escribirían en Windows (menú Inicio, inicio automático, gestión de carpetas, servicio de búsqueda) están desactivadas."
-  pt-BR: "Modo portátil: tudo fica na pasta data ao lado do arke.exe, então as opções que gravariam no Windows (menu Iniciar, inicialização, tratamento de pastas, serviço de pesquisa) estão desativadas."
-  ja: "ポータブルモード: すべてのファイルは arke.exe の隣の data フォルダーに保存されるため、Windows に書き込む設定（スタートメニュー、自動起動、フォルダーの引き継ぎ、検索サービス）はオフです。"
-  ru: "Переносной режим: все хранится в папке данных рядом с arke.exe, поэтому параметры, которые записывали бы данные в Windows (меню «Пуск», автозапуск, обработка папок, служба поиска), отключены."
-  fr: "Mode portable : tout reste dans le dossier de données à côté d'arke.exe ; les options qui écriraient dans Windows (menu Démarrer, démarrage, gestion des dossiers, service de recherche) sont donc désactivées."
-  ko: "포터블 모드: 모든 파일이 arke.exe 옆의 data 폴더에 저장되므로 Windows에 기록하는 옵션(시작 메뉴, 시작 프로그램, 폴더 처리, 검색 서비스)은 꺼져 있습니다."
-  th: "โหมดพกพา: ทุกอย่างอยู่ในโฟลเดอร์ข้อมูลข้าง arke.exe ดังนั้นตัวเลือกที่จะเขียนลง Windows (เมนูเริ่ม การเริ่มต้นระบบ การจัดการโฟลเดอร์ บริการค้นหา) จึงปิดอยู่"
-  vi: "Chế độ di động: mọi thứ nằm trong thư mục data cạnh arke.exe, nên các tùy chọn sẽ ghi vào Windows (menu Bắt đầu, khởi động cùng Windows, xử lý thư mục, dịch vụ tìm kiếm) đều tắt."
-  it: "Modalità portatile: tutto resta nella cartella data accanto ad arke.exe, quindi le opzioni che scriverebbero in Windows (menu Start, avvio automatico, gestione delle cartelle, servizio di ricerca) sono disattivate."
-  pl: "Tryb przenośny: wszystko pozostaje w folderze data obok arke.exe, więc opcje zapisujące dane w systemie Windows (menu Start, uruchamianie, obsługa folderów, usługa wyszukiwania) są wyłączone."
-  uk: "Портативний режим: усе зберігається в папці data поруч з arke.exe, тому параметри, що пишуть у Windows (меню «Пуск», автозапуск, обробка папок, служба пошуку), вимкнено."
+  en: "Portable mode: everything stays in the data folder next to routgenie.exe, so the options that would write to Windows (Start menu, startup, folder handling, the search service) are off."
+  zh-TW: "可攜模式：所有檔案都放在 routgenie.exe 旁的 data 資料夾，所以會寫入 Windows 的選項（開始功能表、開機啟動、資料夾接管、搜尋服務）都已關閉。"
+  zh-CN: "便携模式：所有文件都放在 routgenie.exe 旁的 data 文件夹，所以会写入 Windows 的选项（开始菜单、开机启动、文件夹接管、搜索服务）都已关闭。"
+  de: "Portabler Modus: Alles bleibt im Ordner data neben routgenie.exe, daher sind die Optionen, die in Windows schreiben würden (Startmenü, Autostart, Ordnerübernahme, Suchdienst), aus."
+  es: "Modo portátil: todo queda en la carpeta data junto a routgenie.exe, así que las opciones que escribirían en Windows (menú Inicio, inicio automático, gestión de carpetas, servicio de búsqueda) están desactivadas."
+  pt-BR: "Modo portátil: tudo fica na pasta data ao lado do routgenie.exe, então as opções que gravariam no Windows (menu Iniciar, inicialização, tratamento de pastas, serviço de pesquisa) estão desativadas."
+  ja: "ポータブルモード: すべてのファイルは routgenie.exe の隣の data フォルダーに保存されるため、Windows に書き込む設定（スタートメニュー、自動起動、フォルダーの引き継ぎ、検索サービス）はオフです。"
+  ru: "Переносной режим: все хранится в папке данных рядом с routgenie.exe, поэтому параметры, которые записывали бы данные в Windows (меню «Пуск», автозапуск, обработка папок, служба поиска), отключены."
+  fr: "Mode portable : tout reste dans le dossier de données à côté d'routgenie.exe ; les options qui écriraient dans Windows (menu Démarrer, démarrage, gestion des dossiers, service de recherche) sont donc désactivées."
+  ko: "포터블 모드: 모든 파일이 routgenie.exe 옆의 data 폴더에 저장되므로 Windows에 기록하는 옵션(시작 메뉴, 시작 프로그램, 폴더 처리, 검색 서비스)은 꺼져 있습니다."
+  th: "โหมดพกพา: ทุกอย่างอยู่ในโฟลเดอร์ข้อมูลข้าง routgenie.exe ดังนั้นตัวเลือกที่จะเขียนลง Windows (เมนูเริ่ม การเริ่มต้นระบบ การจัดการโฟลเดอร์ บริการค้นหา) จึงปิดอยู่"
+  vi: "Chế độ di động: mọi thứ nằm trong thư mục data cạnh routgenie.exe, nên các tùy chọn sẽ ghi vào Windows (menu Bắt đầu, khởi động cùng Windows, xử lý thư mục, dịch vụ tìm kiếm) đều tắt."
+  it: "Modalità portatile: tutto resta nella cartella data accanto ad routgenie.exe, quindi le opzioni che scriverebbero in Windows (menu Start, avvio automatico, gestione delle cartelle, servizio di ricerca) sono disattivate."
+  pl: "Tryb przenośny: wszystko pozostaje w folderze data obok routgenie.exe, więc opcje zapisujące dane w systemie Windows (menu Start, uruchamianie, obsługa folderów, usługa wyszukiwania) są wyłączone."
+  uk: "Портативний режим: усе зберігається в папці data поруч з routgenie.exe, тому параметри, що пишуть у Windows (меню «Пуск», автозапуск, обробка папок, служба пошуку), вимкнено."
 settings.sidebar_peek:
   en: Open the collapsed sidebar when the pointer rests at the window's left edge
   zh-TW: 滑鼠停在視窗左緣時展開收起的側邊欄
@@ -4649,21 +4649,21 @@ settings.service_outdated:
   pl: Zainstalowano ją z inną wersją Routgenie Explorer, więc brakuje jej ulepszeń tej wersji. Zaktualizuj ją, aby się zgadzała; wymaga zgody administratora.
   uk: Установлено з іншою версією Routgenie Explorer, тому не має покращень цієї версії. Оновіть її до тієї самої версії; потрібне підтвердження адміністратора.
 settings.service_from_config:
-  en: "On NixOS, your system's configuration turns this on: import the NixOS module of Routgenie Explorer's flake (github:Koimsurai/arke-packages) and set programs.arke.searchService.enable = true."
-  zh-TW: "在 NixOS 上，這要在系統設定裡開啟：匯入 Routgenie Explorer 的 flake（github:Koimsurai/arke-packages）的 NixOS 模組，並設定 programs.arke.searchService.enable = true。"
-  zh-CN: "在 NixOS 上，这要在系统配置里开启：导入 Routgenie Explorer 的 flake（github:Koimsurai/arke-packages）的 NixOS 模块，并设置 programs.arke.searchService.enable = true。"
-  de: "Unter NixOS schaltet die Systemkonfiguration dies ein: Importieren Sie das NixOS-Modul von Arkes Flake (github:Koimsurai/arke-packages) und setzen Sie programs.arke.searchService.enable = true."
-  es: "En NixOS, esto se activa en la configuración del sistema: importe el módulo de NixOS del flake de Routgenie Explorer (github:Koimsurai/arke-packages) y establezca programs.arke.searchService.enable = true."
-  pt-BR: "No NixOS, isto é ativado na configuração do sistema: importe o módulo NixOS do flake do Routgenie Explorer (github:Koimsurai/arke-packages) e defina programs.arke.searchService.enable = true."
-  ja: "NixOS では、システムの設定でオンにします。Routgenie Explorer の flake（github:Koimsurai/arke-packages）の NixOS モジュールをインポートし、programs.arke.searchService.enable = true を設定してください。"
-  ru: "В NixOS это включается в конфигурации системы: импортируйте модуль NixOS из flake Routgenie Explorer (github:Koimsurai/arke-packages) и задайте programs.arke.searchService.enable = true."
-  fr: "Sous NixOS, cela s'active dans la configuration du système : importez le module NixOS du flake d'Routgenie Explorer (github:Koimsurai/arke-packages) et définissez programs.arke.searchService.enable = true."
-  ko: "NixOS에서는 시스템 구성에서 켭니다. Routgenie Explorer flake(github:Koimsurai/arke-packages)의 NixOS 모듈을 가져오고 programs.arke.searchService.enable = true로 설정하세요."
-  th: "บน NixOS การตั้งค่าระบบของคุณเป็นตัวเปิดใช้สิ่งนี้: นำเข้าโมดูล NixOS จาก flake ของ Routgenie Explorer (github:Koimsurai/arke-packages) และตั้งค่า programs.arke.searchService.enable = true"
-  vi: "Trên NixOS, cấu hình hệ thống của bạn bật mục này: nhập mô-đun NixOS của flake Routgenie Explorer (github:Koimsurai/arke-packages) và đặt programs.arke.searchService.enable = true."
-  it: "Su NixOS lo attiva la configurazione del sistema: importa il modulo NixOS del flake di Routgenie Explorer (github:Koimsurai/arke-packages) e imposta programs.arke.searchService.enable = true."
-  pl: "W systemie NixOS włącza to konfiguracja systemu: zaimportuj moduł NixOS z flake Routgenie Explorer (github:Koimsurai/arke-packages) i ustaw programs.arke.searchService.enable = true."
-  uk: "У NixOS це вмикається в конфігурації системи: імпортуйте модуль NixOS з flake Routgenie Explorer (github:Koimsurai/arke-packages) і задайте programs.arke.searchService.enable = true."
+  en: "On NixOS, your system's configuration turns this on: import the NixOS module of Routgenie Explorer's flake (github:rwroutegenie/Routgenie-Explorer) and set programs.routgenie.searchService.enable = true."
+  zh-TW: "在 NixOS 上，這要在系統設定裡開啟：匯入 Routgenie Explorer 的 flake（github:rwroutegenie/Routgenie-Explorer）的 NixOS 模組，並設定 programs.routgenie.searchService.enable = true。"
+  zh-CN: "在 NixOS 上，这要在系统配置里开启：导入 Routgenie Explorer 的 flake（github:rwroutegenie/Routgenie-Explorer）的 NixOS 模块，并设置 programs.routgenie.searchService.enable = true。"
+  de: "Unter NixOS schaltet die Systemkonfiguration dies ein: Importieren Sie das NixOS-Modul von Arkes Flake (github:rwroutegenie/Routgenie-Explorer) und setzen Sie programs.routgenie.searchService.enable = true."
+  es: "En NixOS, esto se activa en la configuración del sistema: importe el módulo de NixOS del flake de Routgenie Explorer (github:rwroutegenie/Routgenie-Explorer) y establezca programs.routgenie.searchService.enable = true."
+  pt-BR: "No NixOS, isto é ativado na configuração do sistema: importe o módulo NixOS do flake do Routgenie Explorer (github:rwroutegenie/Routgenie-Explorer) e defina programs.routgenie.searchService.enable = true."
+  ja: "NixOS では、システムの設定でオンにします。Routgenie Explorer の flake（github:rwroutegenie/Routgenie-Explorer）の NixOS モジュールをインポートし、programs.routgenie.searchService.enable = true を設定してください。"
+  ru: "В NixOS это включается в конфигурации системы: импортируйте модуль NixOS из flake Routgenie Explorer (github:rwroutegenie/Routgenie-Explorer) и задайте programs.routgenie.searchService.enable = true."
+  fr: "Sous NixOS, cela s'active dans la configuration du système : importez le module NixOS du flake d'Routgenie Explorer (github:rwroutegenie/Routgenie-Explorer) et définissez programs.routgenie.searchService.enable = true."
+  ko: "NixOS에서는 시스템 구성에서 켭니다. Routgenie Explorer flake(github:rwroutegenie/Routgenie-Explorer)의 NixOS 모듈을 가져오고 programs.routgenie.searchService.enable = true로 설정하세요."
+  th: "บน NixOS การตั้งค่าระบบของคุณเป็นตัวเปิดใช้สิ่งนี้: นำเข้าโมดูล NixOS จาก flake ของ Routgenie Explorer (github:rwroutegenie/Routgenie-Explorer) และตั้งค่า programs.routgenie.searchService.enable = true"
+  vi: "Trên NixOS, cấu hình hệ thống của bạn bật mục này: nhập mô-đun NixOS của flake Routgenie Explorer (github:rwroutegenie/Routgenie-Explorer) và đặt programs.routgenie.searchService.enable = true."
+  it: "Su NixOS lo attiva la configurazione del sistema: importa il modulo NixOS del flake di Routgenie Explorer (github:rwroutegenie/Routgenie-Explorer) e imposta programs.routgenie.searchService.enable = true."
+  pl: "W systemie NixOS włącza to konfiguracja systemu: zaimportuj moduł NixOS z flake Routgenie Explorer (github:rwroutegenie/Routgenie-Explorer) i ustaw programs.routgenie.searchService.enable = true."
+  uk: "У NixOS це вмикається в конфігурації системи: імпортуйте модуль NixOS з flake Routgenie Explorer (github:rwroutegenie/Routgenie-Explorer) і задайте programs.routgenie.searchService.enable = true."
 settings.service_by_config:
   en: Set in your system's configuration
   zh-TW: 由系統設定決定
@@ -5450,7 +5450,7 @@ settings.start_menu:
   it: Mostra Routgenie Explorer nel menu Start
   pl: Pokaż Routgenie Explorer w menu Start
   uk: Показувати Routgenie Explorer в меню «Пуск»
-# ─── Uninstall (Settings > About, arke --uninstall)
+# ─── Uninstall (Settings > About, routgenie --uninstall)
 uninstall.title:
   en: "Remove Routgenie Explorer from this PC"
   zh-TW: "從這台電腦移除 Routgenie Explorer"

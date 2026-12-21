@@ -31,7 +31,7 @@ use std::borrow::Cow;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use arke_core::{SortColumn, SortSpec};
+use routgenie_core::{SortColumn, SortSpec};
 use gpui::{
     AnimationExt as _, AnyElement, AvailableSpace, Bounds, ClickEvent, Context, Div, ElementId,
     FontWeight, MouseButton, MouseDownEvent, Pixels, ScrollHandle, Stateful, Task, Window,

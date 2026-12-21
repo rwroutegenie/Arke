@@ -17,10 +17,10 @@ JSON format, reachable two ways.
 
 ## Finding Routgenie Explorer's windows
 
-- Every Routgenie Explorer window has the window class `ArkeWindow`. Menus, tooltips and other popups have a
-  different class (`ArkeWindow.Popup`), so a search for `ArkeWindow` never finds one.
-- Windows are in Windows' Z-order. The Routgenie Explorer window used last is the frontmost `ArkeWindow`
-  (`WinExist("ahk_class ArkeWindow")` in AutoHotkey, `FindWindow(L"ArkeWindow", NULL)` in C).
+- Every Routgenie Explorer window has the window class `RoutgenieWindow`. Menus, tooltips and other popups have a
+  different class (`RoutgenieWindow.Popup`), so a search for `RoutgenieWindow` never finds one.
+- Windows are in Windows' Z-order. The Routgenie Explorer window used last is the frontmost `RoutgenieWindow`
+  (`WinExist("ahk_class RoutgenieWindow")` in AutoHotkey, `FindWindow(L"RoutgenieWindow", NULL)` in C).
 
 ## Two channels, the same JSON
 
@@ -43,8 +43,8 @@ JSON format, reachable two ways.
 ### 2. The command line (for scripts)
 
 ```
-arke.exe --api "{\"v\":1,\"cmd\":\"state\"}"
-echo {"v":1,"cmd":"state"} | arke.exe --api -
+routgenie.exe --api "{\"v\":1,\"cmd\":\"state\"}"
+echo {"v":1,"cmd":"state"} | routgenie.exe --api -
 ```
 
 - `--api -` reads the request from standard input (cmd and most shells), which avoids quoting it
@@ -58,9 +58,9 @@ echo {"v":1,"cmd":"state"} | arke.exe --api -
   none; it doesn't start Routgenie Explorer.
 - `open` and `run` act on the Routgenie Explorer window used last.
 - A relative `path` is taken from the folder the command runs in.
-- `arke.exe "D:\Folder"` keeps working as before (in single window mode it opens a tab in the
+- `routgenie.exe "D:\Folder"` keeps working as before (in single window mode it opens a tab in the
   window used last). Given an archive, it opens it as a folder.
-- `arke.exe --search "text"` opens a new window that searches the whole computer for `text`
+- `routgenie.exe --search "text"` opens a new window that searches the whole computer for `text`
   (the same as Ctrl+K and typing it). It starts Routgenie Explorer when none is running.
 
 ## Requests
@@ -90,7 +90,7 @@ ignored.
 - The hits come in the order the This PC search lists them. The index holds names only, so a
   `content:` filter is ignored, and it leaves out what Settings › Search leaves out (excluded
   drives and folders, hidden and system items).
-- Only the command line (`arke.exe --api`, which uses Routgenie Explorer's pipe) searches. A `search` sent as
+- Only the command line (`routgenie.exe --api`, which uses Routgenie Explorer's pipe) searches. A `search` sent as
   `WM_COPYDATA` is answered `unavailable` without running: that message is handled on the
   window's own thread, which a query must not hold up.
 - Only exact name matches are returned (the similar, fuzzy names the This PC search adds when
@@ -242,11 +242,11 @@ The current folder of the Routgenie Explorer window used last (`JSON.Load` is fr
 AutoHotkey v2):
 
 ```ahk
-ArkeFolder() {
-    hwnd := WinExist("ahk_class ArkeWindow")
+RoutgenieFolder() {
+    hwnd := WinExist("ahk_class RoutgenieWindow")
     if !hwnd
         return ""
-    state := JSON.Load(ArkeAsk(hwnd, '{"v":1,"cmd":"state"}'))
+    state := JSON.Load(RoutgenieAsk(hwnd, '{"v":1,"cmd":"state"}'))
     for w in state["windows"]
         if w["active"]
             for t in w["tabs"]
@@ -258,8 +258,8 @@ ArkeFolder() {
 }
 
 ; Sends a request and returns the reply, as with Total Commander.
-ArkeAsk(hwnd, request) {
-    global ArkeReplyText := ""
+RoutgenieAsk(hwnd, request) {
+    global RoutgenieReplyText := ""
     size := StrPut(request, "UTF-8") - 1
     data := Buffer(size + 1)
     StrPut(request, data, "UTF-8")
@@ -267,20 +267,20 @@ ArkeAsk(hwnd, request) {
     NumPut("UPtr", 0x454B5241, cds, 0)
     NumPut("UInt", size, cds, A_PtrSize)
     NumPut("Ptr", data.Ptr, cds, A_PtrSize * 2)
-    OnMessage(0x4A, ArkeReply)
+    OnMessage(0x4A, RoutgenieReply)
     ; SMTO_ABORTIFHUNG, at most 5 seconds
     DllCall("SendMessageTimeoutW", "Ptr", hwnd, "UInt", 0x4A, "Ptr", A_ScriptHwnd
         , "Ptr", cds.Ptr, "UInt", 0x2, "UInt", 5000, "Ptr*", &result := 0)
-    OnMessage(0x4A, ArkeReply, 0)
-    return ArkeReplyText
+    OnMessage(0x4A, RoutgenieReply, 0)
+    return RoutgenieReplyText
 }
 
-ArkeReply(wParam, lParam, msg, hwnd) {
-    global ArkeReplyText
+RoutgenieReply(wParam, lParam, msg, hwnd) {
+    global RoutgenieReplyText
     if NumGet(lParam, 0, "UPtr") != 0x454B5241
         return
     size := NumGet(lParam, A_PtrSize, "UInt")
-    ArkeReplyText := StrGet(NumGet(lParam, A_PtrSize * 2, "Ptr"), size, "UTF-8")
+    RoutgenieReplyText := StrGet(NumGet(lParam, A_PtrSize * 2, "Ptr"), size, "UTF-8")
     return true
 }
 ```
@@ -288,7 +288,7 @@ ArkeReply(wParam, lParam, msg, hwnd) {
 Open a folder in Routgenie Explorer with two files selected:
 
 ```ahk
-ArkeAsk(WinExist("ahk_class ArkeWindow")
+RoutgenieAsk(WinExist("ahk_class RoutgenieWindow")
     , '{"v":1,"cmd":"open","path":"D:\\Work","select":["report.docx","notes.txt"]}')
 ```
 
@@ -302,7 +302,7 @@ The folders of every tab:
 
 ```powershell
 [Console]::OutputEncoding = [Text.Encoding]::UTF8   # non-ASCII paths
-$state = arke.exe --api '{"v":1,"cmd":"state"}' | ConvertFrom-Json
+$state = routgenie.exe --api '{"v":1,"cmd":"state"}' | ConvertFrom-Json
 $state.windows.tabs.panes.location | Where-Object kind -eq 'folder' | Select-Object -ExpandProperty path
 ```
 
@@ -310,5 +310,5 @@ Build requests with `ConvertTo-Json` to get paths escaped right:
 
 ```powershell
 $request = @{ v = 1; cmd = 'open'; path = 'D:\Work'; new_tab = $true } | ConvertTo-Json -Compress
-arke.exe --api $request
+routgenie.exe --api $request
 ```

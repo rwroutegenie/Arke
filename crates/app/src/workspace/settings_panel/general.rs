@@ -1,4 +1,4 @@
-//! Settings › General: the language, how Arke starts and stays in the background (`startup.rs`
+//! Settings › General: the language, how Routgenie Explorer starts and stays in the background (`startup.rs`
 //! draws those), and the settings' own data: the backup and "Reset all" (`reset.rs`). The
 //! portable copy's note heads this page and Integration.
 
@@ -13,12 +13,12 @@ use crate::assets::Icon;
 use crate::settings::Language;
 use crate::theme;
 
-/// The languages, the system's first, then those of `arke_lang` in its order. Language names are
+/// The languages, the system's first, then those of `routgenie_lang` in its order. Language names are
 /// written in their own language (`Lang::native`), so every locale shows the same ones.
 pub(super) fn language_options() -> Vec<(Language, Cow<'static, str>)> {
     std::iter::once((Language::System, t!("settings.language_system")))
         .chain(
-            arke_lang::LANGS
+            routgenie_lang::LANGS
                 .iter()
                 .map(|lang| (Language::Is(lang), Cow::Borrowed(lang.native))),
         )

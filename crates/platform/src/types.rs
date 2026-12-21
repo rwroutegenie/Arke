@@ -1,4 +1,4 @@
-//! The plain data the platform layer and the rest of Arke hand each other: file operations and
+//! The plain data the platform layer and the rest of Routgenie Explorer hand each other: file operations and
 //! their progress, undo records, Recycle Bin items, the system's context menu, failures and
 //! system errors. No behavior of its own beyond small helpers; the user-facing text for these
 //! (failure reports, error messages) is the app's (`shell.rs`).
@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::SystemTime;
 
-use arke_core::failure::FailReason;
+use routgenie_core::failure::FailReason;
 
 /// The window a dialog or an operation belongs to, so the system can parent its dialogs to it and
 /// keep them in front: on Windows, its HWND. Shared code only gets one (`shell::window_ref` in the app) and
@@ -172,7 +172,7 @@ impl ItemFailure {
             .rfind(" (os error")
             .map_or(text.as_str(), |at| text[..at].trim_end())
             .to_owned();
-        let failure = Self::new(path, arke_core::failure::from_io(error), detail);
+        let failure = Self::new(path, routgenie_core::failure::from_io(error), detail);
         match error.raw_os_error() {
             Some(code) => failure.with_code(code.cast_unsigned()),
             None => failure,
@@ -229,7 +229,7 @@ pub enum ShellMenuEntry {
         default: bool,
         /// Its icon, if it has one.
         #[serde(with = "icon_wire")]
-        icon: Option<arke_core::thumbs::Thumbnail>,
+        icon: Option<routgenie_core::thumbs::Thumbnail>,
     },
     /// A submenu.
     Submenu {
@@ -242,7 +242,7 @@ pub enum ShellMenuEntry {
         enabled: bool,
         /// Its icon, if it has one.
         #[serde(with = "icon_wire")]
-        icon: Option<arke_core::thumbs::Thumbnail>,
+        icon: Option<routgenie_core::thumbs::Thumbnail>,
         /// Its items.
         children: Vec<Self>,
         /// Set when it was still empty: its extension may fill it only when it is opened, and
@@ -276,7 +276,7 @@ pub fn tidy_separators(entries: Vec<ShellMenuEntry>) -> Vec<ShellMenuEntry> {
 
 /// Cross-process wire format for menu icons: (width, height, RGBA as hex).
 mod icon_wire {
-    use arke_core::thumbs::Thumbnail;
+    use routgenie_core::thumbs::Thumbnail;
     use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error};
 
     #[expect(
@@ -288,7 +288,7 @@ mod icon_wire {
         s: S,
     ) -> Result<S::Ok, S::Error> {
         icon.as_ref()
-            .map(|t| (t.width, t.height, arke_core::format::hex(&t.rgba)))
+            .map(|t| (t.width, t.height, routgenie_core::format::hex(&t.rgba)))
             .serialize(s)
     }
 
@@ -298,7 +298,7 @@ mod icon_wire {
         let Some((width, height, hex)) = Option::<(u32, u32, String)>::deserialize(d)? else {
             return Ok(None);
         };
-        let rgba = arke_core::format::from_hex(&hex)
+        let rgba = routgenie_core::format::from_hex(&hex)
             .filter(|v| v.len() as u64 == u64::from(width) * u64::from(height) * 4)
             .ok_or_else(|| D::Error::custom("bad icon"))?;
         Ok(Some(Thumbnail {
@@ -328,7 +328,7 @@ pub enum FileOp {
         dest: PathBuf,
     },
     /// `recycle` moves to the Recycle Bin; false deletes permanently. Permanent deletes do not prompt
-    /// again, so the caller must confirm first (Arke's own dialog).
+    /// again, so the caller must confirm first (Routgenie Explorer's own dialog).
     Delete {
         /// The items deleted.
         paths: Vec<PathBuf>,
@@ -396,8 +396,8 @@ impl FileOp {
         }
     }
 
-    /// The items it takes away from where they are: moved, renamed or deleted. Arke closes its
-    /// own folder watches inside them first (`arke_core::watches::hold`, #1131).
+    /// The items it takes away from where they are: moved, renamed or deleted. Routgenie Explorer closes its
+    /// own folder watches inside them first (`routgenie_core::watches::hold`, #1131).
     pub fn leaving(&self) -> Vec<&Path> {
         match self {
             Self::Move { sources, .. } => sources.iter().map(PathBuf::as_path).collect(),
@@ -572,11 +572,11 @@ impl Seen {
     }
 }
 
-/// A file operation whose name conflicts Arke has settled with the user before it runs, so the
+/// A file operation whose name conflicts Routgenie Explorer has settled with the user before it runs, so the
 /// copy engine never asks about one. For a copy or move, `items` says where every item lands;
 /// skipped items are left out. Before each item the engine is about to write, the progress sink
 /// refuses a target that is taken by anything but what the user chose to replace (`replaced`), so
-/// a name taken after Arke looked is reported, never written over.
+/// a name taken after Routgenie Explorer looked is reported, never written over.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SettledOp {
     /// The operation as asked, without the top-level items the user skipped.
@@ -617,13 +617,13 @@ impl SettledOp {
             return Self::plain(op);
         };
         let is_copy = matches!(op, FileOp::Copy { .. });
-        let home = arke_core::path::key(dest);
+        let home = routgenie_core::path::key(dest);
         let items = sources
             .iter()
             .filter_map(|source| {
                 let own = source
                     .parent()
-                    .is_some_and(|p| arke_core::path::key(p) == home);
+                    .is_some_and(|p| routgenie_core::path::key(p) == home);
                 let landing = match (own, is_copy) {
                     (false, _) => Landing::Free,
                     (true, true) => Landing::Duplicate,
@@ -688,7 +688,7 @@ impl SettledOp {
         target: &Path,
         found: Option<&Found>,
     ) -> bool {
-        use arke_core::path::key as path_key;
+        use routgenie_core::path::key as path_key;
         let Some(found) = found else {
             return true;
         };
@@ -709,7 +709,7 @@ pub struct ClipboardFiles {
     pub cut: bool,
 }
 
-/// What the clipboard holds when it has no files: a picture or text, which Arke pastes as a new
+/// What the clipboard holds when it has no files: a picture or text, which Routgenie Explorer pastes as a new
 /// file (#675).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ClipboardData {
@@ -782,7 +782,7 @@ pub struct RecycleIds {
     pub children: Vec<Vec<u8>>,
 }
 
-/// File operation progress. Arke draws its own progress instead of the Windows progress window.
+/// File operation progress. Routgenie Explorer draws its own progress instead of the Windows progress window.
 /// Written by the background thread, read by the UI thread.
 #[derive(Default)]
 pub struct OpProgress {
@@ -905,7 +905,7 @@ impl Pause {
     }
 }
 
-/// Parameters for connecting to a share, collected by Arke's dialog.
+/// Parameters for connecting to a share, collected by Routgenie Explorer's dialog.
 #[derive(Clone, PartialEq, Eq)]
 pub struct NetConnect {
     /// `\\server\share`
@@ -1095,7 +1095,7 @@ pub struct WindowsEdition {
     pub revision: Option<u32>,
 }
 
-/// A library loaded in Arke's process that Microsoft didn't publish.
+/// A library loaded in Routgenie Explorer's process that Microsoft didn't publish.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LoadedModule {
     /// Its file name, without a folder.
@@ -1127,7 +1127,7 @@ pub struct WindowDisplay {
     pub awareness: &'static str,
 }
 
-/// The monitors, and how Arke handles their scaling, for a problem report.
+/// The monitors, and how Routgenie Explorer handles their scaling, for a problem report.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DisplayReport {
     /// Each monitor.
@@ -1139,7 +1139,7 @@ pub struct DisplayReport {
 }
 
 /// An app Windows offers for a file's type under "Open with" (#821), as the menu host reads it
-/// (`windows::open_with::recommended_apps`) and sends it to Arke.
+/// (`windows::open_with::recommended_apps`) and sends it to Routgenie Explorer.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AssocApp {
     /// What Windows names it by (its program's path, or a packaged app's id).
@@ -1161,7 +1161,7 @@ pub struct TypeApp {
     /// Its name as Windows shows it ("Notepad").
     pub name: String,
     /// Its icon, when it is in a file (a packaged app's comes from its package: none here).
-    pub icon: Option<arke_core::thumbs::Thumbnail>,
+    pub icon: Option<routgenie_core::thumbs::Thumbnail>,
 }
 
 /// A folder a pane shows, for the app's `Shell::folder_visit`. The callbacks run on another thread.
@@ -1184,22 +1184,22 @@ pub struct PdfRender {
     /// Pages in the document.
     pub pages: u32,
     /// The page.
-    pub image: arke_core::thumbs::Thumbnail,
+    pub image: routgenie_core::thumbs::Thumbnail,
 }
 
 /// What there is of an online-only cloud file's thumbnail.
 #[derive(Clone, Debug, Default)]
 pub struct CloudThumb {
     /// The picture; a smaller one than asked for if it is still `pending`.
-    pub picture: Option<arke_core::thumbs::Thumbnail>,
+    pub picture: Option<routgenie_core::thumbs::Thumbnail>,
     /// The sync client is getting it from its server: there may be one when asked again.
     pub pending: bool,
     /// Why there is none (or not yet), for the log.
     pub why: Option<String>,
 }
 
-impl From<Option<arke_core::thumbs::Thumbnail>> for CloudThumb {
-    fn from(picture: Option<arke_core::thumbs::Thumbnail>) -> Self {
+impl From<Option<routgenie_core::thumbs::Thumbnail>> for CloudThumb {
+    fn from(picture: Option<routgenie_core::thumbs::Thumbnail>) -> Self {
         Self {
             picture,
             ..Self::default()
@@ -1379,7 +1379,7 @@ mod tests {
         assert!(SettledOp::may_write(&replaced, Some(source), target, None));
         assert!(
             !SettledOp::may_write(&replaced, Some(source), target, Some(&file(10, then))),
-            "taken after Arke looked"
+            "taken after Routgenie Explorer looked"
         );
         assert!(!SettledOp::may_write(
             &[],

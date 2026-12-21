@@ -6,10 +6,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use arke_core::archive::{
+use routgenie_core::archive::{
     self, ExtractOptions, ExtractProgress, ExtractSummary, archive_kind, folder_name_for,
 };
-use arke_core::archive_path::{ArchivePath, in_archive};
+use routgenie_core::archive_path::{ArchivePath, in_archive};
 use gpui::Context;
 use parking_lot::Mutex;
 use rust_i18n::t;
@@ -35,7 +35,7 @@ pub(crate) struct ExtractJob {
     claim: Option<(PathBuf, String)>,
 }
 
-/// The file's name says it is an archive Arke extracts.
+/// The file's name says it is an archive Routgenie Explorer extracts.
 pub(super) fn is_archive(path: &Path) -> bool {
     path.file_name()
         .is_some_and(|name| archive_kind(&name.to_string_lossy()).is_some())
@@ -66,7 +66,7 @@ fn next_archive_line() -> u64 {
     NEXT.fetch_add(1, Ordering::Relaxed)
 }
 
-/// The progress callback an archive job's thread passes to `arke_core::archive`.
+/// The progress callback an archive job's thread passes to `routgenie_core::archive`.
 type ArchiveProgress<'a> = dyn Fn(ExtractProgress) + Sync + 'a;
 
 /// How many threads to extract `archive` into `folder` with: several only when both are on
@@ -88,7 +88,7 @@ fn report(ops: &crate::shell::OpProgress, p: ExtractProgress) {
     ops.work_total.store(p.total, Ordering::Relaxed);
 }
 
-/// The archive is fine but compressed in a way Arke has no reader for.
+/// The archive is fine but compressed in a way Routgenie Explorer has no reader for.
 const fn can_not_read(e: &archive::ArchiveError) -> bool {
     matches!(
         e,
@@ -135,7 +135,7 @@ fn outcome(
 /// disk: background threads only.
 fn free_folder(parent: &Path, folder: &str) -> String {
     let taken = crate::remote_shell::local_names(parent);
-    arke_core::path::unique_name(folder, |name| taken.contains(name))
+    routgenie_core::path::unique_name(folder, |name| taken.contains(name))
 }
 
 impl Explorer {
@@ -169,7 +169,7 @@ impl Explorer {
     ) {
         // Read from the disk by its path: not one in another archive yet.
         if in_archive(&archive_path) {
-            self.error = Some(arke_core::archive_fs::not_available());
+            self.error = Some(routgenie_core::archive_fs::not_available());
             cx.notify();
             return;
         }
@@ -189,7 +189,7 @@ impl Explorer {
         } else {
             let taken = self.taken_names(&parent);
             let folder =
-                arke_core::path::unique_name(&folder_name_for(&name), |n| taken.contains(n));
+                routgenie_core::path::unique_name(&folder_name_for(&name), |n| taken.contains(n));
             (parent.join(&folder), Some(folder))
         };
         let (job, ops) =
@@ -242,7 +242,7 @@ impl Explorer {
                 {
                     log::warn!("extract: could not flatten {}: {e}", dest.display());
                 }
-                // Stopped before writing anything (a password to ask for, a method Arke can't
+                // Stopped before writing anything (a password to ask for, a method Routgenie Explorer can't
                 // read): the new folder goes. Only while it is empty, so nothing extracted is lost.
                 if folder.is_some() && result.is_err() {
                     let _ = std::fs::remove_dir(&dest);
@@ -270,7 +270,7 @@ impl Explorer {
         let parent = folder_on_disk(&model.path);
         let listed = parent == model.path;
         let taken = self.taken_names(&parent);
-        let name = arke_core::path::unique_file_name(&stem, "zip", |n| taken.contains(n));
+        let name = routgenie_core::path::unique_file_name(&stem, "zip", |n| taken.contains(n));
         let dest = parent.join(&name);
         let sources: Vec<PathBuf> = targets.iter().map(|(p, _)| p.clone()).collect();
         let first_name = first.file_name().map_or_else(
@@ -298,7 +298,7 @@ impl Explorer {
                 } else {
                     // The names in a folder that isn't on screen are only known now.
                     let there = crate::remote_shell::local_names(&parent);
-                    let name = arke_core::path::unique_file_name(&stem, "zip", |n| {
+                    let name = routgenie_core::path::unique_file_name(&stem, "zip", |n| {
                         taken.contains(n) || there.contains(n)
                     });
                     let dest = parent.join(&name);
@@ -555,7 +555,7 @@ impl Explorer {
                 let error = windows10_format(&e, crate::platform::sys::supports_mica())
                     .unwrap_or_else(|| e.to_string());
                 self.error = Some(t!("extract.failed", name = name, error = error).into_owned());
-                // Compressed in a way Arke can't read: the app Windows has for it may (#341).
+                // Compressed in a way Routgenie Explorer can't read: the app Windows has for it may (#341).
                 if can_not_read(&e) {
                     self.error_action = archive.map(crate::explorer::ErrorAction::OpenDefault);
                 }

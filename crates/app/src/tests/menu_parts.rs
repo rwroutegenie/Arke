@@ -620,7 +620,7 @@ fn answer_whole(
 }
 
 /// Pinned commands drawn with the menu that aren't offered this time stay where they are, greyed,
-/// two in a row among Arke's own rows and one above "More options": no row below them moves, not
+/// two in a row among Routgenie Explorer's own rows and one above "More options": no row below them moves, not
 /// when their sources answer and not when the whole Windows menu does.
 #[gpui::test]
 fn pinned_rows_that_are_gone_keep_their_places(cx: &mut TestAppContext) {
@@ -1298,7 +1298,7 @@ fn a_submenu_left_filling_is_filled_right_after(cx: &mut TestAppContext) {
     );
 }
 
-/// #278: a submenu left filling that comes back with nothing Arke can show (owner-drawn items)
+/// #278: a submenu left filling that comes back with nothing Routgenie Explorer can show (owner-drawn items)
 /// goes from "Show more options", rather than staying as an empty submenu.
 #[gpui::test]
 fn a_submenu_left_filling_with_nothing_goes(cx: &mut TestAppContext) {
@@ -1326,7 +1326,7 @@ fn a_submenu_left_filling_with_nothing_goes(cx: &mut TestAppContext) {
 }
 
 /// #941: a submenu left filling that comes back with only the rows beside it (Bandizip's, still
-/// filling in the first menu after Arke starts) goes, as it does when the whole menu brings it
+/// filling in the first menu after Routgenie Explorer starts) goes, as it does when the whole menu brings it
 /// filled. The rows stay.
 #[gpui::test]
 fn a_submenu_left_filling_that_repeats_rows_goes(cx: &mut TestAppContext) {
@@ -1483,7 +1483,7 @@ fn a_command_left_out_here_is_not_drawn_ahead(cx: &mut TestAppContext) {
     cx.run_until_parked();
 }
 
-/// #344: "Pin to Start" only works when File Explorer itself runs it; from Arke Windows answers
+/// #344: "Pin to Start" only works when File Explorer itself runs it; from Routgenie Explorer Windows answers
 /// "access denied". It stays out of "Show more options"; the rest of the Windows menu is kept.
 #[gpui::test]
 fn pin_to_start_stays_out_of_more_options(cx: &mut TestAppContext) {

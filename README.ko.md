@@ -1,4 +1,4 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Routgenie Explorer 로고"></p>
+<p align="center"><img src="crates/app/assets/brand/routgenie.svg" width="96" alt="Routgenie Explorer 로고"></p>
 
 <h1 align="center">Routgenie Explorer</h1>
 
@@ -20,7 +20,7 @@ GPU 렌더링, Rust로 작성, 작은 exe 하나.</p>
 
 **Windows** · **macOS** · **Linux**
 
-[Windows](https://github.com/Koimsurai/Arke/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
+[Windows](https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
 
 </div>
 
@@ -112,8 +112,8 @@ Microsoft Defender만 있으면 차이가 더 작습니다: [다른 PC의 결과
 [Scoop](https://scoop.sh)을 사용하면 이후 업데이트도 Scoop이 관리합니다.
 
 ```bash
-scoop bucket add arke https://github.com/Koimsurai/scoop-bucket
-scoop install arke/arke
+scoop bucket add routgenie https://github.com/Koimsurai/scoop-bucket
+scoop install routgenie/routgenie
 ```
 
 Routgenie Explorer는 약 1시간마다 GitHub에서 새 버전을 확인하며, 자체 키로 서명된 파일만 설치합니다. exe에는
@@ -125,10 +125,10 @@ Routgenie Explorer는 Linux에서도 실행됩니다. 지금은 릴리스 후보
 x86_64와 ARM64를 지원합니다. 다음 명령은 root 없이 홈 폴더에 설치합니다.
 
 ```bash
-curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest/download/install.sh | sh
 ```
 
-[패키지, 지원 배포판, 현재 사용할 수 있는 기능](https://github.com/Koimsurai/Arke/issues/65)(영어)
+[패키지, 지원 배포판, 현재 사용할 수 있는 기능](https://github.com/rwroutegenie/Routgenie-Explorer/issues/65)(영어)
 
 ## FAQ
 
@@ -155,11 +155,11 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 
 exe에 코드 서명이 없으며, 서명 없는 새 exe는 SmartScreen에서 평판이 없기 때문입니다. 각 릴리스에는
 SHA-256 체크섬과 VirusTotal 검사 결과가 함께 제공되고,
-`gh attestation verify arke-<version>.exe -R Koimsurai/Arke`로 exe가 이 저장소의 릴리스 워크플로로
+`gh attestation verify routgenie-<version>.exe -R rwroutegenie/Routgenie-Explorer`로 exe가 이 저장소의 릴리스 워크플로로
 빌드되었는지 확인할 수 있으며, 소스에서 직접 빌드할 수도 있습니다.
 
 일부 바이러스 백신 소프트웨어는 허용할 때까지 새 버전마다 차단합니다. 업데이트 후 새 버전이
-차단되면 Routgenie Explorer는 원래 버전으로 되돌리고 그 사실을 알려 줍니다. `arke.exe`를 허용한 다음 다시
+차단되면 Routgenie Explorer는 원래 버전으로 되돌리고 그 사실을 알려 줍니다. `routgenie.exe`를 허용한 다음 다시
 업데이트하세요.
 
 </details>
@@ -168,19 +168,19 @@ SHA-256 체크섬과 VirusTotal 검사 결과가 함께 제공되고,
 <summary><b>Linux 버전이나 macOS 버전도 나오나요?</b></summary>
 
 Linux는 [미리 보기](#linux-미리-보기) 버전이 있습니다. macOS는 그다음입니다. 첫 조사에서 Mac에서도 실행할 수
-있음을 확인했지만 아직 일정은 없습니다([현재 상황](https://github.com/Koimsurai/Arke/discussions/1314)).
+있음을 확인했지만 아직 일정은 없습니다([현재 상황](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1314)).
 
 </details>
 
 ## Routgenie Explorer가 하지 않는 것
 
 자주 들어오는 요청이지만 답이 정해져 있는 것들입니다. [이유와 대신 쓸 수 있는
-것](docs/what-arke-wont-do.md)(영어).
+것](docs/what-routgenie-wont-do.md)(영어).
 
 - **Routgenie Explorer 안에서 실행되는 플러그인.** 다른 프로그램은 [연동 API](docs/integration.md)를 통해
   Routgenie Explorer와 함께 작동합니다.
 - **기본적으로 다른 프로그램에 코드를 넣는 것.** 열기 및 저장 대화 상자를 대체하려면 그래야 합니다
-  ([현재 상황](https://github.com/Koimsurai/Arke/discussions/1288)).
+  ([현재 상황](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1288)).
 - **스스로 관리자 권한으로 실행하는 것.** 필요한 작업에서만 권한을 요청합니다.
 - **특정 프로그램만을 위한 특별 대응.**
 - **Windows 자체의 바로 가기 메뉴로 바꾸는 것.** 다른 프로그램의 항목은 Routgenie Explorer 메뉴에도 있으며,
@@ -197,8 +197,8 @@ Linux는 [미리 보기](#linux-미리-보기) 버전이 있습니다. macOS는 
 사용량, Windows 보안에 표시되는 바이러스 백신 제품과 켜짐 여부, 바이러스 백신 파일 시스템 필터,
 드라이브마다 종류, 파일 시스템, Dev Drive 여부, BitLocker 잠금, 남은 공간(레이블은 가림)도
 포함됩니다. 보내기 전에 정확한 내용을 볼 수 있습니다. Routgenie Explorer가 시작되지 않으면 로그는
-`%LOCALAPPDATA%\Arke\arke.log`(Linux에서는 `~/.local/state/arke/arke.log`)에 있습니다. 아이디어와 표현 수정도
-[issue](https://github.com/Koimsurai/Arke/issues)로 환영합니다.
+`%LOCALAPPDATA%\Routgenie Explorer\routgenie.log`(Linux에서는 `~/.local/state/routgenie/routgenie.log`)에 있습니다. 아이디어와 표현 수정도
+[issue](https://github.com/rwroutegenie/Routgenie-Explorer/issues)로 환영합니다.
 
 ## Routgenie Explorer 후원하기
 
@@ -212,7 +212,7 @@ AI 도구와 테스트용 컴퓨터에만 씁니다. 후원해도 추가되는 �
 Windows 10 또는 11, MSVC 빌드 도구, rustup이 필요합니다.
 
 ```bash
-cargo arke                     # run
+cargo routgenie                     # run
 cargo nextest run --workspace  # tests
 ```
 
@@ -243,11 +243,11 @@ Routgenie Explorer는 [Windows Weekly 1013](https://twit.tv/shows/windows-weekly
 [Wccftech](https://wccftech.com/this-free-rust-based-windows-11-file-explorer-alternative-sends-20000-files-to-the-recycle-bin-in-just-0-2-seconds-over-200x-faster-than-microsofts-own/)(영어),
 [窓の杜](https://forest.watch.impress.co.jp/docs/review/2163895.html)(일본어),
 [WinFuture](https://winfuture.de/news,163197.html)(독일어),
-[IT-Connect](https://www.it-connect.fr/arke-alternative-explorateur-fichiers-windows/)(프랑스어),
+[IT-Connect](https://www.it-connect.fr/routgenie-alternative-explorateur-fichiers-windows/)(프랑스어),
 [阮一峰의 기술 주간지 #420](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html)(중국어)에
 소개되었습니다. [awesome-rust](https://github.com/rust-unofficial/awesome-rust),
 [awesome-gpui](https://github.com/zed-industries/awesome-gpui), 그리고
-[AlternativeTo](https://alternativeto.net/software/arke/about/)에 등록되어 있습니다.
+[AlternativeTo](https://alternativeto.net/software/routgenie/about/)에 등록되어 있습니다.
 
 ## 이름의 유래
 

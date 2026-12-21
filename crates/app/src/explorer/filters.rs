@@ -4,7 +4,7 @@
 //! Each filter is a dropdown button showing its value ("Type: Images"); it opens a menu with a
 //! check on the current choice, and a set filter is a token with an × to remove it. The buttons
 //! are a view of the box text: picking writes the term (`type:image`, `size:>1mb`, `dm:thisweek`,
-//! `content:"…"`) through `arke_core::index_query::set_facet`, and every render reads the state
+//! `content:"…"`) through `routgenie_core::index_query::set_facet`, and every render reads the state
 //! back from the text, so typing a term sets its button and removing the button removes the term.
 //!
 //! Content search in "this folder" reads the folder's files on a background thread and streams
@@ -19,13 +19,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use arke_core::content::{ContentMatcher, worth_reading};
-use arke_core::filter::{NameHits, filter_by_query};
-use arke_core::index_query::{
+use routgenie_core::content::{ContentMatcher, worth_reading};
+use routgenie_core::filter::{NameHits, filter_by_query};
+use routgenie_core::index_query::{
     self as iq, DatePreset, Facet, FacetState, Query, SizePreset, TypeFilter,
 };
-use arke_core::site::{Site, site_of};
-use arke_core::{Entry, Gen, SortSpec};
+use routgenie_core::site::{Site, site_of};
+use routgenie_core::{Entry, Gen, SortSpec};
 use gpui::{
     AnimationExt as _, AnyElement, Bounds, ClickEvent, Context, Focusable as _, MouseButton,
     MouseDownEvent, Pixels, Task, Window, canvas, div, prelude::*, svg,
@@ -50,7 +50,7 @@ const NET_READERS: usize = 8;
 fn no_contents(dir: &Path) -> Option<Cow<'static, str>> {
     match site_of(dir) {
         Site::Disk => None,
-        Site::Archive(_) => Some(arke_core::archive_fs::not_available().into()),
+        Site::Archive(_) => Some(routgenie_core::archive_fs::not_available().into()),
         Site::Server(_) | Site::Unknown => Some(t!("filter.contents_remote")),
     }
 }
@@ -161,7 +161,7 @@ struct Match {
 
 /// What a content search's reader threads share.
 struct Reading {
-    fs: Arc<dyn arke_core::Fs>,
+    fs: Arc<dyn routgenie_core::Fs>,
     matcher: ContentMatcher,
     dir: PathBuf,
     cancel: Arc<AtomicBool>,
@@ -356,7 +356,7 @@ fn choices<T: Copy + PartialEq>(
 
 impl Explorer {
     /// Replaces the box text the way a filter does and reruns the search, keeping the panel open.
-    /// `arke.exe --search <text>`: a whole computer search for `text`, the box filled in and focused.
+    /// `routgenie.exe --search <text>`: a whole computer search for `text`, the box filled in and focused.
     pub(crate) fn search_computer(
         &mut self,
         text: String,
@@ -847,8 +847,8 @@ impl Explorer {
         Some(if self.content_searching() {
             t!(
                 "info.content_reading",
-                read = arke_core::format::format_count(read),
-                total = arke_core::format::format_count(total)
+                read = routgenie_core::format::format_count(read),
+                total = routgenie_core::format::format_count(total)
             )
             .into_owned()
         } else {
@@ -993,7 +993,7 @@ impl Reading {
         let files: Vec<Entry> = files.into_iter().filter(worth_reading).collect();
         self.total.fetch_add(files.len(), Ordering::Relaxed);
         let _ = self.tx.send(Found::Progress);
-        let readers = if arke_core::fs::is_network_path(&self.dir) {
+        let readers = if routgenie_core::fs::is_network_path(&self.dir) {
             NET_READERS
         } else {
             1

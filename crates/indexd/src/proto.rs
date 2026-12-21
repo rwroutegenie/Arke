@@ -1,4 +1,4 @@
-//! Protocol between Arke and `arke-indexd`.
+//! Protocol between Routgenie Explorer and `routgenie-indexd`.
 //!
 //! A byte stream (Windows: a byte-mode named pipe; Linux: a Unix socket); each message is
 //! prefixed with a 4-byte little-endian length. Paths are sent as the system has them: UTF-16 on
@@ -6,7 +6,7 @@
 //! always [`Request::Hello`], and a version mismatch drops the connection.
 //!
 //! Later requests ([`Request::List`]) get new tags without a version bump: an older service
-//! doesn't understand them and disconnects, and Arke falls back to its old path.
+//! doesn't understand them and disconnects, and Routgenie Explorer falls back to its old path.
 
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
@@ -16,23 +16,23 @@ use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::PathBuf;
 
-use arke_core::journal::{Change, Cursor, Listed};
+use routgenie_core::journal::{Change, Cursor, Listed};
 
 /// Protocol version exchanged in [`Request::Hello`] / [`Reply::Hello`]; both sides must match.
 pub const VERSION: u32 = 1;
 /// Pipe the installed service listens on.
 #[cfg(windows)]
-pub const PIPE_NAME: &str = r"\\.\pipe\arke-indexd";
+pub const PIPE_NAME: &str = r"\\.\pipe\routgenie-indexd";
 /// Windows service name (SCM).
 #[cfg(windows)]
-pub const SERVICE_NAME: &str = "ArkeIndex";
+pub const SERVICE_NAME: &str = "RoutgenieIndex";
 /// Socket the installed service listens on (systemd's `RuntimeDirectory`).
 #[cfg(target_os = "linux")]
-pub const SOCKET_PATH: &str = "/run/arke-indexd/socket";
+pub const SOCKET_PATH: &str = "/run/routgenie-indexd/socket";
 /// Maximum message length.
 pub const MAX_FRAME: usize = 16 * 1024 * 1024;
 
-/// Message from Arke to the service.
+/// Message from Routgenie Explorer to the service.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Request {
     /// First message on every connection.
@@ -58,14 +58,14 @@ pub enum Request {
     List {
         /// Volume root to list.
         root: PathBuf,
-        /// Read the MFT at very low I/O priority (Arke already has an older index to show, so
+        /// Read the MFT at very low I/O priority (Routgenie Explorer already has an older index to show, so
         /// the rescan can yield to whatever the user is doing). Sent as a trailing byte only
         /// when set, so a plain request is the same bytes an older service expects.
         background: bool,
     },
 }
 
-/// Message from the service to Arke.
+/// Message from the service to Routgenie Explorer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Reply {
     /// Answer to [`Request::Hello`].
@@ -459,7 +459,7 @@ mod tests {
             Reply::Ping,
             Reply::Listing(vec![
                 Listed {
-                    parent: arke_core::journal::LISTED_ROOT,
+                    parent: routgenie_core::journal::LISTED_ROOT,
                     name: "季報告.pdf".into(),
                     attributes: 0x20,
                     size: u64::MAX,

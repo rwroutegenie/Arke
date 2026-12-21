@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use arke_core::journal::Change;
+use routgenie_core::journal::Change;
 
 use crate::usn::{
     INTERESTING, REASON_FILE_DELETE, REASON_RENAME_NEW_NAME, REASON_RENAME_OLD_NAME, Record,
@@ -84,12 +84,12 @@ pub(crate) struct Privacy {
 }
 
 impl Privacy {
-    /// Compared by [`arke_core::path::key`], not by `Path::strip_prefix`: that one is
+    /// Compared by [`routgenie_core::path::key`], not by `Path::strip_prefix`: that one is
     /// case-sensitive and takes `C:/Users` and `\\?\C:\Users` for other folders, so a change
     /// reported under another spelling of a profile would get through. When where profiles live
     /// isn't known, only the user's own profile is (none when that isn't known either).
     pub(crate) fn allows(&self, path: &Path) -> bool {
-        use arke_core::path::{key, key_within};
+        use routgenie_core::path::{key, key_within};
         use std::path::MAIN_SEPARATOR;
         if self.everything {
             return true;
@@ -166,14 +166,14 @@ pub(crate) fn to_changes(
 }
 
 /// Whether `path` is inside a folder the listing doesn't go into
-/// ([`arke_core::index::is_skipped_dir`]: the recycle bin, restore data and such); such a folder
+/// ([`routgenie_core::index::is_skipped_dir`]: the recycle bin, restore data and such); such a folder
 /// itself is listed, so a change to it is sent.
 fn inside_skipped(path: &Path) -> bool {
     let mut parts = path.components();
     parts.next_back();
     parts.any(|part| {
         matches!(part, std::path::Component::Normal(_))
-            && arke_core::index::is_skipped_dir(&part.as_os_str().to_string_lossy().to_lowercase())
+            && routgenie_core::index::is_skipped_dir(&part.as_os_str().to_string_lossy().to_lowercase())
     })
 }
 

@@ -1,6 +1,6 @@
 //! Going into archives (#515). An archive that is opened, by whichever way a file opens, becomes a
-//! folder in Arke when the system has its own file manager for the type or nothing at all
-//! (`Shell::opens_as_folder`), or Arke itself; a program the user chose for the type gets the file
+//! folder in Routgenie Explorer when the system has its own file manager for the type or nothing at all
+//! (`Shell::opens_as_folder`), or Routgenie Explorer itself; a program the user chose for the type gets the file
 //! instead. "Open as a folder" in the menus goes in either way, and so does a path that leads
 //! through the archive.
 //!
@@ -10,9 +10,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use arke_core::NavKind;
-use arke_core::archive::Unchangeable;
-use arke_core::archive_path::{ArchivePath, in_archive};
+use routgenie_core::NavKind;
+use routgenie_core::archive::Unchangeable;
+use routgenie_core::archive_path::{ArchivePath, in_archive};
 use gpui::Context;
 
 use super::search_select::MAX_LOCATION_TABS;
@@ -28,17 +28,17 @@ pub(crate) enum EnterIn {
     Split,
 }
 
-/// The archive at `path` as a folder, when its name says it is one Arke reads. `None` for any
+/// The archive at `path` as a folder, when its name says it is one Routgenie Explorer reads. `None` for any
 /// other, and for one on a server or a phone, which can't be looked into.
 pub(crate) fn as_folder(path: &Path) -> Option<PathBuf> {
-    arke_core::archive::archive_kind(path.file_name()?.to_str()?)?;
+    routgenie_core::archive::archive_kind(path.file_name()?.to_str()?)?;
     ArchivePath::new(path, "").map(|place| place.to_path())
 }
 
 /// Whether `typed`, which means `target`, is the path of an archive on the disk with a separator
 /// behind it. By the name alone: a folder may be called like one.
 pub(super) fn typed_as_folder(typed: &str, target: &Path) -> bool {
-    arke_core::path::unquote(typed).ends_with(std::path::is_separator)
+    routgenie_core::path::unquote(typed).ends_with(std::path::is_separator)
         && !in_archive(target)
         && as_folder(target).is_some()
 }
@@ -54,23 +54,23 @@ pub(crate) fn into_zip(path: &Path) -> Option<PathBuf> {
     as_folder(path).filter(|folder| super::facts::fixed_by_path(folder).is_none())
 }
 
-/// The place in an archive that the path `path` from outside Arke means: an archive file on the
+/// The place in an archive that the path `path` from outside Routgenie Explorer means: an archive file on the
 /// disk, or a path through one (`C:\docs\pack.zip\photos`). `None` for any other. Reads the disk,
 /// only for names an archive could have: not for the UI thread.
 pub(crate) fn place_through(path: &Path) -> Option<PathBuf> {
-    if arke_core::site::off_disk(path) {
+    if routgenie_core::site::off_disk(path) {
         return None;
     }
-    ArchivePath::find(&arke_core::RealFs, path).map(|place| place.to_path())
+    ArchivePath::find(&routgenie_core::RealFs, path).map(|place| place.to_path())
 }
 
 /// Whether opening the archive `path` goes into it rather than to a program. Background thread.
 pub(crate) fn opens_here(shell: &dyn Shell, path: &Path) -> bool {
-    shell.opens_as_folder(path) || shell.opens_with_arke(path)
+    shell.opens_as_folder(path) || shell.opens_with_routgenie(path)
 }
 
 impl Explorer {
-    /// Ctrl+Enter, a middle click and the like on files: the archives among them that Arke goes
+    /// Ctrl+Enter, a middle click and the like on files: the archives among them that Routgenie Explorer goes
     /// into open where `how` says; nothing happens for the rest.
     pub(super) fn open_archives_in(&self, paths: &[PathBuf], how: EnterIn) {
         let archives: Vec<(PathBuf, PathBuf)> = paths
@@ -152,7 +152,7 @@ impl Explorer {
     /// Too late when something else is being opened by now.
     pub(super) fn archive_opens(
         &mut self,
-        generation: arke_core::Gen,
+        generation: routgenie_core::Gen,
         path: PathBuf,
         folder: Option<PathBuf>,
         cx: &mut Context<Self>,

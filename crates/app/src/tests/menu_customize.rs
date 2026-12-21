@@ -238,7 +238,7 @@ fn rows_are_dragged_to_their_place_and_into_the_box(cx: &mut TestAppContext) {
     assert!(settings(cx).menu_hidden.is_empty(), "Open stays");
 }
 
-/// Another program's item goes into the box like Arke's rows, from the mouse and with Delete, and
+/// Another program's item goes into the box like Routgenie Explorer's rows, from the mouse and with Delete, and
 /// is dragged back among the others; a row that is always shown says so while it is over the box.
 /// The line where a row lands is only there while the pointer is over the menu (#1431).
 #[gpui::test]
@@ -637,7 +637,7 @@ fn a_whole_windows_submenu_can_be_pinned(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("escape");
 }
 
-/// A pinned command the layout places among Arke's rows is drawn there, not above "More options",
+/// A pinned command the layout places among Routgenie Explorer's rows is drawn there, not above "More options",
 /// and works as a pinned command does (#1431).
 #[gpui::test]
 fn a_pinned_command_is_drawn_where_the_layout_puts_it(cx: &mut TestAppContext) {

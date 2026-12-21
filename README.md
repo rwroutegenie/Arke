@@ -1,4 +1,4 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Routgenie Explorer logo"></p>
+<p align="center"><img src="crates/app/assets/brand/routgenie.svg" width="96" alt="Routgenie Explorer logo"></p>
 
 <h1 align="center">Routgenie Explorer</h1>
 
@@ -26,15 +26,17 @@ Fast, never freezes, GPU-rendered and written in Rust.</p>
 
 ### Download
 
+<!-- downloads:start -->
 | Platform | Download | Version | Published |
 | --- | --- | --- | --- |
 | **Windows** | [Installer x64](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/windows-latest/Routgenie-Explorer-windows-x64-setup.exe) · [Installer ARM64](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/windows-latest/Routgenie-Explorer-windows-arm64-setup.exe) · [Portable x64](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/windows-latest/Routgenie-Explorer-windows-x64.exe) · [Portable ARM64](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/windows-latest/Routgenie-Explorer-windows-arm64.exe) | ![version](https://img.shields.io/github/v/release/rwroutegenie/Routgenie-Explorer?include_prereleases&display_name=release&filter=windows-latest&label=&color=c2410c) | ![published](https://img.shields.io/github/release-date-pre/rwroutegenie/Routgenie-Explorer?label=&color=555) |
 | **macOS** (Apple silicon) | [**.dmg**](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [.zip](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.zip) · [How to open it](#macos) | ![version](https://img.shields.io/github/v/release/rwroutegenie/Routgenie-Explorer?include_prereleases&display_name=release&filter=macos-latest&label=&color=c2410c) | ![published](https://img.shields.io/github/release-date-pre/rwroutegenie/Routgenie-Explorer?label=&color=555) |
 | **Linux** | x86_64: [.deb](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/linux-latest/Routgenie-Explorer-linux-x86_64.deb) · [.rpm](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/linux-latest/Routgenie-Explorer-linux-x86_64.rpm) · [Arch](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/linux-latest/Routgenie-Explorer-linux-x86_64.pkg.tar.zst) · [.tar.gz](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/linux-latest/Routgenie-Explorer-linux-x86_64.tar.gz) <br> ARM64: [.deb](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/linux-latest/Routgenie-Explorer-linux-aarch64.deb) · [.rpm](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/linux-latest/Routgenie-Explorer-linux-aarch64.rpm) · [Arch](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/linux-latest/Routgenie-Explorer-linux-aarch64.pkg.tar.zst) · [.tar.gz](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/linux-latest/Routgenie-Explorer-linux-aarch64.tar.gz) | ![version](https://img.shields.io/github/v/release/rwroutegenie/Routgenie-Explorer?include_prereleases&display_name=release&filter=linux-latest&label=&color=c2410c) | ![published](https://img.shields.io/github/release-date-pre/rwroutegenie/Routgenie-Explorer?label=&color=555) |
+<!-- downloads:end -->
 
 Every build is made automatically on GitHub from the newest code and replaces the one before it. Most Windows PCs are x64.
 
-[All releases](https://github.com/rwroutegenie/Routgenie-Explorer/releases) · [Original project's releases](https://github.com/Koimsurai/Arke/releases) · [Scoop](#install) · [Linux](#linux) · [macOS](#macos)
+[All releases](https://github.com/rwroutegenie/Routgenie-Explorer/releases) · [Original project's releases](https://github.com/Koimsurai/Arke/releases) · [Linux](#linux) · [macOS](#macos)
 
 </div>
 
@@ -85,7 +87,7 @@ If Routgenie Explorer is useful to you, a ⭐ on GitHub helps other people find 
 
 ## Performance
 
-Measured by the original Arke project on Windows 11, against Windows File Explorer: the same PC and the
+Measured by the original Routgenie Explorer project on Windows 11, against Windows File Explorer: the same PC and the
 same files, each timed from the key press. Mac and Linux numbers haven't been measured yet.
 
 | | Routgenie Explorer 0.14 | For comparison |
@@ -119,26 +121,14 @@ Both downloads are the same Routgenie Explorer, with the same features and updat
 - **Portable**: a single exe that runs from any folder. Settings › About and updates › **Remove Routgenie Explorer
   from this PC** removes it.
 
-With [Scoop](https://scoop.sh), which then keeps it up to date:
-
-```bash
-scoop bucket add arke https://github.com/Koimsurai/scoop-bucket
-scoop install arke/arke
-```
-
-Routgenie Explorer checks GitHub for a new version about once an hour and installs only files signed with its own
-key. The exes aren't code-signed for Windows, so SmartScreen may ask for confirmation the first time.
+The Windows files aren't code-signed, so SmartScreen may ask for confirmation the first time.
 
 ### Linux
 
-Routgenie Explorer runs on Linux too, as a preview that comes with the release candidates for now: X11 and Wayland,
-x86_64 and ARM64. This installs it in your home folder, without root:
+Routgenie Explorer runs on Linux: X11 and Wayland, x86_64 and ARM64. Download the `.deb`, `.rpm`, Arch package or
+`.tar.gz` for your system from the table above and install it with your package manager.
 
-```bash
-curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh | sh
-```
-
-[Packages, distributions and what works so far](https://github.com/Koimsurai/Arke/issues/65)
+[Packages, distributions and what works so far](https://github.com/rwroutegenie/Routgenie-Explorer/issues/65)
 
 ### macOS
 
@@ -185,8 +175,8 @@ Give it **Full Disk Access** in System Settings › Privacy & Security for searc
 
 ```bash
 rustup target add aarch64-apple-darwin
-ARKE_UNPORTED=1 cargo build --release -p arke-app --bin arke
-sh packaging/macos/bundle.sh 0.14.0 arm64 target/release/arke dist
+ROUTGENIE_UNPORTED=1 cargo build --release -p routgenie-app --bin routgenie
+sh packaging/macos/bundle.sh 0.14.0 arm64 target/release/routgenie dist
 ```
 
 `packaging/macos/bundle.sh` makes `Routgenie Explorer.app`, a `.zip` and the `.dmg`; see its header for signing with
@@ -217,12 +207,12 @@ and updates › **Remove Routgenie Explorer from this PC** removes it all.
 <summary><b>Why does SmartScreen or my antivirus warn about it?</b></summary>
 
 The exes aren't code-signed, and a new unsigned exe has no reputation with SmartScreen. Each release
-comes with SHA-256 checksums and a VirusTotal scan, `gh attestation verify arke-<version>.exe -R
-Koimsurai/Arke` confirms that an exe was built by this repository's release workflow, and you can
+comes with SHA-256 checksums and a VirusTotal scan, `gh attestation verify routgenie-<version>.exe -R
+rwroutegenie/Routgenie-Explorer` confirms that an exe was built by this repository's release workflow, and you can
 build it from source yourself.
 
 Some antivirus software blocks each new version until you allow it. If it stops the new version after
-an update, Routgenie Explorer puts the version you had back and says so; allow `arke.exe` and update again.
+an update, Routgenie Explorer puts the version you had back and says so; allow `routgenie.exe` and update again.
 
 </details>
 
@@ -231,18 +221,18 @@ an update, Routgenie Explorer puts the version you had back and says so; allow `
 
 All three. Windows is the most complete, Linux is in [beta](#linux) and macOS is an experimental
 [preview](#macos). The original project's own plans are in its
-[discussion](https://github.com/Koimsurai/Arke/discussions/1314).
+[discussion](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1314).
 
 </details>
 
 ## What Routgenie Explorer won't do
 
-These come up often and are settled; [the reasons and what to use instead](docs/what-arke-wont-do.md).
+These come up often and are settled; [the reasons and what to use instead](docs/what-routgenie-wont-do.md).
 
 - **Plugins that run inside Routgenie Explorer.** Other programs work with it through the
   [integration API](docs/integration.md).
 - **Put code into other programs by default.** Replacing their Open and Save dialogs would need it;
-  [where that stands](https://github.com/Koimsurai/Arke/discussions/1288).
+  [where that stands](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1288).
 - **Run as administrator on its own.** Only the operation that needs it asks.
 - **Special support for a single program.**
 - **Windows' own context menu** in place of Routgenie Explorer's. Other programs' items are in Routgenie Explorer's menu too, all in
@@ -259,9 +249,9 @@ settings and the latest log lines, with your account, computer, server and file 
 Windows it also says how Routgenie Explorer is installed (folder names hidden) and its memory use, the antivirus
 products Windows Security lists and whether they are on, the antivirus file system filters, and each
 drive's type, file system, Dev Drive, BitLocker lock and free space (labels hidden). You see the exact
-text before anything is sent. If Routgenie Explorer won't start, the log is `%LOCALAPPDATA%\Arke\arke.log` (on
-Linux, `~/.local/state/arke/arke.log`). Ideas and wording corrections are welcome as
-[issues](https://github.com/Koimsurai/Arke/issues) too.
+text before anything is sent. If Routgenie Explorer won't start, the log is `%LOCALAPPDATA%\Routgenie Explorer\routgenie.log` (on
+Linux, `~/.local/state/routgenie/routgenie.log`). Ideas and wording corrections are welcome as
+[issues](https://github.com/rwroutegenie/Routgenie-Explorer/issues) too.
 
 ## Supporting Routgenie Explorer
 
@@ -277,20 +267,12 @@ You need rustup, plus the MSVC build tools on Windows (10 or 11), Xcode's comman
 [Linux build packages](packaging/linux/README.md) on Linux.
 
 ```bash
-cargo arke                     # run
+cargo routgenie                     # run
 cargo nextest run --workspace  # tests
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the conventions and the release process,
 [docs/architecture.md](docs/architecture.md) how the code is laid out.
-
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/). Committers, reviewers and approvers:
-[Koimsurai](https://github.com/Koimsurai). Only exes built by this repository's release workflow on
-GitHub Actions from a tagged commit are signed, and each release is approved by hand before it is
-signed.
 
 ## Privacy
 
@@ -305,17 +287,17 @@ of the Zed editor. The search syntax follows [Everything](https://www.voidtools.
 lot to the [Files](https://files.community/) app, and the tab sidebar is a nod to the Arc browser.
 Thanks to the [LINUX DO](https://linux.do) community.
 
-The original Arke was the app pick of [Windows Weekly 1013](https://twit.tv/shows/windows-weekly/episodes/1013) and has
+The original Routgenie Explorer was the app pick of [Windows Weekly 1013](https://twit.tv/shows/windows-weekly/episodes/1013) and has
 been covered by [Thurrott](https://www.thurrott.com/windows/windows-11/344630/tip-get-this-free-rust-based-file-explorer-replacement),
 [Neowin](https://www.neowin.net/news/all-new-windows-11-file-explorer-shows-insane-speed-feats-vs-official-microsoft-app/),
 [Wccftech](https://wccftech.com/this-free-rust-based-windows-11-file-explorer-alternative-sends-20000-files-to-the-recycle-bin-in-just-0-2-seconds-over-200x-faster-than-microsofts-own/),
 [Mado no Mori](https://forest.watch.impress.co.jp/docs/review/2163895.html) (Japanese),
 [WinFuture](https://winfuture.de/news,163197.html) (German),
-[IT-Connect](https://www.it-connect.fr/arke-alternative-explorateur-fichiers-windows/) (French) and
+[IT-Connect](https://www.it-connect.fr/routgenie-alternative-explorateur-fichiers-windows/) (French) and
 [Ruan Yifeng's tech weekly #420](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html) (Chinese).
 It is listed in [awesome-rust](https://github.com/rust-unofficial/awesome-rust),
 [awesome-gpui](https://github.com/zed-industries/awesome-gpui) and on
-[AlternativeTo](https://alternativeto.net/software/arke/about/).
+[AlternativeTo](https://alternativeto.net/software/routgenie/about/).
 
 ## The name
 

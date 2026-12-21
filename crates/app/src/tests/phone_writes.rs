@@ -6,9 +6,9 @@
 use super::*;
 use crate::remote_shell::RemoteShell;
 use crate::shell::OpProgress;
-use arke_remote::RemoteError;
-use arke_remote::mtp::{Access, Device, Object, Portable};
-use arke_remote::testing_mtp::{FakeDevices, Node, Trip};
+use routgenie_remote::RemoteError;
+use routgenie_remote::mtp::{Access, Device, Object, Portable};
+use routgenie_remote::testing_mtp::{FakeDevices, Node, Trip};
 
 const PHONE: &str = "phone";
 const DCIM: &str = "mtp://phone/Internal/DCIM";
@@ -18,7 +18,7 @@ const DOWNLOAD: &str = "mtp://phone/Internal/Download";
 /// shell over it; files here go in the folder of its own the guard deletes.
 fn phone_as(devices: Arc<dyn Portable>) -> (Arc<FakeShell>, RemoteShell, tempfile::TempDir) {
     let dir = tempfile::Builder::new()
-        .prefix("arke-app-phone-")
+        .prefix("routgenie-app-phone-")
         .tempdir()
         .unwrap();
     let remotes = crate::remote_shell::test_remotes_with(devices, dir.path().join("cache"));
@@ -194,13 +194,13 @@ fn what_a_phone_does_not_allow_is_refused_at_once() {
 struct ShortReads(Arc<FakeDevices>);
 
 impl Portable for ShortReads {
-    fn devices(&self) -> arke_remote::RemoteResult<Vec<Device>> {
+    fn devices(&self) -> routgenie_remote::RemoteResult<Vec<Device>> {
         self.0.devices()
     }
-    fn list(&self, device: &str, path: &str) -> arke_remote::RemoteResult<Vec<Object>> {
+    fn list(&self, device: &str, path: &str) -> routgenie_remote::RemoteResult<Vec<Object>> {
         self.0.list(device, path)
     }
-    fn stat(&self, device: &str, path: &str) -> arke_remote::RemoteResult<Object> {
+    fn stat(&self, device: &str, path: &str) -> routgenie_remote::RemoteResult<Object> {
         self.0.stat(device, path)
     }
     fn read(
@@ -209,18 +209,18 @@ impl Portable for ShortReads {
         path: &str,
         out: &mut dyn std::io::Write,
         max: u64,
-        sink: &dyn arke_remote::TransferSink,
-    ) -> arke_remote::RemoteResult<u64> {
+        sink: &dyn routgenie_remote::TransferSink,
+    ) -> routgenie_remote::RemoteResult<u64> {
         let mut bytes = Vec::new();
         self.0.read(device, path, &mut bytes, max, sink)?;
         bytes.pop();
         out.write_all(&bytes)?;
         Ok(bytes.len() as u64)
     }
-    fn access(&self, device: &str, path: &str) -> arke_remote::RemoteResult<Access> {
+    fn access(&self, device: &str, path: &str) -> routgenie_remote::RemoteResult<Access> {
         self.0.access(device, path)
     }
-    fn delete(&self, device: &str, path: &str) -> arke_remote::RemoteResult<()> {
+    fn delete(&self, device: &str, path: &str) -> routgenie_remote::RemoteResult<()> {
         self.0.delete(device, path)
     }
 }

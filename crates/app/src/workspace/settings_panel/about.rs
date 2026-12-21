@@ -1,5 +1,5 @@
 //! Settings › About and updates: the version, the settings file, updates, What's New, the setup
-//! guide, reporting a problem, and removing Arke. The page's own state is the update route's box,
+//! guide, reporting a problem, and removing Routgenie Explorer. The page's own state is the update route's box,
 //! the report's scrolling and the removal's confirmation.
 
 use std::borrow::Cow;
@@ -13,7 +13,7 @@ use crate::assets::Icon;
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme;
 
-/// What Arke is, under its name: a file explorer for Windows, or for Linux.
+/// What Routgenie Explorer is, under its name: a file explorer for Windows, or for Linux.
 const TAGLINE: &str = if cfg!(windows) {
     "settings.about_tagline"
 } else {
@@ -135,7 +135,7 @@ pub(super) fn report(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElemen
     )
 }
 
-/// "Remove Arke from this PC", only drawn on Windows and in a copy that isn't portable
+/// "Remove Routgenie Explorer from this PC", only drawn on Windows and in a copy that isn't portable
 /// (`registry.rs`).
 pub(super) fn uninstall(_: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
     #[cfg(windows)]
@@ -197,7 +197,7 @@ fn about_header() -> AnyElement {
         .into_any_element()
 }
 
-/// "Star Arke on GitHub": only opens the repository in the browser. Nothing is recorded and
+/// "Star Routgenie Explorer on GitHub": only opens the repository in the browser. Nothing is recorded and
 /// nothing depends on it.
 fn about_star() -> AnyElement {
     // A row of its own so the button keeps its width instead of filling the column.
@@ -243,7 +243,7 @@ fn about_legal() -> AnyElement {
         .into_any_element()
 }
 
-/// "Licenses": writes the embedded third-party notices and license texts to `%LOCALAPPDATA%\Arke`
+/// "Licenses": writes the embedded third-party notices and license texts to `%LOCALAPPDATA%\Routgenie Explorer`
 /// as a `.txt`, which every PC can open (Notepad by default), and opens it. On a background thread.
 fn open_licenses() {
     crate::explorer::spawn_thread("open-licenses", || {

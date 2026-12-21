@@ -4,11 +4,11 @@
 //! (`SHParseDisplayName`), and flush it so all formats were rendered at once. With thousands of
 //! files that takes seconds. Now `CF_HDROP` and `Preferred DropEffect` are put on the clipboard
 //! at once (cheap: one buffer of paths), and `Shell IDList Array` is promised and rendered only
-//! when a program asks for it (`WM_RENDERFORMAT`), so a paste into Explorer, Arke or an editor,
+//! when a program asks for it (`WM_RENDERFORMAT`), so a paste into Explorer, Routgenie Explorer or an editor,
 //! which read `CF_HDROP`, never pays for it.
 //!
 //! The clipboard owner is a hidden window on a thread of its own that keeps pumping messages for
-//! the life of the process, because Windows sends the render requests to it. Before Arke exits,
+//! the life of the process, because Windows sends the render requests to it. Before Routgenie Explorer exits,
 //! [`render_all_now`] renders what was not asked for yet, so the formats outlive the process.
 //! For paths on a network share, where parsing can take seconds, the ID list is made ahead of time,
 //! right after the files are on the clipboard, so another program's paste doesn't wait for it. Never
@@ -161,7 +161,7 @@ pub(super) fn drop_effect_bytes(cut: bool) -> Vec<u8> {
 
 /// `FileNameW`: one NUL-terminated wide path.
 pub(super) fn file_name_bytes(path: &std::path::Path) -> Vec<u8> {
-    arke_core::wide(path.as_os_str())
+    routgenie_core::wide(path.as_os_str())
         .iter()
         .flat_map(|u| u.to_le_bytes())
         .collect()
@@ -319,7 +319,7 @@ fn ids_by_whole_paths(paths: &[PathBuf], go_on: &dyn Fn() -> bool) -> Option<Vec
         if !go_on() {
             return None;
         }
-        let name = arke_core::wide(path.as_os_str());
+        let name = routgenie_core::wide(path.as_os_str());
         let mut pidl = std::ptr::null_mut();
         // SAFETY: name is NUL-terminated; pidl is an out variable, owned by Pidls on success.
         unsafe { SHParseDisplayName(PCWSTR(name.as_ptr()), None, &raw mut pidl, 0, None) }.ok()?;
@@ -396,7 +396,7 @@ static OWNER: OnceLock<Option<Owner>> = OnceLock::new();
 /// The files the owner window put on the clipboard, until another program replaces them.
 static GIVEN: Mutex<Option<ClipboardFiles>> = Mutex::new(None);
 
-/// The files Arke put on the clipboard, while its owner window still owns it: what Arke's own paste
+/// The files Routgenie Explorer put on the clipboard, while its owner window still owns it: what Routgenie Explorer's own paste
 /// takes without opening the clipboard. A program that asks for a promised format holds the
 /// clipboard open until it is rendered (the ID list of 20,000 files took 35 s on a PC with
 /// real-time antivirus), and a paste that tried to open it meanwhile failed as busy. `None` once
@@ -471,7 +471,7 @@ fn create_window() -> Option<HWND> {
     let class = WNDCLASSW {
         lpfnWndProc: Some(wndproc),
         hInstance: instance,
-        lpszClassName: w!("ArkeClipboardOwner"),
+        lpszClassName: w!("RoutgenieClipboardOwner"),
         ..Default::default()
     };
     // 0 if it exists already, which is fine: the window is created either way.
@@ -483,8 +483,8 @@ fn create_window() -> Option<HWND> {
     unsafe {
         CreateWindowExW(
             WINDOW_EX_STYLE(0),
-            w!("ArkeClipboardOwner"),
-            w!("arke-clipboard"),
+            w!("RoutgenieClipboardOwner"),
+            w!("routgenie-clipboard"),
             WINDOW_STYLE(0),
             0,
             0,
@@ -748,8 +748,8 @@ pub fn on_owner<T: Send + 'static>(
     })
 }
 
-/// Before Arke exits: renders what no program asked for yet, so every format outlives the process.
-/// Waits at most a few seconds; does nothing if Arke never put files on the clipboard.
+/// Before Routgenie Explorer exits: renders what no program asked for yet, so every format outlives the process.
+/// Waits at most a few seconds; does nothing if Routgenie Explorer never put files on the clipboard.
 pub(super) fn render_all_now() {
     let Some(Some(owner)) = OWNER.get() else {
         return;
@@ -943,7 +943,7 @@ mod tests {
     #[test]
     fn the_real_ids_hold_the_folder_and_each_item() {
         let dir =
-            crate::windows::long_temp_dir().join(format!("arke-lazy-ids-{}", std::process::id()));
+            crate::windows::long_temp_dir().join(format!("routgenie-lazy-ids-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let a = dir.join("a.txt");
         let b = dir.join("b 報告.txt");
@@ -988,7 +988,7 @@ mod tests {
     /// another way, through the user's folder say).
     #[test]
     fn ids_by_name_in_the_folder_are_those_of_the_whole_paths() {
-        let tmp = crate::windows::long_tempdir("arke-lazy-ids-");
+        let tmp = crate::windows::long_tempdir("routgenie-lazy-ids-");
         let names = ["a.txt", "b 報告.txt", "sub"];
         let paths: Vec<PathBuf> = names.iter().map(|n| tmp.path().join(n)).collect();
         std::fs::write(&paths[0], "a").unwrap();
@@ -1008,7 +1008,7 @@ mod tests {
         assert_eq!(ids_in_folder(tmp.path(), &missing, &|| true), None);
     }
 
-    /// Arke's own paste reads the files it put on the clipboard without opening it: a program
+    /// Routgenie Explorer's own paste reads the files it put on the clipboard without opening it: a program
     /// asking for the promised ID list holds the clipboard open until it is rendered, and with
     /// 20,000 files a paste meanwhile failed as busy (12-18). Once something else is put there,
     /// the clipboard is read again.

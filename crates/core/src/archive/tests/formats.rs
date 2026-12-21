@@ -65,7 +65,7 @@ fn extracting_leaves_links_there_alone() {
 }
 use zip::CompressionMethod;
 
-const BODY: &[u8] = b"Arke reads this back unchanged. ";
+const BODY: &[u8] = b"Routgenie Explorer reads this back unchanged. ";
 
 pub(super) fn body() -> Vec<u8> {
     BODY.repeat(500)
@@ -174,10 +174,10 @@ fn protected_archives_take_their_password() {
     );
 }
 
-/// A method Arke doesn't decode is named, not called damage (#341): the app then offers another
+/// A method Routgenie Explorer doesn't decode is named, not called damage (#341): the app then offers another
 /// program.
 #[test]
-fn a_zip_method_arke_cant_read_is_named() {
+fn a_zip_method_routgenie_cant_read_is_named() {
     let sb = Sandbox::new("zip-wavpack");
     let path = sb.0.join("audio.zip");
     let mut zip = zip::ZipWriter::new(File::create(&path).unwrap());

@@ -36,7 +36,7 @@ pub enum WatchEvent {
     /// Events were lost (buffer overflow etc.); relist the directory.
     Rescan,
     /// A tree watch covers only part of the tree from now on: the system's limit on watched
-    /// folders, or Arke's share of it, ran out (Linux's inotify, `tree_watch.rs`). Changes in the
+    /// folders, or Routgenie Explorer's share of it, ran out (Linux's inotify, `tree_watch.rs`). Changes in the
     /// folders left out aren't reported; those that are still are.
     Partial,
 }
@@ -268,13 +268,13 @@ pub fn is_network_path(path: &Path) -> bool {
     }
 }
 
-/// Whether folders are listed the way they were before 0.14 (`ARKE_OLD_LISTING=1`): with
+/// Whether folders are listed the way they were before 0.14 (`ROUTGENIE_OLD_LISTING=1`): with
 /// `FindFirstFileExW` instead of by their handle, and not before their window is there. For a
 /// PC where the new way goes wrong, until that is fixed. Windows only; read once.
 pub fn old_listing() -> bool {
     static ASKED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     cfg!(windows)
-        && *ASKED.get_or_init(|| asks_for_old_listing(std::env::var_os("ARKE_OLD_LISTING")))
+        && *ASKED.get_or_init(|| asks_for_old_listing(std::env::var_os("ROUTGENIE_OLD_LISTING")))
 }
 
 /// Whether the variable's `value` turns it on: anything but nothing and `0`.
@@ -574,7 +574,7 @@ impl crate::watches::Armed for crate::winfs::DirWatcher {
     }
 }
 
-/// Single folders use Arke's own watcher ([`crate::winfs::DirWatcher`]: no polling, one thread
+/// Single folders use Routgenie Explorer's own watcher ([`crate::winfs::DirWatcher`]: no polling, one thread
 /// for all of them, and a full change buffer asks for a relist). Whole trees for the search index
 /// stay on notify.
 #[cfg(windows)]

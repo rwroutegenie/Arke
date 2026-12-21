@@ -62,7 +62,7 @@ pub(super) fn theme(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement 
     )
 }
 
-/// The dark themes: near-black, and the gray of Arke 0.4.
+/// The dark themes: near-black, and the gray of Routgenie Explorer 0.4.
 pub(super) fn dark_style_options() -> [(DarkShade, Cow<'static, str>); 2] {
     [
         (DarkShade::Black, t!("settings.theme_dark")),
@@ -255,9 +255,9 @@ fn slider_w() -> gpui::Pixels {
 const HUE_STEP: f32 = 10.;
 const HUE_STEPS: usize = 36;
 
-/// Accent color for the hex input; defaults to Arke orange.
+/// Accent color for the hex input; defaults to Routgenie Explorer orange.
 pub(super) fn accent_color(accent: Accent) -> u32 {
-    chosen_accent(accent).unwrap_or(theme::ARKE_ACCENT)
+    chosen_accent(accent).unwrap_or(theme::ROUTGENIE_ACCENT)
 }
 
 /// The theme in words, for "Reset to default".
@@ -272,7 +272,7 @@ pub(super) fn theme_label(mode: ThemeMode) -> Cow<'static, str> {
 /// Name of the current accent: the swatch name, or the hex value for a custom color.
 pub(super) fn accent_label(accent: Accent) -> String {
     match accent {
-        Accent::Arke => t!("accent.arke").into_owned(),
+        Accent::Routgenie => t!("accent.routgenie").into_owned(),
         Accent::Windows => t!("settings.accent_windows").into_owned(),
         Accent::Color(color) => color_label(color),
     }
@@ -298,7 +298,7 @@ pub(super) fn tint_label(tint: Tint) -> String {
     }
 }
 
-/// The accent's swatches (Arke orange, each preset, Windows' own) as one radio group, "Custom"
+/// The accent's swatches (Routgenie Explorer orange, each preset, Windows' own) as one radio group, "Custom"
 /// beside them; the hue strip and code under them while "Custom" is open.
 fn accent_body(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
     let (page, window) = (p.panel, p.window);
@@ -306,8 +306,8 @@ fn accent_body(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
     let focus = &page.radios[1];
     let held = held(focus, window);
     let mut options: Vec<(String, Accent, gpui::Background)> = vec![(
-        t!("accent.arke").into_owned(),
-        Accent::Arke,
+        t!("accent.routgenie").into_owned(),
+        Accent::Routgenie,
         theme::accent_default().into(),
     )];
     options.extend(theme::ACCENT_PRESETS.iter().map(|&(name, color)| {
@@ -878,10 +878,10 @@ impl SettingsPanel {
         let source = path.clone();
         crate::explorer::spawn_thread("backdrop-thumb", move || {
             let thumb = fs
-                .read(&source, arke_core::filetype::MAX_THUMBNAIL_SOURCE)
+                .read(&source, routgenie_core::filetype::MAX_THUMBNAIL_SOURCE)
                 .ok()
                 .and_then(|bytes| {
-                    arke_core::thumbs::decode_thumbnail(&bytes, BACKDROP_THUMB_PX).ok()
+                    routgenie_core::thumbs::decode_thumbnail(&bytes, BACKDROP_THUMB_PX).ok()
                 });
             let _ = tx.send(thumb);
         });

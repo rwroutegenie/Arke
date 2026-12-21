@@ -406,21 +406,21 @@ update.failed:
   pl: "Nie można zaktualizować: %{error}"
   uk: "Не вдалося оновити: %{error}"
 update.rolled_back:
-  en: "the new version couldn't start (antivirus software may have blocked it), so Routgenie Explorer stays on this version. Allow arke.exe in your antivirus and update again. (%{error})"
-  zh-TW: 新版本無法啟動（可能被防毒軟體擋下），Routgenie Explorer 維持在目前版本。請在防毒軟體中允許 arke.exe 後再更新一次。（%{error}）
-  zh-CN: 新版本无法启动（可能被杀毒软件拦截），Routgenie Explorer 保持在当前版本。请在杀毒软件中允许 arke.exe 后再更新一次。（%{error}）
-  de: Die neue Version konnte nicht gestartet werden (möglicherweise von Antivirensoftware blockiert); Routgenie Explorer bleibt auf dieser Version. Erlauben Sie arke.exe in Ihrer Antivirensoftware und aktualisieren Sie erneut. (%{error})
-  es: la nueva versión no pudo iniciarse (puede que el antivirus la haya bloqueado), por lo que Routgenie Explorer se queda en esta versión. Permita arke.exe en su antivirus y actualice de nuevo. (%{error})
-  pt-BR: a nova versão não pôde iniciar (um antivírus pode tê-la bloqueado), então o Routgenie Explorer permanece nesta versão. Permita o arke.exe no seu antivírus e atualize novamente. (%{error})
-  ja: 新しいバージョンを起動できませんでした（ウイルス対策ソフトがブロックした可能性があります）。Routgenie Explorer はこのバージョンのままです。ウイルス対策ソフトで arke.exe を許可してから、もう一度更新してください。(%{error})
-  ru: "новая версия не смогла запуститься (возможно, ее заблокировал антивирус), поэтому Routgenie Explorer остается на этой версии. Разрешите arke.exe в антивирусе и обновитесь снова. (%{error})"
-  fr: "la nouvelle version n'a pas pu démarrer (un antivirus l'a peut-être bloquée), Routgenie Explorer reste donc sur cette version. Autorisez arke.exe dans votre antivirus et relancez la mise à jour. (%{error})"
-  ko: "새 버전을 시작할 수 없어(바이러스 백신 소프트웨어가 차단했을 수 있습니다) Routgenie Explorer는 현재 버전을 유지합니다. 바이러스 백신에서 arke.exe를 허용한 다음 다시 업데이트하세요. (%{error})"
-  th: "รุ่นใหม่เริ่มทำงานไม่ได้ (ซอฟต์แวร์ป้องกันไวรัสอาจบล็อกไว้) Routgenie Explorer จึงยังคงใช้รุ่นนี้ ให้อนุญาต arke.exe ในซอฟต์แวร์ป้องกันไวรัสแล้วอัปเดตอีกครั้ง (%{error})"
-  vi: phiên bản mới không thể khởi động (có thể phần mềm diệt virus đã chặn), nên Routgenie Explorer vẫn ở phiên bản này. Hãy cho phép arke.exe trong phần mềm diệt virus rồi cập nhật lại. (%{error})
-  it: la nuova versione non è riuscita ad avviarsi (forse un antivirus l’ha bloccata), quindi Routgenie Explorer resta su questa versione. Consenti arke.exe nell’antivirus e aggiorna di nuovo. (%{error})
-  pl: nowa wersja nie mogła się uruchomić (mógł ją zablokować program antywirusowy), więc Routgenie Explorer pozostaje przy tej wersji. Zezwól na arke.exe w programie antywirusowym i zaktualizuj ponownie. (%{error})
-  uk: нова версія не запустилася (можливо, її заблокувала антивірусна програма), тож Routgenie Explorer залишається на цій версії. Дозвольте arke.exe в антивірусі й оновіть ще раз. (%{error})
+  en: "the new version couldn't start (antivirus software may have blocked it), so Routgenie Explorer stays on this version. Allow routgenie.exe in your antivirus and update again. (%{error})"
+  zh-TW: 新版本無法啟動（可能被防毒軟體擋下），Routgenie Explorer 維持在目前版本。請在防毒軟體中允許 routgenie.exe 後再更新一次。（%{error}）
+  zh-CN: 新版本无法启动（可能被杀毒软件拦截），Routgenie Explorer 保持在当前版本。请在杀毒软件中允许 routgenie.exe 后再更新一次。（%{error}）
+  de: Die neue Version konnte nicht gestartet werden (möglicherweise von Antivirensoftware blockiert); Routgenie Explorer bleibt auf dieser Version. Erlauben Sie routgenie.exe in Ihrer Antivirensoftware und aktualisieren Sie erneut. (%{error})
+  es: la nueva versión no pudo iniciarse (puede que el antivirus la haya bloqueado), por lo que Routgenie Explorer se queda en esta versión. Permita routgenie.exe en su antivirus y actualice de nuevo. (%{error})
+  pt-BR: a nova versão não pôde iniciar (um antivírus pode tê-la bloqueado), então o Routgenie Explorer permanece nesta versão. Permita o routgenie.exe no seu antivírus e atualize novamente. (%{error})
+  ja: 新しいバージョンを起動できませんでした（ウイルス対策ソフトがブロックした可能性があります）。Routgenie Explorer はこのバージョンのままです。ウイルス対策ソフトで routgenie.exe を許可してから、もう一度更新してください。(%{error})
+  ru: "новая версия не смогла запуститься (возможно, ее заблокировал антивирус), поэтому Routgenie Explorer остается на этой версии. Разрешите routgenie.exe в антивирусе и обновитесь снова. (%{error})"
+  fr: "la nouvelle version n'a pas pu démarrer (un antivirus l'a peut-être bloquée), Routgenie Explorer reste donc sur cette version. Autorisez routgenie.exe dans votre antivirus et relancez la mise à jour. (%{error})"
+  ko: "새 버전을 시작할 수 없어(바이러스 백신 소프트웨어가 차단했을 수 있습니다) Routgenie Explorer는 현재 버전을 유지합니다. 바이러스 백신에서 routgenie.exe를 허용한 다음 다시 업데이트하세요. (%{error})"
+  th: "รุ่นใหม่เริ่มทำงานไม่ได้ (ซอฟต์แวร์ป้องกันไวรัสอาจบล็อกไว้) Routgenie Explorer จึงยังคงใช้รุ่นนี้ ให้อนุญาต routgenie.exe ในซอฟต์แวร์ป้องกันไวรัสแล้วอัปเดตอีกครั้ง (%{error})"
+  vi: phiên bản mới không thể khởi động (có thể phần mềm diệt virus đã chặn), nên Routgenie Explorer vẫn ở phiên bản này. Hãy cho phép routgenie.exe trong phần mềm diệt virus rồi cập nhật lại. (%{error})
+  it: la nuova versione non è riuscita ad avviarsi (forse un antivirus l’ha bloccata), quindi Routgenie Explorer resta su questa versione. Consenti routgenie.exe nell’antivirus e aggiorna di nuovo. (%{error})
+  pl: nowa wersja nie mogła się uruchomić (mógł ją zablokować program antywirusowy), więc Routgenie Explorer pozostaje przy tej wersji. Zezwól na routgenie.exe w programie antywirusowym i zaktualizuj ponownie. (%{error})
+  uk: нова версія не запустилася (можливо, її заблокувала антивірусна програма), тож Routgenie Explorer залишається на цій версії. Дозвольте routgenie.exe в антивірусі й оновіть ще раз. (%{error})
 update.setup_canceled:
   en: "the installer stopped before installing (for example, the Windows approval prompt was declined), so Routgenie Explorer stays on this version. Update again to retry."
   zh-TW: 安裝程式在安裝前就結束了（例如在 Windows 的權限確認視窗按了「否」），Routgenie Explorer 維持在目前版本。再更新一次即可重試。
@@ -726,21 +726,21 @@ update.route_fell_back:
   pl: "%{host} nie zadziałał (%{error}), więc połączono się bezpośrednio z GitHubem"
   uk: "%{host} не спрацював (%{error}), тож використано прямий доступ до GitHub"
 update.cannot_replace:
-  en: "couldn't replace arke.exe (%{error}); download it from the release page instead"
-  zh-TW: "無法取代 arke.exe（%{error}）；請從發行頁面手動下載"
-  zh-CN: 无法替换 arke.exe（%{error}）；请从发布页面手动下载
-  de: arke.exe konnte nicht ersetzt werden (%{error}); laden Sie sie stattdessen von der Release-Seite herunter
-  es: no se pudo reemplazar arke.exe (%{error}); descárguelo desde la página de versiones
-  pt-BR: não foi possível substituir o arke.exe (%{error}); baixe-o na página de versões
-  ja: arke.exe を置き換えられませんでした (%{error})。代わりにリリース ページからダウンロードしてください
-  ru: "не удалось заменить arke.exe (%{error}); скачайте его со страницы выпуска"
-  fr: "impossible de remplacer arke.exe (%{error}) ; téléchargez-le plutôt depuis la page de la version"
-  ko: "arke.exe를 바꿀 수 없습니다(%{error}). 대신 릴리스 페이지에서 다운로드하세요"
-  th: "แทนที่ arke.exe ไม่ได้ (%{error}) ให้ดาวน์โหลดจากหน้ารุ่นแทน"
-  vi: không thể thay thế arke.exe (%{error}); hãy tải xuống từ trang phát hành
-  it: impossibile sostituire arke.exe (%{error}); scaricalo invece dalla pagina della release
-  pl: nie można zastąpić arke.exe (%{error}); pobierz go zamiast tego ze strony wydania
-  uk: не вдалося замінити arke.exe (%{error}); натомість завантажте його зі сторінки випуску
+  en: "couldn't replace routgenie.exe (%{error}); download it from the release page instead"
+  zh-TW: "無法取代 routgenie.exe（%{error}）；請從發行頁面手動下載"
+  zh-CN: 无法替换 routgenie.exe（%{error}）；请从发布页面手动下载
+  de: routgenie.exe konnte nicht ersetzt werden (%{error}); laden Sie sie stattdessen von der Release-Seite herunter
+  es: no se pudo reemplazar routgenie.exe (%{error}); descárguelo desde la página de versiones
+  pt-BR: não foi possível substituir o routgenie.exe (%{error}); baixe-o na página de versões
+  ja: routgenie.exe を置き換えられませんでした (%{error})。代わりにリリース ページからダウンロードしてください
+  ru: "не удалось заменить routgenie.exe (%{error}); скачайте его со страницы выпуска"
+  fr: "impossible de remplacer routgenie.exe (%{error}) ; téléchargez-le plutôt depuis la page de la version"
+  ko: "routgenie.exe를 바꿀 수 없습니다(%{error}). 대신 릴리스 페이지에서 다운로드하세요"
+  th: "แทนที่ routgenie.exe ไม่ได้ (%{error}) ให้ดาวน์โหลดจากหน้ารุ่นแทน"
+  vi: không thể thay thế routgenie.exe (%{error}); hãy tải xuống từ trang phát hành
+  it: impossibile sostituire routgenie.exe (%{error}); scaricalo invece dalla pagina della release
+  pl: nie można zastąpić routgenie.exe (%{error}); pobierz go zamiast tego ze strony wydania
+  uk: не вдалося замінити routgenie.exe (%{error}); натомість завантажте його зі сторінки випуску
 update.badge:
   en: Update
   zh-TW: 有更新
@@ -1771,7 +1771,7 @@ welcome.sum_pins:
   it: Accesso rapido
   pl: Szybki dostęp
   uk: Швидкий доступ
-welcome.source_arke:
+welcome.source_routgenie:
   en: "Routgenie Explorer as it is"
   zh-TW: "維持 Routgenie Explorer 的設定"
   zh-CN: "保持 Routgenie Explorer 的设置"

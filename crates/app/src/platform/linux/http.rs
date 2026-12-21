@@ -1,12 +1,12 @@
-//! HTTPS GETs for update checks and downloads on Linux: `arke_platform::linux::http` (ureq, the
-//! distribution's certificates, the environment's proxy) with Arke's User-Agent. Call from a
+//! HTTPS GETs for update checks and downloads on Linux: `routgenie_platform::linux::http` (ureq, the
+//! distribution's certificates, the environment's proxy) with Routgenie Explorer's User-Agent. Call from a
 //! background thread.
 
 use crate::platform::http::{HttpError, user_agent};
 
 /// GETs `url` and returns the body as text.
 pub(crate) fn get_text(url: &str, headers: &[&str]) -> Result<String, HttpError> {
-    arke_platform::linux::http::get_text(&user_agent(), url, headers)
+    routgenie_platform::linux::http::get_text(&user_agent(), url, headers)
 }
 
 /// [`get_text`] through the HTTP proxy `proxy` (`host:port`) when given.
@@ -15,7 +15,7 @@ pub(crate) fn get_text_via(
     headers: &[&str],
     proxy: Option<&str>,
 ) -> Result<String, HttpError> {
-    arke_platform::linux::http::get_text_via(&user_agent(), url, headers, proxy)
+    routgenie_platform::linux::http::get_text_via(&user_agent(), url, headers, proxy)
 }
 
 /// GETs `url` into `file`, continuing after what the file already holds (a download stopped
@@ -27,5 +27,5 @@ pub(crate) fn get_resumed_via(
     progress: &mut dyn FnMut(u64, Option<u64>) -> bool,
     proxy: Option<&str>,
 ) -> Result<(), HttpError> {
-    arke_platform::linux::http::get_resumed_via(&user_agent(), url, file, progress, proxy)
+    routgenie_platform::linux::http::get_resumed_via(&user_agent(), url, file, progress, proxy)
 }

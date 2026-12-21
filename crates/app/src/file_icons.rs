@@ -9,7 +9,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use arke_core::file_look::Look;
+use routgenie_core::file_look::Look;
 use gpui::{AnyElement, App, Global, Pixels, RenderImage, SvgSize, Window, img, prelude::*, size};
 
 use crate::theme;

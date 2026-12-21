@@ -10,8 +10,8 @@
 
 use std::time::{Duration, Instant};
 
-use arke_core::NavKind;
-use arke_core::timeline::{Step, Timeline};
+use routgenie_core::NavKind;
+use routgenie_core::timeline::{Step, Timeline};
 use gpui::{App, Context, EntityId, ScrollDelta, ScrollEvent, Window};
 
 use super::Workspace;
@@ -410,8 +410,8 @@ impl Workspace {
                 let (t, p) = self.pane_of(id)?;
                 let view = self.tabs[t].panes[p].view.read(cx);
                 let here = match view.page() {
-                    Some(shown) => arke_core::Location::Page(shown),
-                    None => arke_core::Location::Folder(view.display_path()?.to_path_buf()),
+                    Some(shown) => routgenie_core::Location::Page(shown),
+                    None => routgenie_core::Location::Folder(view.display_path()?.to_path_buf()),
                 };
                 (id, here)
             }
@@ -466,7 +466,7 @@ impl Workspace {
         pane: EntityId,
         back: bool,
         steps: usize,
-        target: &arke_core::Location,
+        target: &routgenie_core::Location,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {

@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use arke_core::EntryKind;
-use arke_core::takeover::Target;
+use routgenie_core::EntryKind;
+use routgenie_core::takeover::Target;
 use gpui::{App, Context, Window};
 
 use super::hash::hash_file;
@@ -135,23 +135,23 @@ impl Properties {
         });
     }
 
-    /// Shows `path` in Arke: its folder in the window used last, with the item selected.
+    /// Shows `path` in Routgenie Explorer: its folder in the window used last, with the item selected.
     pub(crate) fn reveal(path: &Path, cx: &mut Context<Self>) {
-        let (folder, select) = arke_core::path::folder_and_name(path).map_or_else(
+        let (folder, select) = routgenie_core::path::folder_and_name(path).map_or_else(
             || (path.to_path_buf(), Vec::new()),
             |(folder, name)| (folder, vec![Arc::from(name)]),
         );
-        cx.defer(move |cx| show_in_arke(folder, select, false, cx));
+        cx.defer(move |cx| show_in_routgenie(folder, select, false, cx));
     }
 
-    /// "Open": a file with its program, a folder or drive in Arke.
+    /// "Open": a file with its program, a folder or drive in Routgenie Explorer.
     pub(crate) fn open_item(&self, cx: &mut Context<Self>) {
         let Some(row) = self.single() else {
             return;
         };
         let path = row.path.clone();
         if row.entry.is_dir_like() {
-            cx.defer(move |cx| show_in_arke(path, Vec::new(), false, cx));
+            cx.defer(move |cx| show_in_routgenie(path, Vec::new(), false, cx));
             return;
         }
         let shell = Arc::clone(&self.services.shell);
@@ -166,7 +166,7 @@ impl Properties {
     pub(crate) fn open_in_new_tab(&self, cx: &mut Context<Self>) {
         if let Some(row) = self.single() {
             let path = row.path.clone();
-            cx.defer(move |cx| show_in_arke(path, Vec::new(), true, cx));
+            cx.defer(move |cx| show_in_routgenie(path, Vec::new(), true, cx));
         }
     }
 
@@ -175,7 +175,7 @@ impl Properties {
         let text = self
             .targets
             .iter()
-            .map(|(p, _)| format!("\"{}\"", arke_core::path::shown_text(p)))
+            .map(|(p, _)| format!("\"{}\"", routgenie_core::path::shown_text(p)))
             .collect::<Vec<_>>()
             .join("\r\n");
         self.copy_text(text);
@@ -291,9 +291,9 @@ impl Properties {
     }
 }
 
-/// Brings Arke's window used last to the front on `folder`, with `select` selected; `new_tab`
+/// Brings Routgenie Explorer's window used last to the front on `folder`, with `select` selected; `new_tab`
 /// opens it in a tab of its own.
-fn show_in_arke(folder: PathBuf, select: Vec<Arc<str>>, new_tab: bool, cx: &mut App) {
+fn show_in_routgenie(folder: PathBuf, select: Vec<Arc<str>>, new_tab: bool, cx: &mut App) {
     let last = cx
         .try_global::<crate::workspace::LastActiveWindow>()
         .and_then(|l| l.0)
@@ -318,7 +318,7 @@ fn show_in_arke(folder: PathBuf, select: Vec<Arc<str>>, new_tab: bool, cx: &mut 
 }
 
 /// Every file and folder below `root`, links not followed. Background thread.
-fn descendants(fs: &dyn arke_core::Fs, root: &Path) -> Vec<PathBuf> {
+fn descendants(fs: &dyn routgenie_core::Fs, root: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();
     let mut stack = vec![root.to_path_buf()];
     while let Some(dir) = stack.pop() {

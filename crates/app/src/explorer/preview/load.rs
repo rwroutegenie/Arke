@@ -6,13 +6,13 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use arke_core::archive::{ArchiveListing, archive_kind};
-use arke_core::archive_path::in_archive;
-use arke_core::filetype::{FileKind, file_kind, known_kind, sniffed_kind};
-use arke_core::format::format_size;
-use arke_core::site::off_disk;
-use arke_core::text::decode_text;
-use arke_core::{Entry, Fs};
+use routgenie_core::archive::{ArchiveListing, archive_kind};
+use routgenie_core::archive_path::in_archive;
+use routgenie_core::filetype::{FileKind, file_kind, known_kind, sniffed_kind};
+use routgenie_core::format::format_size;
+use routgenie_core::site::off_disk;
+use routgenie_core::text::decode_text;
+use routgenie_core::{Entry, Fs};
 use gpui::{Context, Pixels, point, px};
 use rust_i18n::t;
 
@@ -177,7 +177,7 @@ pub(super) fn load_folder(
     fs: &dyn Fs,
     path: &Path,
     show_hidden: bool,
-    sort: arke_core::SortSpec,
+    sort: routgenie_core::SortSpec,
 ) -> PreviewData {
     let Ok(iter) = fs.read_dir(path) else {
         return PreviewData::Nothing;
@@ -194,7 +194,7 @@ pub(super) fn load_folder(
 
 /// An archive listing, or why it can't be read (shown instead of a blank preview).
 pub(super) fn archive_preview(
-    listing: Result<ArchiveListing, arke_core::archive::ArchiveError>,
+    listing: Result<ArchiveListing, routgenie_core::archive::ArchiveError>,
 ) -> PreviewData {
     match listing {
         Ok(listing) => PreviewData::Archive(listing.into_tree_order()),
@@ -348,7 +348,7 @@ pub(super) fn load_gzip(fs: &dyn Fs, shell: &dyn Shell, path: &Path, entry: &Ent
     let Ok(reader) = fs.open(path) else {
         return PreviewData::Nothing;
     };
-    let Ok(info) = arke_core::gzip::inspect(reader, TEXT_HEAD) else {
+    let Ok(info) = routgenie_core::gzip::inspect(reader, TEXT_HEAD) else {
         return PreviewData::Nothing;
     };
     // `gzip` run on a pipe stores no name: the file's own name without `.gz` is the best guess.
@@ -369,8 +369,8 @@ pub(super) fn load_gzip(fs: &dyn Fs, shell: &dyn Shell, path: &Path, entry: &Ent
             let marks = Path::new(&name)
                 .extension()
                 .and_then(|e| e.to_str())
-                .and_then(arke_core::highlight::lang_for)
-                .map_or_default(|lang| arke_core::highlight::highlight(&text, lang));
+                .and_then(routgenie_core::highlight::lang_for)
+                .map_or_default(|lang| routgenie_core::highlight::highlight(&text, lang));
             (split_lines(&text, &marks), encoding)
         })
     };
@@ -394,7 +394,7 @@ pub(super) fn gzip_summary(inner: &GzipInner) -> String {
 /// A Markdown file's preview: images show their description, or a localized placeholder (#547).
 pub(super) fn markdown_preview(text: &str) -> PreviewData {
     let placeholder = t!("preview.md_image");
-    PreviewData::Markdown(arke_core::markdown::parse_with(
+    PreviewData::Markdown(routgenie_core::markdown::parse_with(
         &markdown_lines(text),
         &placeholder,
     ))
@@ -412,7 +412,7 @@ const MD_IMAGE_SIDE: u32 = 1000;
 /// leading out of it) is left out and shows its description. On a server and in an archive
 /// nothing is read. Background thread.
 ///
-/// [`local_image_path`]: arke_core::markdown::local_image_path
+/// [`local_image_path`]: routgenie_core::markdown::local_image_path
 pub(super) fn load_markdown_images(
     fs: &dyn Fs,
     dir: &Path,
@@ -426,7 +426,7 @@ pub(super) fn load_markdown_images(
         .iter()
         .take(MD_IMAGES_MAX)
         .filter_map(|src| {
-            let path = dir.join(arke_core::markdown::local_image_path(src)?);
+            let path = dir.join(routgenie_core::markdown::local_image_path(src)?);
             // Resolving links: what a link under the folder points at must be under it too. A
             // path that doesn't resolve isn't on the disk, and reading it fails (or, for the
             // test file system, is what the test wants read).
@@ -436,9 +436,9 @@ pub(super) fn load_markdown_images(
                 return None;
             }
             let bytes = fs
-                .read(&path, arke_core::filetype::MAX_THUMBNAIL_SOURCE)
+                .read(&path, routgenie_core::filetype::MAX_THUMBNAIL_SOURCE)
                 .ok()?;
-            let photo = arke_core::thumbs::decode_photo(&bytes, MD_IMAGE_SIDE).ok()?;
+            let photo = routgenie_core::thumbs::decode_photo(&bytes, MD_IMAGE_SIDE).ok()?;
             let (width, height) = (photo.image.width, photo.image.height);
             let image = crate::media::to_render_image(photo.image)?;
             Some((
@@ -455,7 +455,7 @@ pub(super) fn load_markdown_images(
 
 /// A picture that stands for the file (a video's frame, cover art, a design file's thumbnail),
 /// shown like an image; its size is the picture's.
-pub(super) fn picture_data(picture: arke_core::thumbs::Thumbnail) -> PreviewData {
+pub(super) fn picture_data(picture: routgenie_core::thumbs::Thumbnail) -> PreviewData {
     let (width, height) = (picture.width, picture.height);
     crate::media::to_render_image(picture).map_or(PreviewData::Nothing, |image| {
         PreviewData::Image {
@@ -468,7 +468,7 @@ pub(super) fn picture_data(picture: arke_core::thumbs::Thumbnail) -> PreviewData
 }
 
 /// A decoded photo with its own size and capture info.
-fn photo_data(photo: arke_core::thumbs::Photo) -> PreviewData {
+fn photo_data(photo: routgenie_core::thumbs::Photo) -> PreviewData {
     crate::media::to_render_image(photo.image).map_or(PreviewData::Nothing, |image| {
         PreviewData::Image {
             image,
@@ -479,7 +479,7 @@ fn photo_data(photo: arke_core::thumbs::Photo) -> PreviewData {
     })
 }
 
-/// A picture Arke has no decoder for (HEIC, AVIF, JPEG XL): the picture Windows' provider for it
+/// A picture Routgenie Explorer has no decoder for (HEIC, AVIF, JPEG XL): the picture Windows' provider for it
 /// makes (#1392, #1657), at the preview's size, in the thumbnail host. With no provider there is
 /// none and the preview is empty. That picture's size isn't the file's ([`shows_pixel_size`]),
 /// but JPEG XL's own is read from its header (#1661) and given instead, so the details and the
@@ -488,11 +488,11 @@ fn shell_picture(fs: &dyn Fs, shell: &dyn Shell, path: &Path, entry: &Entry) -> 
     let Some(picture) = shell.video_thumbnail(path, IMAGE_SIDE).ok().flatten() else {
         return PreviewData::Nothing;
     };
-    if !arke_core::filetype::is_jxl_extension(entry.extension()) {
+    if !routgenie_core::filetype::is_jxl_extension(entry.extension()) {
         return picture_data(picture);
     }
     let cache = crate::media::thumb_cache();
-    let meta = arke_core::photo_meta::load(cache, fs, path, entry.modified, entry.size);
+    let meta = routgenie_core::photo_meta::load(cache, fs, path, entry.modified, entry.size);
     if meta.aspect().is_none() {
         return PreviewData::Nothing;
     }
@@ -512,16 +512,16 @@ fn unseen_size(
     fs: &dyn Fs,
     path: &Path,
     entry: &Entry,
-) -> Option<arke_core::media_info::MediaDetails> {
-    if !arke_core::filetype::is_jxl_extension(entry.extension())
-        || !arke_core::filetype::can_read_photo_header(entry)
+) -> Option<routgenie_core::media_info::MediaDetails> {
+    if !routgenie_core::filetype::is_jxl_extension(entry.extension())
+        || !routgenie_core::filetype::can_read_photo_header(entry)
     {
         return None;
     }
     let cache = crate::media::thumb_cache();
-    let meta = arke_core::photo_meta::load(cache, fs, path, entry.modified, entry.size);
+    let meta = routgenie_core::photo_meta::load(cache, fs, path, entry.modified, entry.size);
     meta.aspect()?;
-    Some(arke_core::media_info::MediaDetails {
+    Some(routgenie_core::media_info::MediaDetails {
         width: Some(meta.width),
         height: Some(meta.height),
         ..Default::default()
@@ -536,16 +536,16 @@ pub(super) fn shows_pixel_size(path: &Path, entry: &Entry) -> bool {
     let ext = entry.extension();
     !matches!(known_kind(path, entry), FileKind::Video | FileKind::Audio)
         && ext != "svg"
-        && (!arke_core::filetype::is_shell_image_extension(ext)
-            || arke_core::filetype::is_jxl_extension(ext))
-        && arke_core::filetype::design_file(ext).is_none()
+        && (!routgenie_core::filetype::is_shell_image_extension(ext)
+            || routgenie_core::filetype::is_jxl_extension(ext))
+        && routgenie_core::filetype::design_file(ext).is_none()
 }
 
 /// Media details already read, per file as listed (path, modified, size): moving back to a video
 /// shows them at once. `None` values are files with none.
 type MediaDetailsCache = std::collections::HashMap<
     (PathBuf, Option<std::time::SystemTime>, u64),
-    Option<arke_core::media_info::MediaDetails>,
+    Option<routgenie_core::media_info::MediaDetails>,
 >;
 static MEDIA_DETAILS: std::sync::LazyLock<parking_lot::Mutex<MediaDetailsCache>> =
     std::sync::LazyLock::new(parking_lot::Mutex::default);
@@ -560,7 +560,7 @@ pub(in crate::explorer) fn media_details_of(
     shell: &dyn Shell,
     path: &Path,
     entry: &Entry,
-) -> Option<arke_core::media_info::MediaDetails> {
+) -> Option<routgenie_core::media_info::MediaDetails> {
     // After [`load`] on the same thread, so a `.ts` recording is known.
     if !matches!(known_kind(path, entry), FileKind::Video | FileKind::Audio)
         || entry.is_cloud_placeholder()
@@ -591,12 +591,12 @@ fn load_archive(
     shell: &dyn Shell,
     path: &Path,
     entry: &Entry,
-    archive: arke_core::archive::ArchiveKind,
+    archive: routgenie_core::archive::ArchiveKind,
 ) -> PreviewData {
     let decode = |bytes: &[u8]| shell.decode_ansi(bytes);
     let remote = off_disk(path);
     let by_path = |archive| {
-        archive_preview(arke_core::archive::list_path(
+        archive_preview(routgenie_core::archive::list_path(
             archive,
             path,
             ARCHIVE_ITEMS,
@@ -620,8 +620,8 @@ fn load_archive(
     // stream being opened anyway, so no other request is made.
     let mut reader = std::io::BufReader::with_capacity(8 << 10, reader);
     let head = std::io::BufRead::fill_buf(&mut reader).unwrap_or_default();
-    let head = &head[..head.len().min(arke_core::archive::HEAD_LEN)];
-    let archive = arke_core::archive::kind_by_head(head).unwrap_or(archive);
+    let head = &head[..head.len().min(routgenie_core::archive::HEAD_LEN)];
+    let archive = routgenie_core::archive::kind_by_head(head).unwrap_or(archive);
     if archive.needs_path() {
         return if remote {
             PreviewData::Nothing
@@ -629,11 +629,11 @@ fn load_archive(
             by_path(archive)
         };
     }
-    let listing = arke_core::archive::list(archive, reader, ARCHIVE_ITEMS, &decode);
+    let listing = routgenie_core::archive::list(archive, reader, ARCHIVE_ITEMS, &decode);
     // A zip that spans disks isn't readable from this one file: read it from the disk.
     archive_preview(match listing {
-        Err(arke_core::archive::ArchiveError::NotZip { .. }) if !remote => {
-            arke_core::archive::list_path(archive, path, ARCHIVE_ITEMS, &decode)
+        Err(routgenie_core::archive::ArchiveError::NotZip { .. }) if !remote => {
+            routgenie_core::archive::list_path(archive, path, ARCHIVE_ITEMS, &decode)
         }
         listing => listing,
     })
@@ -655,16 +655,16 @@ enum Refused {
 /// Whether the preview of a file in an archive is made from a copy on the disk: by Windows, or
 /// by reading here and there in the file. Everything else is read out of the archive as it is.
 fn wants_file(kind: FileKind, entry: &Entry) -> bool {
-    if arke_core::office::office_kind(&entry.name).is_some() {
+    if routgenie_core::office::office_kind(&entry.name).is_some() {
         return false;
     }
     if let Some(archive) = archive_kind(&entry.name) {
         return archive.needs_path() || entry.name.ends_with(".001");
     }
     entry.extension() == "gz"
-        || arke_core::filetype::design_file(entry.extension()).is_some()
-        || arke_core::filetype::can_raw_thumbnail(entry)
-        || arke_core::filetype::can_shell_image_thumbnail(entry)
+        || routgenie_core::filetype::design_file(entry.extension()).is_some()
+        || routgenie_core::filetype::can_raw_thumbnail(entry)
+        || routgenie_core::filetype::can_shell_image_thumbnail(entry)
         || matches!(kind, FileKind::Pdf | FileKind::Video | FileKind::Audio)
 }
 
@@ -703,7 +703,7 @@ pub(super) fn load(
     path: &Path,
     entry: &Entry,
     show_hidden: bool,
-    sort: arke_core::SortSpec,
+    sort: routgenie_core::SortSpec,
     pdf_target: (u32, u32),
     svg: &gpui::SvgRenderer,
 ) -> PreviewData {
@@ -713,7 +713,7 @@ pub(super) fn load(
     if entry.is_dir_like() {
         return load_folder(fs, path, show_hidden, sort);
     }
-    if let Some(office) = arke_core::office::office_kind(&entry.name) {
+    if let Some(office) = routgenie_core::office::office_kind(&entry.name) {
         return load_office(fs, path, size, office, 0);
     }
     if let Some(archive) = archive_kind(&entry.name) {
@@ -725,29 +725,29 @@ pub(super) fn load(
     }
     // A design file: the thumbnail it carries (#365), as in the icons view. Not on a server,
     // where opening the file could fetch all of it.
-    if let Some(design) = arke_core::filetype::design_file(entry.extension())
-        .filter(|_| arke_core::filetype::can_design_thumbnail(entry))
+    if let Some(design) = routgenie_core::filetype::design_file(entry.extension())
+        .filter(|_| routgenie_core::filetype::can_design_thumbnail(entry))
         .filter(|_| !off_disk(path))
     {
-        return arke_core::thumbs::design_thumbnail(fs, path, design, IMAGE_SIDE)
+        return routgenie_core::thumbs::design_thumbnail(fs, path, design, IMAGE_SIDE)
             .map_or(PreviewData::Nothing, picture_data);
     }
     // A camera raw file: the preview it carries (#333), as in the icons view, with the raw
     // file's size and capture info. Not on a server, where opening it could fetch all of it.
-    if arke_core::filetype::can_raw_thumbnail(entry) && !off_disk(path) {
-        return arke_core::thumbs::raw_photo(fs, path, IMAGE_SIDE)
+    if routgenie_core::filetype::can_raw_thumbnail(entry) && !off_disk(path) {
+        return routgenie_core::thumbs::raw_photo(fs, path, IMAGE_SIDE)
             .map_or(PreviewData::Nothing, photo_data);
     }
     match kind {
         FileKind::Image if entry.extension() == "svg" => load_svg(fs, svg, path, size),
-        FileKind::Image if arke_core::filetype::can_shell_image_thumbnail(entry) => {
+        FileKind::Image if routgenie_core::filetype::can_shell_image_thumbnail(entry) => {
             shell_picture(fs, shell, path, entry)
         }
-        FileKind::Image if size <= arke_core::filetype::MAX_THUMBNAIL_SOURCE => {
-            let Ok(bytes) = fs.read(path, arke_core::filetype::MAX_THUMBNAIL_SOURCE) else {
+        FileKind::Image if size <= routgenie_core::filetype::MAX_THUMBNAIL_SOURCE => {
+            let Ok(bytes) = fs.read(path, routgenie_core::filetype::MAX_THUMBNAIL_SOURCE) else {
                 return PreviewData::Nothing;
             };
-            arke_core::thumbs::decode_photo(&bytes, IMAGE_SIDE)
+            routgenie_core::thumbs::decode_photo(&bytes, IMAGE_SIDE)
                 .map_or(PreviewData::Nothing, photo_data)
         }
         FileKind::Pdf => load_pdf(shell, path, 0, pdf_target),
@@ -781,20 +781,20 @@ pub(super) fn load(
             let lang = path
                 .extension()
                 .and_then(|e| e.to_str())
-                .and_then(arke_core::highlight::lang_for);
-            let marks = lang.map_or_default(|lang| arke_core::highlight::highlight(&text, lang));
+                .and_then(routgenie_core::highlight::lang_for);
+            let marks = lang.map_or_default(|lang| routgenie_core::highlight::highlight(&text, lang));
             // A local file may go on past its head: the rest is read as it is scrolled to. A
             // file on a server or a network share is read only this far, as before: indexing
             // would read all of it over the network.
             let more = bytes.len() as u64 >= TEXT_HEAD
                 && !off_disk(path)
-                && !arke_core::fs::is_network_path(path);
+                && !routgenie_core::fs::is_network_path(path);
             PreviewData::Text(TextHead {
                 lines: split_lines(&text, &marks),
                 encoding,
                 source: more.then(|| TextSource {
                     path: path.to_path_buf(),
-                    first: arke_core::text::bom_len(&bytes) as u64,
+                    first: routgenie_core::text::bom_len(&bytes) as u64,
                     encoding,
                     lang,
                 }),
@@ -805,7 +805,7 @@ pub(super) fn load(
 }
 
 /// Cases of [`note_decoding`] already logged in this run.
-static DECODINGS_LOGGED: arke_core::once::Seen = arke_core::once::Seen::new();
+static DECODINGS_LOGGED: routgenie_core::once::Seen = routgenie_core::once::Seen::new();
 
 /// The case and the log line for how a text preview was decoded, when it is worth a line: the
 /// encoding isn't UTF-8 (which way it was found, or that the system's decoder was the fallback),
@@ -813,9 +813,9 @@ static DECODINGS_LOGGED: arke_core::once::Seen = arke_core::once::Seen::new();
 fn decoding_note(
     path: &Path,
     bytes: &[u8],
-    found: Option<arke_core::text::TextEncoding>,
+    found: Option<routgenie_core::text::TextEncoding>,
 ) -> Option<(String, String)> {
-    use arke_core::text::{TextEncoding, decode_route};
+    use routgenie_core::text::{TextEncoding, decode_route};
     match found {
         Some(TextEncoding::Utf8) => None,
         Some(encoding) => {
@@ -837,7 +837,7 @@ fn decoding_note(
 
 /// Logs how a text or Markdown preview was decoded ([`decoding_note`]), once per run for each
 /// case: previews come as fast as the selection moves.
-fn note_decoding(path: &Path, bytes: &[u8], found: Option<arke_core::text::TextEncoding>) {
+fn note_decoding(path: &Path, bytes: &[u8], found: Option<routgenie_core::text::TextEncoding>) {
     if let Some((case, line)) = decoding_note(path, bytes, found)
         && DECODINGS_LOGGED.first(&case)
     {
@@ -1338,7 +1338,7 @@ impl PreviewPane {
     pub(in crate::explorer) fn handle_preview_media(
         &mut self,
         generation: u64,
-        details: arke_core::media_info::MediaDetails,
+        details: routgenie_core::media_info::MediaDetails,
         cx: &mut Context<Self>,
     ) {
         if generation != self.previewer.generation {
@@ -1350,7 +1350,7 @@ impl PreviewPane {
 
     /// The details of the video or audio file previewed, once read; the size of a picture that
     /// couldn't be shown ([`unseen_size`]).
-    pub(crate) fn media_shown(&self) -> Option<&arke_core::media_info::MediaDetails> {
+    pub(crate) fn media_shown(&self) -> Option<&routgenie_core::media_info::MediaDetails> {
         self.previewer
             .media
             .as_ref()
@@ -1532,8 +1532,8 @@ mod pdf_tests {
     #[test]
     fn cache_keeps_the_most_recent_pages() {
         let mut cache = PdfCache;
-        let entry = Entry::new("a.pdf", arke_core::EntryKind::File, 10, None, 0);
-        let image = crate::media::to_render_image(arke_core::thumbs::Thumbnail {
+        let entry = Entry::new("a.pdf", routgenie_core::EntryKind::File, 10, None, 0);
+        let image = crate::media::to_render_image(routgenie_core::thumbs::Thumbnail {
             width: 1,
             height: 1,
             rgba: vec![255; 4],
@@ -1567,7 +1567,7 @@ mod pdf_tests {
     #[test]
     fn cache_holds_at_most_its_bytes() {
         let page = |side: u32| PdfPage {
-            image: crate::media::to_render_image(arke_core::thumbs::Thumbnail {
+            image: crate::media::to_render_image(routgenie_core::thumbs::Thumbnail {
                 width: 1,
                 height: 1,
                 rgba: vec![255; 4],
@@ -1577,7 +1577,7 @@ mod pdf_tests {
             height: side,
             pages: 40,
         };
-        let entry = Entry::new("big.pdf", arke_core::EntryKind::File, 10, None, 0);
+        let entry = Entry::new("big.pdf", routgenie_core::EntryKind::File, 10, None, 0);
         let key = |n| PdfKey::new(Path::new(r"C:big.pdf"), &entry, n, (100, 100));
         // About 30 MB each: three fit in 96 MB, a fourth pushes the oldest out.
         let (mut one, mut two) = (PdfCache, PdfCache);
@@ -1620,7 +1620,7 @@ mod svg_guard_tests {
 
     #[test]
     fn only_odd_decodings_are_noted() {
-        use arke_core::text::TextEncoding;
+        use routgenie_core::text::TextEncoding;
         let path = std::path::Path::new(r"C:\a\b.txt");
         assert!(super::decoding_note(path, b"abc", Some(TextEncoding::Utf8)).is_none());
         let (case, line) =

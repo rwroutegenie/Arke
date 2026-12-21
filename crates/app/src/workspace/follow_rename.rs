@@ -1,10 +1,10 @@
 //! A folder was renamed: tabs and panes showing it, or something under it, follow it to the new
-//! path (#690), as File Explorer's do. Renamed in Arke, the favorites follow it too.
+//! path (#690), as File Explorer's do. Renamed in Routgenie Explorer, the favorites follow it too.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use arke_core::archive_path::ArchivePath;
+use routgenie_core::archive_path::ArchivePath;
 use gpui::{App, Context};
 
 use super::Workspace;
@@ -18,7 +18,7 @@ impl Renames {
         Self(
             renamed
                 .into_iter()
-                .map(|(from, to)| (arke_core::path::key(from), to.to_path_buf()))
+                .map(|(from, to)| (routgenie_core::path::key(from), to.to_path_buf()))
                 .collect(),
         )
     }
@@ -33,7 +33,7 @@ impl Renames {
         }
         let (ancestor, to) = path
             .ancestors()
-            .find_map(|a| Some((a, self.0.get(&arke_core::path::key(a))?)))?;
+            .find_map(|a| Some((a, self.0.get(&routgenie_core::path::key(a))?)))?;
         let rest: PathBuf = path
             .components()
             .skip(ancestor.components().count())
@@ -41,7 +41,7 @@ impl Renames {
         Some(if rest.as_os_str().is_empty() {
             to.clone()
         } else {
-            arke_core::site::canonical(to.join(rest))
+            routgenie_core::site::canonical(to.join(rest))
         })
     }
 
@@ -51,7 +51,7 @@ impl Renames {
         let new: HashMap<String, String> = self
             .0
             .iter()
-            .map(|(from, to)| (arke_core::path::key(to), from.clone()))
+            .map(|(from, to)| (routgenie_core::path::key(to), from.clone()))
             .collect();
         let reused = |name: &String| {
             self.0.contains_key(name) && new.get(name).is_some_and(|from| from != name)
@@ -59,7 +59,7 @@ impl Renames {
         let unclear: Vec<String> = self
             .0
             .iter()
-            .filter(|(from, to)| reused(from) || reused(&arke_core::path::key(to)))
+            .filter(|(from, to)| reused(from) || reused(&routgenie_core::path::key(to)))
             .map(|(from, _)| from.clone())
             .collect();
         for from in unclear {
@@ -109,7 +109,7 @@ pub(crate) fn follow_rename_everywhere(from: &Path, to: &Path, cx: &mut App) {
     windows_follow(&Renames::new([(from, to)]), &pair, cx);
 }
 
-/// Arke renamed these items (old path, new path), in whichever way: every window follows, and so
+/// Routgenie Explorer renamed these items (old path, new path), in whichever way: every window follows, and so
 /// do the favorites. The one place every rename ends in, its undo included.
 pub(crate) fn follow_own_renames(pairs: &[(PathBuf, PathBuf)], cx: &mut App) {
     if pairs.is_empty() {

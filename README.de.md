@@ -1,4 +1,4 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Routgenie Explorer-Logo"></p>
+<p align="center"><img src="crates/app/assets/brand/routgenie.svg" width="96" alt="Routgenie Explorer-Logo"></p>
 
 <h1 align="center">Routgenie Explorer</h1>
 
@@ -20,7 +20,7 @@ GPU-gerendert, in Rust geschrieben, eine kleine exe.</p>
 
 **Windows** · **macOS** · **Linux**
 
-[Windows](https://github.com/Koimsurai/Arke/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
+[Windows](https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
 
 </div>
 
@@ -118,8 +118,8 @@ Beide Downloads sind dasselbe Routgenie Explorer, mit denselben Funktionen und U
 Mit [Scoop](https://scoop.sh), das es danach auch aktuell hält:
 
 ```bash
-scoop bucket add arke https://github.com/Koimsurai/scoop-bucket
-scoop install arke/arke
+scoop bucket add routgenie https://github.com/Koimsurai/scoop-bucket
+scoop install routgenie/routgenie
 ```
 
 Routgenie Explorer prüft etwa einmal pro Stunde auf GitHub, ob es eine neue Version gibt, und installiert nur
@@ -132,10 +132,10 @@ Routgenie Explorer läuft auch unter Linux, vorerst als Vorschau, die mit den Re
 Wayland, x86_64 und ARM64. Dieser Befehl installiert es ohne root in Ihrem Home-Verzeichnis:
 
 ```bash
-curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest/download/install.sh | sh
 ```
 
-[Pakete, Distributionen und was schon funktioniert](https://github.com/Koimsurai/Arke/issues/65) (auf
+[Pakete, Distributionen und was schon funktioniert](https://github.com/rwroutegenie/Routgenie-Explorer/issues/65) (auf
 Englisch)
 
 ## FAQ
@@ -164,12 +164,12 @@ jede Datei auf. Einstellungen › Info und Updates › **Routgenie Explorer von 
 
 Die exe-Dateien sind nicht codesigniert, und eine neue unsignierte exe hat bei SmartScreen keinen Ruf.
 Jede Version bringt SHA-256-Prüfsummen und einen VirusTotal-Scan mit, `gh attestation verify
-arke-<version>.exe -R Koimsurai/Arke` bestätigt, dass eine exe vom Release-Workflow dieses
+routgenie-<version>.exe -R rwroutegenie/Routgenie-Explorer` bestätigt, dass eine exe vom Release-Workflow dieses
 Repositorys gebaut wurde, und Sie können sie auch selbst aus dem Quellcode bauen.
 
 Manche Virenscanner blockieren jede neue Version, bis Sie sie erlauben. Wenn einer die neue Version
 nach einem Update stoppt, stellt Routgenie Explorer die zuvor genutzte Version wieder her und sagt es Ihnen;
-erlauben Sie `arke.exe` und aktualisieren Sie erneut.
+erlauben Sie `routgenie.exe` und aktualisieren Sie erneut.
 
 </details>
 
@@ -178,19 +178,19 @@ erlauben Sie `arke.exe` und aktualisieren Sie erneut.
 
 Für Linux gibt es eine [Vorschau](#linux-vorschau). macOS kommt später: Eine erste Untersuchung zeigt,
 dass Routgenie Explorer dort laufen kann, einen Termin gibt es aber noch nicht
-([aktueller Stand](https://github.com/Koimsurai/Arke/discussions/1314)).
+([aktueller Stand](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1314)).
 
 </details>
 
 ## Was Routgenie Explorer nicht macht
 
 Diese Wünsche kommen oft und sind entschieden; [die Gründe und was Sie stattdessen nutzen
-können](docs/what-arke-wont-do.md) (auf Englisch).
+können](docs/what-routgenie-wont-do.md) (auf Englisch).
 
 - **Plugins, die in Routgenie Explorer laufen.** Andere Programme arbeiten über die
   [Integrations-API](docs/integration.md) mit ihm zusammen.
 - **Standardmäßig Code in andere Programme einschleusen.** Ihre Öffnen- und Speichern-Dialoge zu
-  ersetzen würde das erfordern; [aktueller Stand](https://github.com/Koimsurai/Arke/discussions/1288).
+  ersetzen würde das erfordern; [aktueller Stand](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1288).
 - **Sich selbst als Administrator ausführen.** Nur der Vorgang, der es braucht, fragt danach.
 - **Sonderunterstützung für ein einzelnes Programm.**
 - **Das Windows-eigene Kontextmenü** anstelle des Routgenie Explorer-Menüs. Die Einträge anderer Programme stehen auch
@@ -209,8 +209,8 @@ verborgen), seinen Speicherverbrauch, die Virenschutzprodukte aus Windows-Sicher
 aktiv sind, die Virenschutz-Dateisystemfilter sowie für jedes Laufwerk Typ, Dateisystem, Dev Drive,
 BitLocker-Sperre und freien Speicher (Bezeichnungen verborgen). Sie sehen den genauen Text, bevor
 etwas gesendet wird. Wenn Routgenie Explorer nicht startet, liegt das Protokoll unter
-`%LOCALAPPDATA%\Arke\arke.log` (unter Linux `~/.local/state/arke/arke.log`). Ideen und Korrekturen am Wortlaut sind ebenfalls als
-[Issues](https://github.com/Koimsurai/Arke/issues) willkommen.
+`%LOCALAPPDATA%\Routgenie Explorer\routgenie.log` (unter Linux `~/.local/state/routgenie/routgenie.log`). Ideen und Korrekturen am Wortlaut sind ebenfalls als
+[Issues](https://github.com/rwroutegenie/Routgenie-Explorer/issues) willkommen.
 
 ## Routgenie Explorer unterstützen
 
@@ -225,7 +225,7 @@ nichts frei, und nichts zu geben ist völlig in Ordnung.
 Sie brauchen Windows 10 oder 11, die MSVC-Buildtools und rustup.
 
 ```bash
-cargo arke                     # run
+cargo routgenie                     # run
 cargo nextest run --workspace  # tests
 ```
 
@@ -262,11 +262,11 @@ vorgestellt von [Thurrott](https://www.thurrott.com/windows/windows-11/344630/ti
 [Neowin](https://www.neowin.net/news/all-new-windows-11-file-explorer-shows-insane-speed-feats-vs-official-microsoft-app/),
 [Wccftech](https://wccftech.com/this-free-rust-based-windows-11-file-explorer-alternative-sends-20000-files-to-the-recycle-bin-in-just-0-2-seconds-over-200x-faster-than-microsofts-own/),
 [Mado no Mori](https://forest.watch.impress.co.jp/docs/review/2163895.html) (Japanisch),
-[IT-Connect](https://www.it-connect.fr/arke-alternative-explorateur-fichiers-windows/) (Französisch) und
+[IT-Connect](https://www.it-connect.fr/routgenie-alternative-explorateur-fichiers-windows/) (Französisch) und
 [Ruan Yifengs Tech-Wochenrückblick #420](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html)
 (Chinesisch). Es ist in [awesome-rust](https://github.com/rust-unofficial/awesome-rust),
 [awesome-gpui](https://github.com/zed-industries/awesome-gpui) und bei
-[AlternativeTo](https://alternativeto.net/software/arke/about/) gelistet.
+[AlternativeTo](https://alternativeto.net/software/routgenie/about/) gelistet.
 
 ## Der Name
 

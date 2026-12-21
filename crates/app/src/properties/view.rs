@@ -1,7 +1,7 @@
 //! Drawing the window: the title bar, the item at the top with its quick actions, the cards
 //! in one or two columns, and the footer.
 
-use arke_core::filetype::FileKind;
+use routgenie_core::filetype::FileKind;
 use gpui::{
     AnyElement, App, ClickEvent, Context, FocusHandle, Focusable, IntoElement, ObjectFit, Render,
     Window, WindowControlArea, div, img, prelude::*, px, svg,
@@ -369,7 +369,7 @@ impl Properties {
                     .items_center()
                     .justify_between()
                     // Windows' own Properties dialog; other systems have no dialog of their own
-                    // to hand over to (the desktop's file manager may be Arke), so the space stays
+                    // to hand over to (the desktop's file manager may be Routgenie Explorer), so the space stays
                     // and Close keeps its corner. Nor has Windows one for what is in an archive.
                     .child(if cfg!(windows) && !self.is_archived() {
                         button(

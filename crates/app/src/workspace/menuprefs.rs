@@ -1,4 +1,4 @@
-//! Settings › Context menu: the names of Arke's own menu entries, as the menu names them (the
+//! Settings › Context menu: the names of Routgenie Explorer's own menu entries, as the menu names them (the
 //! box of hidden entries of `menu_editor.rs` shows them), and the extra "Open with" programs.
 //!
 //! The rows of the "Open with" programs are Tab stops (#836): Delete removes the row the keyboard
@@ -136,7 +136,7 @@ fn remove_row(
     window.focus(next.as_ref().unwrap_or(page), cx);
 }
 
-/// One of Arke's menu entries: its key, icon and the menu's own words for it.
+/// One of Routgenie Explorer's menu entries: its key, icon and the menu's own words for it.
 pub(crate) struct MenuPref {
     /// Its key (`menu_layout::ENTRIES`).
     pub(crate) key: &'static str,
@@ -391,7 +391,7 @@ mod tests {
                     pref.key
                 );
             }
-            for locale in arke_lang::codes() {
+            for locale in routgenie_lang::codes() {
                 let parts: Vec<String> = pref
                     .label
                     .iter()

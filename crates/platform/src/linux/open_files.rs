@@ -261,7 +261,7 @@ mod tests {
                 },
                 Process {
                     pid: 40,
-                    exe: Path::new("/usr/bin/arke"),
+                    exe: Path::new("/usr/bin/routgenie"),
                     cwd: &disk,
                     fds: &[(&doc, "0100002")],
                 },

@@ -1833,7 +1833,7 @@ error.open_blocked:
   pl: "%{error} (może to blokować program antywirusowy lub zasady firmy)"
   uk: "%{error} (можливо, блокує антивірус або політика компанії)"
 # A file whose type Windows opens with Routgenie Explorer itself (#913): opening it would only start Routgenie Explorer again.
-error.opens_with_arke:
+error.opens_with_routgenie:
   en: "Windows opens this type of file with Routgenie Explorer. Choose another app under Open with"
   zh-TW: "Windows 設定用 Routgenie Explorer 開啟這類檔案。請在「開啟檔案的方式」選擇其他應用程式"
   zh-CN: "Windows 设置为用 Routgenie Explorer 打开这类文件。请在“打开方式”中选择其他应用"

@@ -1,16 +1,16 @@
 //! File types' icons, names and thumbnailers, and apps' and menu commands' icons, from the
-//! desktop: its icon theme (`arke_platform::linux::icons`) and shared-mime-info
-//! (`arke_platform::linux::mime`). Icons come at the physical size they are drawn at, brought down
+//! desktop: its icon theme (`routgenie_platform::linux::icons`) and shared-mime-info
+//! (`routgenie_platform::linux::mime`). Icons come at the physical size they are drawn at, brought down
 //! to it when the theme's nearest is larger, as on Windows.
 
 use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use arke_core::thumbs::Thumbnail;
-use arke_platform::linux::icons::{self, Icons};
-use arke_platform::linux::mime::{self, MimeDb};
+use routgenie_core::thumbs::Thumbnail;
+use routgenie_platform::linux::icons::{self, Icons};
+use routgenie_platform::linux::mime::{self, MimeDb};
 
-/// Icon names that are only a blank page, which Arke's own icon for the type says as well: as
+/// Icon names that are only a blank page, which Routgenie Explorer's own icon for the type says as well: as
 /// Windows' blank document, the theme's is left out for them.
 const BLANK: [&str; 3] = [
     "application-x-generic",
@@ -39,9 +39,9 @@ fn type_of_ext(db: &MimeDb, ext: &str) -> Option<String> {
 
 /// The theme's icon for files of type `ext` (lowercase, no dot), at `px` physical pixels (0:
 /// the largest); `None` for a type shared-mime-info doesn't know or the theme draws only as a
-/// blank page: Arke's own icon stays, as on Windows for a type nothing registered.
+/// blank page: Routgenie Explorer's own icon stays, as on Windows for a type nothing registered.
 pub(crate) fn type_icon(ext: &str, px: u32) -> Option<Thumbnail> {
-    debug_assert!(!arke_core::fs::is_ui_thread());
+    debug_assert!(!routgenie_core::fs::is_ui_thread());
     let db = MimeDb::system();
     let names = db.icon_names(&type_of_ext(db, ext)?);
     let (i, path) = Icons::system().find(&names, px)?;
@@ -55,11 +55,11 @@ pub(crate) fn type_icon(ext: &str, px: u32) -> Option<Thumbnail> {
 /// picture, a folder's (the user's own folders have theirs), else its type's, down to the
 /// theme's generic page. Reads the file. Background thread.
 pub(crate) fn file_icon(path: &Path, px: u32) -> Option<Thumbnail> {
-    debug_assert!(!arke_core::fs::is_ui_thread());
+    debug_assert!(!routgenie_core::fs::is_ui_thread());
     let theme = Icons::system();
     if path.is_dir() {
-        let home = arke_platform::paths::home();
-        let config = arke_platform::paths::roaming_root().unwrap_or_else(|| home.join(".config"));
+        let home = routgenie_platform::paths::home();
+        let config = routgenie_platform::paths::roaming_root().unwrap_or_else(|| home.join(".config"));
         let (_, icon) = theme.icon(&icons::folder_icon_names(path, &home, &config), px)?;
         return fitted(icon, px);
     }
@@ -103,7 +103,7 @@ fn desktop_entry_icon(path: &Path, px: u32) -> Option<Thumbnail> {
 /// The picture of the icon file at `path` (PNG, SVG, ICO), `px` wide. Only its first icon:
 /// Linux's icon files hold one picture, so any other index finds none.
 pub(crate) fn icon_resource(path: &Path, index: i32, px: u32) -> Option<Thumbnail> {
-    debug_assert!(!arke_core::fs::is_ui_thread());
+    debug_assert!(!routgenie_core::fs::is_ui_thread());
     if index != 0 {
         return None;
     }
@@ -138,8 +138,8 @@ pub(crate) fn registered_default_icon(ext: &str) -> Option<String> {
     db.icon_names(&type_of_ext(db, ext)?).into_iter().next()
 }
 
-/// What shared-mime-info calls files of type `ext` ("PNG image") in Arke's language; `None` for a
-/// type it doesn't know or hasn't translated, so Arke's own name stays. Background thread.
+/// What shared-mime-info calls files of type `ext` ("PNG image") in Routgenie Explorer's language; `None` for a
+/// type it doesn't know or hasn't translated, so Routgenie Explorer's own name stays. Background thread.
 pub(crate) fn registered_type_name(ext: &str) -> Option<String> {
     let db = MimeDb::system();
     mime::comment(&type_of_ext(db, ext)?, &rust_i18n::locale())

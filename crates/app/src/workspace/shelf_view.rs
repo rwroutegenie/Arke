@@ -1,6 +1,6 @@
 //! The shelf in the sidebar (`shelf.rs` holds the items).
 //!
-//! - The Shelf row is there unless hidden (#323): drop files on it (from Arke or Windows) to add them, click it
+//! - The Shelf row is there unless hidden (#323): drop files on it (from Routgenie Explorer or Windows) to add them, click it
 //!   to show or hide the items. Its menu has "Copy here", "Move here", "Clear shelf" and "Hide".
 //! - Each item shows its name and folder; click goes to it, drag copies it out (Shift moves), the
 //!   x removes it. Missing items are dimmed.
@@ -9,7 +9,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use arke_core::filetype::{FileKind, kind_for_extension};
+use routgenie_core::filetype::{FileKind, kind_for_extension};
 use gpui::{
     AnimationExt, AnyElement, App, ClickEvent, Context, MouseButton, MouseDownEvent, SharedString,
     Window, div, prelude::*, svg,
@@ -52,12 +52,12 @@ fn item_kind(item: &ShelfItem) -> FileKind {
 }
 
 fn file_name(path: &Path) -> String {
-    arke_core::path::shown_name(path)
+    routgenie_core::path::shown_name(path)
 }
 
 /// The folder an item is in, by name (a drive root keeps its full name, `D:\`).
 fn folder_name(path: &Path) -> String {
-    arke_core::path::folder_of(path).map_or_default(|folder| file_name(&folder))
+    routgenie_core::path::folder_of(path).map_or_default(|folder| file_name(&folder))
 }
 
 impl Workspace {
@@ -100,11 +100,11 @@ impl Workspace {
 
     /// Goes to an item's folder in the active tab and selects it.
     fn reveal_from_shelf(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
-        let Some((parent, name)) = arke_core::path::folder_and_name(&path) else {
+        let Some((parent, name)) = routgenie_core::path::folder_and_name(&path) else {
             return;
         };
         self.active_view().update(cx, |e, cx| {
-            e.navigate_selecting(parent, arke_core::NavKind::New, Some(name.into()), cx);
+            e.navigate_selecting(parent, routgenie_core::NavKind::New, Some(name.into()), cx);
         });
         self.focus_active(window, cx);
     }
@@ -299,7 +299,7 @@ impl Sidebar {
                         .flex_none()
                         .text_size(theme::fs_12())
                         .text_color(theme::text_subtle())
-                        .child(arke_core::format::format_count(held.len())),
+                        .child(routgenie_core::format::format_count(held.len())),
                 )
             })
             // Explains itself until it's in use.
@@ -386,10 +386,10 @@ impl Sidebar {
         let folder = folder_name(&path);
         let missing = item.missing;
         let tip = if missing {
-            let shown = arke_core::path::shown(&path);
+            let shown = routgenie_core::path::shown(&path);
             t!("shelf.missing", path = shown.display()).into_owned()
         } else {
-            arke_core::path::shown_text(&path)
+            routgenie_core::path::shown_text(&path)
         };
         let group: SharedString = format!("shelf-item-{ix}").into();
         let menu = vec![
@@ -603,7 +603,7 @@ fn item_indent() -> gpui::Pixels {
 
 /// The folder an item is in, as a path (a drive root keeps its full name, `D:\`).
 fn location(path: &Path) -> String {
-    arke_core::path::folder_of(path).map_or_default(|parent| arke_core::path::shown_text(&parent))
+    routgenie_core::path::folder_of(path).map_or_default(|parent| routgenie_core::path::shown_text(&parent))
 }
 
 #[cfg(test)]

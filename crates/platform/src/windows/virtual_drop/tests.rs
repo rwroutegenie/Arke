@@ -452,11 +452,11 @@ fn global(bytes: &[u8]) -> STGMEDIUM {
 /// A compound file in the temp folder with one stream, `body`, holding "message".
 fn message_storage() -> IStorage {
     let path = std::env::temp_dir().join(format!(
-        "arke-virtual-msg-{}-{:?}.msg",
+        "routgenie-virtual-msg-{}-{:?}.msg",
         std::process::id(),
         std::thread::current().id()
     ));
-    let wide: Vec<u16> = arke_core::wide(path);
+    let wide: Vec<u16> = routgenie_core::wide(path);
     let mut raw = std::ptr::null_mut();
     // SAFETY: `wide` is a null-terminated path; `raw` receives an IStorage.
     unsafe {
@@ -828,13 +828,13 @@ impl IStream_Impl for FakeStream_Impl {
 /// An empty scratch folder for one test, and the guard that deletes it when dropped.
 pub fn scratch(name: &str) -> (PathBuf, tempfile::TempDir) {
     let guard = tempfile::Builder::new()
-        .prefix(&format!("arke-virtual-test-{name}-"))
+        .prefix(&format!("routgenie-virtual-test-{name}-"))
         .tempdir()
         .unwrap();
     (guard.path().to_path_buf(), guard)
 }
 
-/// Writes a drop into `stage` on a worker thread, as Arke does.
+/// Writes a drop into `stage` on a worker thread, as Routgenie Explorer does.
 #[cfg_attr(
     not(test),
     expect(dead_code, reason = "used by this crate's own tests only")
@@ -854,7 +854,7 @@ fn extract_on_worker(
     .unwrap()
 }
 
-/// Writes a drop into `stage` on a worker thread, as Arke does; the result arrives on the
+/// Writes a drop into `stage` on a worker thread, as Routgenie Explorer does; the result arrives on the
 /// receiver, so a test can tell a copy that never ends from one that does.
 #[cfg_attr(
     not(test),
@@ -1370,7 +1370,7 @@ fn storage_items_are_saved_as_compound_files() {
     assert!(out.failed.is_none(), "{:?}", out.failed);
     let saved = stage.join("Re_ hello.msg");
     assert_eq!(out.top, std::slice::from_ref(&saved));
-    let wide: Vec<u16> = arke_core::wide(saved);
+    let wide: Vec<u16> = routgenie_core::wide(saved);
     // SAFETY: a null-terminated path.
     assert!(unsafe { StgIsStorageFile(PCWSTR(wide.as_ptr())) }.is_ok());
 }

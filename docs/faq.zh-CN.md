@@ -3,7 +3,7 @@
 [English](faq.md)
 
 大家反复问到的问题。每条都写了会发生什么、为什么、怎么办。这里没有的，使用问题请到
-[Discussions](https://github.com/Koimsurai/Arke/discussions)，设置 › 关于与更新 › 反馈问题 会开好一份附上版本和日志的问题回报。
+[Discussions](https://github.com/rwroutegenie/Routgenie-Explorer/discussions)，设置 › 关于与更新 › 反馈问题 会开好一份附上版本和日志的问题回报。
 
 ## 打开文件夹与 Win+E
 
@@ -14,19 +14,19 @@
 **设置 › 常规 › 关闭窗口后继续在后台运行** 打开。从通知区域退出 Routgenie Explorer 后，Win+E 会再打开文件资源管理器，这在这些电脑上是正常的。
 
 任务栏图标 Routgenie Explorer 不处理：请把文件资源管理器从任务栏取消固定，改固定 Routgenie Explorer。详细说明：
-[Routgenie Explorer 对系统做的更改](system-changes.md#open-folders-in-arke)（英文）。
+[Routgenie Explorer 对系统做的更改](system-changes.md#open-folders-in-routgenie)（英文）。
 
 ### 在桌面双击文件夹，会闪一下文件资源管理器窗口
 
 桌面本身是文件资源管理器的一部分，有些电脑上它会自己打开文件夹，不询问该用哪个程序。Routgenie Explorer 看到新的文件资源管理器窗口后，
 会打开那个文件夹并关掉该窗口，所以会短暂出现一下。从其他程序、快捷方式和 Win+E 打开的文件夹会直接进 Routgenie Explorer。
-在 [#1862](https://github.com/Koimsurai/Arke/issues/1862) 追踪。
+在 [#1862](https://github.com/rwroutegenie/Routgenie-Explorer/issues/1862) 追踪。
 
 ### 文件资源管理器开着窗口时，有些文件夹仍在文件资源管理器里打开
 
 QTTabBar 这类文件资源管理器的标签页插件，会把每个新开的文件资源管理器窗口并进已打开窗口的标签页里。Routgenie Explorer 看不到新窗口，
 也就接不走那个文件夹，所以它留在文件资源管理器里。没有开着文件资源管理器窗口时，或卸载插件后，文件夹会在 Routgenie Explorer 里打开
-（[#1974](https://github.com/Koimsurai/Arke/issues/1974)）。
+（[#1974](https://github.com/rwroutegenie/Routgenie-Explorer/issues/1974)）。
 
 ### “此电脑”或 Win+E 打开的是用户文件夹，不是磁盘
 
@@ -35,7 +35,7 @@ QTTabBar 这类文件资源管理器的标签页插件，会把每个新开的�
 ### 其他程序的打开／保存对话框还是 Windows 自己的
 
 要替换它们得把代码放进每个其他程序里，Routgenie Explorer 默认不这么做。原因和目前进度：
-[Discussion #1288](https://github.com/Koimsurai/Arke/discussions/1288)。
+[Discussion #1288](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1288)。
 
 ## 右键菜单
 
@@ -49,7 +49,7 @@ Routgenie Explorer 在另一个进程里读取其他程序的菜单项，这样�
 ### 搜索结果只能用列表显示
 
 子文件夹和整台电脑的搜索结果目前用详细信息视图。搜索结果的图标和照片视图在
-[#1211](https://github.com/Koimsurai/Arke/issues/1211) 追踪。
+[#1211](https://github.com/rwroutegenie/Routgenie-Explorer/issues/1211) 追踪。
 
 ### 全电脑搜索找不到 Routgenie Explorer 关闭期间改动的文件
 
@@ -68,11 +68,11 @@ Routgenie Explorer 能像文件资源管理器一样把文件复制到手机和�
 
 ### Linux 上升级后，设置 › 关于 还是显示旧版本
 
-Routgenie Explorer 关掉窗口后会继续在后台运行，所以旧版本会留在内存里直到它退出。运行 `arke --quit` 再重新打开 Routgenie Explorer。
+Routgenie Explorer 关掉窗口后会继续在后台运行，所以旧版本会留在内存里直到它退出。运行 `routgenie --quit` 再重新打开 Routgenie Explorer。
 
 ### Routgenie Explorer 打不开时日志在哪里？
 
-Windows 是 `%LOCALAPPDATA%\Arke\arke.log`，Linux 是 `~/.local/state/arke/arke.log`。请附在问题回报里。
+Windows 是 `%LOCALAPPDATA%\Routgenie Explorer\routgenie.log`，Linux 是 `~/.local/state/routgenie/routgenie.log`。请附在问题回报里。
 
 ### 这个下载是真的 Routgenie Explorer 吗？
 

@@ -1,4 +1,4 @@
-//! [`crate::platform::sys`] where Arke isn't ported, grouped as there. What each answers follows
+//! [`crate::platform::sys`] where Routgenie Explorer isn't ported, grouped as there. What each answers follows
 //! the rule of the module above: nothing found, nothing done, unsupported, or a neutral default.
 
 use std::ffi::{OsStr, OsString};
@@ -10,12 +10,12 @@ use std::sync::Arc;
 #[cfg(not(target_os = "linux"))]
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use arke_core::journal::{Cursor, Journal, JournalCallback};
-use arke_core::net::{NetProbe, Reach};
+use routgenie_core::journal::{Cursor, Journal, JournalCallback};
+use routgenie_core::net::{NetProbe, Reach};
 #[cfg(not(target_os = "linux"))]
-use arke_remote::RemoteResult;
+use routgenie_remote::RemoteResult;
 #[cfg(not(target_os = "linux"))]
-use arke_remote::mtp::{Device, NoDevices, Object, Portable};
+use routgenie_remote::mtp::{Device, NoDevices, Object, Portable};
 
 use super::VirtualDrop;
 #[cfg(not(target_os = "linux"))]
@@ -34,7 +34,7 @@ pub(crate) fn current_user_sid() -> Option<String> {
 
 /// The search service's journal of the drives' changes and file tables: there is no service
 /// here, so no drive has a position, and following or listing one is unsupported.
-#[cfg(not(target_os = "linux"))] // Ported: `arke_indexd::client`.
+#[cfg(not(target_os = "linux"))] // Ported: `routgenie_indexd::client`.
 #[derive(Default)]
 pub(crate) struct SearchServiceJournal;
 
@@ -76,7 +76,7 @@ pub(crate) fn search_service_version() -> Option<String> {
 
 /// Whose profile folders the search service lists without contents: no service here.
 #[cfg(not(target_os = "linux"))]
-pub(crate) fn search_service_profiles() -> Option<arke_core::dirsize::Profiles> {
+pub(crate) fn search_service_profiles() -> Option<routgenie_core::dirsize::Profiles> {
     None
 }
 
@@ -87,10 +87,10 @@ pub(crate) fn search_service_user() -> Option<String> {
 }
 
 /// Where remembered passwords go: nowhere here, nothing is remembered.
-pub(crate) use arke_remote::creds::NoSecrets as SystemSecrets;
+pub(crate) use routgenie_remote::creds::NoSecrets as SystemSecrets;
 
 /// Phones and other portable devices: none are found here.
-#[cfg(not(target_os = "linux"))] // Ported: `arke_platform::linux::gvfs_devices`.
+#[cfg(not(target_os = "linux"))] // Ported: `routgenie_platform::linux::gvfs_devices`.
 #[derive(Default)]
 pub(crate) struct SystemPortable;
 
@@ -122,7 +122,7 @@ impl Portable for SystemPortable {
         path: &str,
         out: &mut dyn io::Write,
         max: u64,
-        sink: &dyn arke_remote::TransferSink,
+        sink: &dyn routgenie_remote::TransferSink,
     ) -> RemoteResult<u64> {
         NoDevices.read(device, path, out, max, sink)
     }
@@ -130,11 +130,11 @@ impl Portable for SystemPortable {
 
 // ─── Locale
 
-/// The UI language: `ARKE_LANG` when set, as on Windows, else English (the system's language
+/// The UI language: `ROUTGENIE_LANG` when set, as on Windows, else English (the system's language
 /// isn't read here).
 #[cfg(not(target_os = "linux"))] // Ported: `linux/sys.rs`.
 pub(crate) fn ui_locale() -> String {
-    std::env::var("ARKE_LANG").unwrap_or_else(|_| "en".to_owned())
+    std::env::var("ROUTGENIE_LANG").unwrap_or_else(|_| "en".to_owned())
 }
 
 /// The user's locale name: a neutral default, the system's isn't read here.
@@ -212,10 +212,10 @@ pub(crate) fn system_accent() -> Option<u32> {
     None
 }
 
-// ─── Arke's own windows: the system's handles to them aren't used here, so nothing is moved,
+// ─── Routgenie Explorer's own windows: the system's handles to them aren't used here, so nothing is moved,
 // raised, restored or labelled, and no other program sends them requests
 
-/// Arke's windows front to back: not known here.
+/// Routgenie Explorer's windows front to back: not known here.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/sys.rs` (X11).
 pub(crate) fn windows_front_to_back() -> Vec<isize> {
     Vec::new()
@@ -224,7 +224,7 @@ pub(crate) fn windows_front_to_back() -> Vec<isize> {
 /// Brings `window` to the foreground: left to the system here.
 pub(crate) fn bring_to_front(_window: WindowRef, _also: Option<u32>) {}
 
-/// Whether the window in front is one of Arke's: GPUI's active window says it here.
+/// Whether the window in front is one of Routgenie Explorer's: GPUI's active window says it here.
 pub(crate) const fn owns_foreground() -> bool {
     true
 }
@@ -246,23 +246,23 @@ pub(crate) fn move_window(
 ) {
 }
 
-/// Stacks Arke's windows front to back: left to the system here.
+/// Stacks Routgenie Explorer's windows front to back: left to the system here.
 pub(crate) fn stack_windows(_front_to_back: &[WindowRef]) {}
 
 /// Restores `window` from maximized or minimized: left as it is here.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/sys.rs` (X11).
 pub(crate) fn restore_window(_window: WindowRef) {}
 
-/// Answers requests other programs send to Arke's windows: none arrive here.
+/// Answers requests other programs send to Routgenie Explorer's windows: none arrive here.
 pub(crate) fn serve_window_requests(
     _handler: impl Fn(isize, &[u8]) -> Option<Vec<u8>> + Send + Sync + 'static,
 ) {
 }
 
-/// Labels `window` as Arke's on the taskbar: no taskbar identity here.
+/// Labels `window` as Routgenie Explorer's on the taskbar: no taskbar identity here.
 pub(crate) fn label_app_window(_window: WindowRef) {}
 
-/// Takes Arke's taskbar identity for this process: none here.
+/// Takes Routgenie Explorer's taskbar identity for this process: none here.
 pub(crate) fn take_taskbar_identity() {}
 
 /// What the UI thread is busy with: GPUI's message loop keeps no mark here, so never known (and
@@ -282,11 +282,11 @@ pub(crate) fn background_work_ok() -> bool {
 /// The current time, for date filters in global search. The local time zone isn't read here,
 /// so times are UTC.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/sys.rs`.
-pub(crate) fn clock() -> arke_core::index_query::Clock {
+pub(crate) fn clock() -> routgenie_core::index_query::Clock {
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX));
-    arke_core::index_query::Clock { now, utc_offset: 0 }
+    routgenie_core::index_query::Clock { now, utc_offset: 0 }
 }
 
 /// Lowers this thread's I/O priority: left as it is here.
@@ -379,7 +379,7 @@ pub(crate) fn report_edition() -> Option<crate::platform::types::WindowsEdition>
     None
 }
 
-/// The libraries from other companies in Arke's process, for a problem report: not told here.
+/// The libraries from other companies in Routgenie Explorer's process, for a problem report: not told here.
 pub(crate) fn report_modules() -> Vec<crate::platform::types::LoadedModule> {
     Vec::new()
 }
@@ -526,7 +526,7 @@ pub(crate) fn file_in_use(_path: &Path) -> bool {
 
 /// The HTTP transport for WebDAV: none here, and the log says so.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/sys.rs`.
-pub(crate) fn webdav_transport() -> Option<Arc<dyn arke_remote::dav::Transport>> {
+pub(crate) fn webdav_transport() -> Option<Arc<dyn routgenie_remote::dav::Transport>> {
     log::info!("WebDAV: no HTTP transport on this system yet");
     None
 }
@@ -536,9 +536,9 @@ pub(crate) fn cloud_files_available() -> bool {
     false
 }
 
-// ─── Arke's process: how it starts and ends, priority, consoles and crashes
+// ─── Routgenie Explorer's process: how it starts and ends, priority, consoles and crashes
 
-/// What the system needs before Arke's process ends: nothing here.
+/// What the system needs before Routgenie Explorer's process ends: nothing here.
 pub(crate) fn before_quit() {}
 
 /// Sums the Recycle Bin ahead of the first delete: no fast Recycle Bin here.
@@ -549,12 +549,12 @@ pub(crate) fn run_helper(_args: &[String]) -> Option<ExitCode> {
     None
 }
 
-/// Arke's program started to run an operation as administrator: no such helper here.
+/// Routgenie Explorer's program started to run an operation as administrator: no such helper here.
 pub(crate) fn admin_helper(_args: &[String]) -> Option<ExitCode> {
     None
 }
 
-/// What a starting Arke does about running as administrator: here it always starts as usual.
+/// What a starting Routgenie Explorer does about running as administrator: here it always starts as usual.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ElevationPlan {
     /// Start as usual, resident included.
@@ -566,7 +566,7 @@ pub(crate) fn elevation_plan() -> ElevationPlan {
     ElevationPlan::Normal
 }
 
-/// Starts Arke again without administrator rights: never needed here, so it runs on.
+/// Starts Routgenie Explorer again without administrator rights: never needed here, so it runs on.
 pub(crate) fn start_unelevated(_plan: ElevationPlan) -> bool {
     false
 }
@@ -581,31 +581,31 @@ pub(crate) fn remembered_redirection_policy(stored: bool) -> bool {
     stored
 }
 
-/// Starts Arke again without RedirectionGuard: no such mitigation here, so it runs on.
+/// Starts Routgenie Explorer again without RedirectionGuard: no such mitigation here, so it runs on.
 pub(crate) fn restart_unguarded(_by_policy: impl FnOnce() -> bool) -> bool {
     false
 }
 
-/// The desktop's account's light or dark mode when Arke runs as another account: not known here.
+/// The desktop's account's light or dark mode when Routgenie Explorer runs as another account: not known here.
 pub(crate) fn desktop_user_light_theme() -> Option<bool> {
     None
 }
 
-/// Marks an Arke the installer starts; the same as on Windows, so it never reads as a path.
+/// Marks an Routgenie Explorer the installer starts; the same as on Windows, so it never reads as a path.
 pub(crate) const FROM_SETUP_ARG: &str = "--from-setup";
 
-/// Starts Arke again outside the installer: no installer here, so it runs on.
+/// Starts Routgenie Explorer again outside the installer: no installer here, so it runs on.
 pub(crate) fn restart_outside_setup(_from_setup: bool) -> bool {
     false
 }
 
-/// Reaches the terminal that started Arke: its output already does here.
+/// Reaches the terminal that started Routgenie Explorer: its output already does here.
 pub(crate) fn attach_parent_console() -> bool {
     false
 }
 
-/// Ends a helper process with Arke: not arranged here.
-pub(crate) fn end_with_arke(_child: &Child) {}
+/// Ends a helper process with Routgenie Explorer: not arranged here.
+pub(crate) fn end_with_routgenie(_child: &Child) {}
 
 /// This process's memory use: not read here.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/sys.rs`.
@@ -687,7 +687,7 @@ pub(crate) fn without_console(command: &mut Command) -> &mut Command {
     command
 }
 
-// ─── Video in Quick Look: no player here. `Shell::open_video` finds none, and `arke
+// ─── Video in Quick Look: no player here. `Shell::open_video` finds none, and `routgenie
 // --video-host` plays nothing.
 
 /// Closes a texture handle a video host gave: none are given here.
@@ -697,20 +697,20 @@ pub(crate) fn close_shared_handle(_handle: u64) {}
 /// A finer timer for the video host: left as it is here.
 pub(crate) fn precise_video_timer() {}
 
-// ─── Arke's own pipe: no resident Arke here, so every launch runs on its own
+// ─── Routgenie Explorer's own pipe: no resident Routgenie Explorer here, so every launch runs on its own
 
-/// Holding it makes this process the resident Arke: never held here, so there is no value of
+/// Holding it makes this process the resident Routgenie Explorer: never held here, so there is no value of
 /// this type.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/instance.rs`.
 pub(crate) enum Listener {}
 
-/// Asks the resident Arke an integration API request: there is none.
+/// Asks the resident Routgenie Explorer an integration API request: there is none.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/instance.rs`.
 pub(crate) fn ask(_json: &str, _timeout: Duration) -> Asked {
     Asked::NoServer
 }
 
-/// Becomes the resident Arke: not here.
+/// Becomes the resident Routgenie Explorer: not here.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/instance.rs`.
 pub(crate) fn listen() -> Option<Listener> {
     None
@@ -722,25 +722,25 @@ pub(crate) fn process_exe(_pid: u32) -> Option<PathBuf> {
     None
 }
 
-/// Asks the resident Arke running `exe` to quit: there is none.
+/// Asks the resident Routgenie Explorer running `exe` to quit: there is none.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/instance.rs`.
 pub(crate) fn quit_resident_of(_exe: &Path, _timeout: Duration) -> Quit {
     Quit::Gone
 }
 
-/// Whether a resident Arke runs: never here.
+/// Whether a resident Routgenie Explorer runs: never here.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/instance.rs`.
 pub(crate) fn resident_exists() -> bool {
     false
 }
 
-/// Hands a request to the resident Arke: there is none.
+/// Hands a request to the resident Routgenie Explorer: there is none.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/instance.rs`.
 pub(crate) fn send(_req: &Request, _timeout: Duration) -> SendOutcome {
     SendOutcome::NoServer
 }
 
-/// Serves requests as the resident Arke: no listener exists here to serve with.
+/// Serves requests as the resident Routgenie Explorer: no listener exists here to serve with.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/instance.rs`.
 pub(crate) fn serve<R: Into<Reply>>(
     listener: Listener,
@@ -796,7 +796,7 @@ pub(crate) fn has_thumbnail_handler(_ext: &str) -> bool {
     false
 }
 
-/// What the system calls files of type `ext`: none known here, Arke's own names stay.
+/// What the system calls files of type `ext`: none known here, Routgenie Explorer's own names stay.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/icons.rs`.
 pub(crate) fn registered_type_name(_ext: &str) -> Option<String> {
     None

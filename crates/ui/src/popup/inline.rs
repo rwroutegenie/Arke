@@ -90,7 +90,7 @@ pub struct Host;
 /// `window`'s menu layer, to add last in its root view.
 pub fn layer(window: &mut Window, cx: &mut App) -> AnyElement {
     window
-        .use_keyed_state("arke-inline-menus", cx, |_, _| Host)
+        .use_keyed_state("routgenie-inline-menus", cx, |_, _| Host)
         .into_any_element()
 }
 

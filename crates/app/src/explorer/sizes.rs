@@ -41,10 +41,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
-use arke_core::EntryKind;
-use arke_core::archive_path::in_archive;
-use arke_core::fs::Fs;
-use arke_core::site::off_disk;
+use routgenie_core::EntryKind;
+use routgenie_core::archive_path::in_archive;
+use routgenie_core::fs::Fs;
+use routgenie_core::site::off_disk;
 use gpui::{App, Context, Global};
 use parking_lot::{Condvar, Mutex};
 
@@ -188,7 +188,7 @@ impl SharedSizes {
             return Some(bytes);
         }
         let slot = self.walk_slot(cancel)?;
-        let size = arke_core::dirsize::dir_size_tree(fs, path, SEED_DEPTH, cancel, &mut |sub| {
+        let size = routgenie_core::dirsize::dir_size_tree(fs, path, SEED_DEPTH, cancel, &mut |sub| {
             self.put(sub.path, sub.size.bytes, sub.modified);
         })?;
         drop(slot);
@@ -671,7 +671,7 @@ impl Explorer {
         if self.folder_sizes.waiting.is_empty() {
             return;
         }
-        let names: Vec<Arc<str>> = if self.sort.uses(arke_core::SortColumn::Size) {
+        let names: Vec<Arc<str>> = if self.sort.uses(routgenie_core::SortColumn::Size) {
             // In the list's order (the worker takes one at a time): a map's order was random, so
             // a slow folder could come first and hold up the rest at random.
             let in_list: Vec<Arc<str>> = self.model.as_ref().map_or_default(|m| {
@@ -688,7 +688,7 @@ impl Explorer {
                 .folder_sizes
                 .waiting
                 .keys()
-                .filter(|n| !listed.contains(n) && arke_core::tree::parent(n).is_none())
+                .filter(|n| !listed.contains(n) && routgenie_core::tree::parent(n).is_none())
                 .cloned()
                 .collect();
             drop(listed);
@@ -712,7 +712,7 @@ impl Explorer {
     /// waiting get computed next.
     pub(super) fn folder_sizes_shown(
         &mut self,
-        entries: &[arke_core::Entry],
+        entries: &[routgenie_core::Entry],
         range: std::ops::Range<usize>,
         cx: &mut Context<Self>,
     ) {
@@ -748,7 +748,7 @@ impl Explorer {
             // times as long (42.7 s against 13.8 s, 12-18). Its row asks again once drawn after.
             if dir
                 .as_ref()
-                .is_some_and(|d| arke_core::watches::held(&d.join(&*name)))
+                .is_some_and(|d| routgenie_core::watches::held(&d.join(&*name)))
             {
                 continue;
             }
@@ -863,7 +863,7 @@ impl Explorer {
         let mut changed = false;
         for entry in entries
             .iter()
-            .filter(|e| e.kind == EntryKind::Dir && arke_core::tree::parent(&e.name).is_some())
+            .filter(|e| e.kind == EntryKind::Dir && routgenie_core::tree::parent(&e.name).is_some())
         {
             if self.folder_sizes.seen.get(&entry.name) == Some(&entry.modified) {
                 continue;
@@ -955,7 +955,7 @@ impl Explorer {
                 let bytes = if reused.is_some() {
                     reused
                 } else {
-                    let size = arke_core::dirsize::dir_size_tree(
+                    let size = routgenie_core::dirsize::dir_size_tree(
                         &*fs,
                         &full,
                         SEED_DEPTH,
@@ -1089,7 +1089,7 @@ impl Explorer {
     /// What the Size column shows for a search hit that is a folder: the size the app knows from
     /// a list that worked it out, in this tab or another. Nothing is walked for a hit, as a
     /// search can find folders all over the disks, anew with every character typed.
-    pub(super) fn hit_size(&self, hit: &arke_core::SearchHit) -> FolderSize {
+    pub(super) fn hit_size(&self, hit: &routgenie_core::SearchHit) -> FolderSize {
         let Some(shared) = &self.folder_sizes.shared else {
             return FolderSize::Unknown;
         };

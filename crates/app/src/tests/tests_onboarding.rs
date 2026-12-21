@@ -150,7 +150,7 @@ fn a_first_run_starts_on_the_welcome_page_and_enter_gets_started(cx: &mut TestAp
         vec![t!("home.title").into_owned()],
         "the same tab is Home now"
     );
-    // No preset is picked: Arke's settings stay as they are.
+    // No preset is picked: Routgenie Explorer's settings stay as they are.
     assert_eq!(chosen(cx), done(before), "nothing but the page being done");
     assert!(
         cx.debug_bounds("welcome-tip").is_some(),
@@ -160,7 +160,7 @@ fn a_first_run_starts_on_the_welcome_page_and_enter_gets_started(cx: &mut TestAp
     assert!(cx.debug_bounds("welcome-tip").is_none());
 }
 
-/// A first run opened on a folder (`arke <folder>`, another program's request) keeps that
+/// A first run opened on a folder (`routgenie <folder>`, another program's request) keeps that
 /// folder: the welcome page opens in a tab of its own beside it, and Get started closes that tab
 /// instead of turning the folder's into Home.
 #[gpui::test]
@@ -186,7 +186,7 @@ fn a_first_run_on_a_folder_keeps_the_folder(cx: &mut TestAppContext) {
     assert_eq!(tab_names(cx), folder_tab, "the folder is still there");
 }
 
-/// The recommended values change nothing outside Arke: folders stay with File Explorer, no
+/// The recommended values change nothing outside Routgenie Explorer: folders stay with File Explorer, no
 /// Start menu shortcut and no start at sign-in unless ticked; Quick access pins are all ticked.
 #[gpui::test]
 fn the_recommended_values_leave_windows_alone(cx: &mut TestAppContext) {
@@ -231,7 +231,7 @@ fn the_recommended_values_leave_windows_alone(cx: &mut TestAppContext) {
     );
     click(cx, "welcome-start");
     let s = settings(cx);
-    assert!(!s.open_folders_in_arke && !s.win_e_opens_arke);
+    assert!(!s.open_folders_in_routgenie && !s.win_e_opens_routgenie);
     assert!(!s.start_menu && !s.autostart);
     assert_eq!(
         s.favorites,
@@ -272,11 +272,11 @@ fn tab_goes_down_the_page(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("welcome-source-0").is_some(), "unfolded");
     cx.simulate_keystrokes("tab");
     let (_, at) = focused(cx).expect("something has the keyboard");
-    // The tiles are one stop, on the picked one: "Arke as it is" (no preset) on a first run.
+    // The tiles are one stop, on the picked one: "Routgenie Explorer as it is" (no preset) on a first run.
     assert!(
         at == t!("onboarding.source_title")
             || at == Source::Explorer.label()
-            || at == t!("welcome.source_arke"),
+            || at == t!("welcome.source_routgenie"),
         "the first section's choices come next: {at:?}"
     );
     cx.simulate_keystrokes("shift-tab");
@@ -372,7 +372,7 @@ fn folder_handling_waits_for_get_started(cx: &mut TestAppContext) {
     click(cx, "welcome-autostart");
     click(cx, "welcome-start-menu");
     assert_eq!(chosen(cx), before, "nothing until Get started");
-    assert!(!before.open_folders_in_arke && !before.win_e_opens_arke);
+    assert!(!before.open_folders_in_routgenie && !before.win_e_opens_routgenie);
     assert!(
         cx.debug_bounds("welcome-will").is_some(),
         "what it will change is listed"
@@ -380,13 +380,13 @@ fn folder_handling_waits_for_get_started(cx: &mut TestAppContext) {
 
     click(cx, "welcome-start-bottom");
     let s = settings(cx);
-    assert!(s.open_folders_in_arke && s.keep_running);
-    assert_eq!(s.win_e_opens_arke, cfg!(windows));
+    assert!(s.open_folders_in_routgenie && s.keep_running);
+    assert_eq!(s.win_e_opens_routgenie, cfg!(windows));
     assert!(s.autostart && s.start_menu && s.start_menu_offered);
 }
 
-/// Keep File Explorer: nothing is registered, and keeping Arke in the background can be turned
-/// off; it can't while Arke opens folders.
+/// Keep File Explorer: nothing is registered, and keeping Routgenie Explorer in the background can be turned
+/// off; it can't while Routgenie Explorer opens folders.
 #[gpui::test]
 fn keep_running_can_only_go_off_without_taking_over(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);
@@ -398,7 +398,7 @@ fn keep_running_can_only_go_off_without_taking_over(cx: &mut TestAppContext) {
     click(cx, "welcome-keep-running");
     click(cx, "welcome-start");
     let s = settings(cx);
-    assert!(!s.open_folders_in_arke && !s.win_e_opens_arke && !s.keep_running);
+    assert!(!s.open_folders_in_routgenie && !s.win_e_opens_routgenie && !s.keep_running);
     assert!(!s.start_menu && s.start_menu_offered);
 }
 

@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use arke_core::NavKind;
+use routgenie_core::NavKind;
 use gpui::{App, Context, Entity, Focusable, KeyDownEvent, Window};
 
 use super::{CloseTab, NewTab, NewWindow, NextTab, PrevTab, ReopenClosedTab, Tab, Workspace, home};
@@ -541,7 +541,7 @@ impl Workspace {
                 self.show_recycle(true, window, cx);
                 let view = self.active_view().clone();
                 if view.update(cx, |e, _| {
-                    e.enter_page(arke_core::NavPage::RecycleBin, true)
+                    e.enter_page(routgenie_core::NavPage::RecycleBin, true)
                 }) {
                     self.note_navigation(view.entity_id(), cx);
                 }
@@ -626,7 +626,7 @@ impl Workspace {
                 {
                     return None;
                 }
-                tab.view().read(cx).display_path().map(arke_core::path::key)
+                tab.view().read(cx).display_path().map(routgenie_core::path::key)
             })
             .collect();
         let stays = |ix: usize, tab: &Tab| tab.pinned || ix == self.active;
@@ -791,7 +791,7 @@ impl Workspace {
         self.active_view()
             .read(cx)
             .display_path()
-            .filter(|path| !arke_core::site::off_disk(path))
+            .filter(|path| !routgenie_core::site::off_disk(path))
             .map(Path::to_path_buf)
     }
 

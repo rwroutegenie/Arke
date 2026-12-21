@@ -32,7 +32,7 @@ use gpui::{
 };
 use rust_i18n::t;
 
-use arke_core::format::format_size;
+use routgenie_core::format::format_size;
 
 use crate::a11y::A11yExt as _;
 use crate::assets::Icon;
@@ -735,7 +735,7 @@ impl HomePage {
         }
     }
 
-    /// Reload recent files (when the home page opens or Arke regains focus).
+    /// Reload recent files (when the home page opens or Routgenie Explorer regains focus).
     pub(crate) fn reload(&mut self, cx: &mut Context<Self>) {
         let shell = Arc::clone(&self.shell);
         // Hidden in Settings (#710 #1021): the list isn't read either.
@@ -877,7 +877,7 @@ impl HomePage {
         }
     }
 
-    /// Opens a recent file in its program, or as a folder when it is an archive Arke goes into.
+    /// Opens a recent file in its program, or as a folder when it is an archive Routgenie Explorer goes into.
     fn open_file(&self, path: PathBuf, cx: &mut Context<Self>) {
         crate::search_history::SearchHistory::record(&path, false, cx);
         let shell = Arc::clone(&self.shell);
@@ -1733,7 +1733,7 @@ impl HomePage {
             .places
             .iter()
             .filter(|p| drive_card_space(p, network_hidden).is_some())
-            .position(|p| arke_core::path::same(&p.path, root))
+            .position(|p| routgenie_core::path::same(&p.path, root))
         else {
             return;
         };
@@ -1970,7 +1970,7 @@ impl Render for HomePage {
             })
             .collect();
         for share in self.shares.iter().filter(|_| !network_hidden) {
-            if !net.iter().any(|(_, p)| arke_core::path::same(p, share)) {
+            if !net.iter().any(|(_, p)| routgenie_core::path::same(p, share)) {
                 let label = crate::place_names::shown_name(&self.names, share)
                     .unwrap_or_else(|| share.display().to_string());
                 net.push((label, share.clone()));

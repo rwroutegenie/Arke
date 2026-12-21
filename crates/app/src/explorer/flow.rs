@@ -24,7 +24,7 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use arke_core::Entry;
+use routgenie_core::Entry;
 use gpui::{Bounds, Context, Pixels, ScrollStrategy, SharedString, Size, Window, px};
 
 use super::groups::ListOf;
@@ -847,7 +847,7 @@ mod tests {
     fn named(names: &[&str]) -> Vec<Entry> {
         names
             .iter()
-            .map(|n| Entry::new(*n, arke_core::EntryKind::File, 0, None, 0))
+            .map(|n| Entry::new(*n, routgenie_core::EntryKind::File, 0, None, 0))
             .collect()
     }
 

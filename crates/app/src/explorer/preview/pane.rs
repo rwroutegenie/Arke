@@ -9,11 +9,11 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use arke_core::Entry;
-use arke_core::archive::{ArchiveListing, archive_kind};
-use arke_core::filetype::{FileKind, known_kind};
-use arke_core::format::{format_size, type_label};
-use arke_core::text::TextEncoding;
+use routgenie_core::Entry;
+use routgenie_core::archive::{ArchiveListing, archive_kind};
+use routgenie_core::filetype::{FileKind, known_kind};
+use routgenie_core::format::{format_size, type_label};
+use routgenie_core::text::TextEncoding;
 use gpui::{
     AnyElement, Bounds, ClickEvent, Context, MouseDownEvent, MouseMoveEvent, ObjectFit, Pixels,
     Point, SharedString, Window, div, img, prelude::*, px,
@@ -58,7 +58,7 @@ pub(crate) struct PreviewProps {
     pub(crate) show_hidden: bool,
     /// The version of the hiding rules the list was made by (dot names, protected files).
     pub(crate) hidden_rules: u32,
-    pub(crate) sort: arke_core::SortSpec,
+    pub(crate) sort: routgenie_core::SortSpec,
     /// The cursor's place in the list and the list's length, for Quick Look's bottom bar.
     pub(crate) position: (Option<usize>, usize),
     /// The item's own icon, for an item with nothing to preview (#1138).
@@ -75,7 +75,7 @@ pub(crate) struct PreviewIcon {
     pub(crate) path: Option<PathBuf>,
     /// The item's icon, once loaded.
     pub(crate) image: Option<Arc<gpui::RenderImage>>,
-    /// With Arke's icons, the default app's icon that the type icon wears in a corner (#280).
+    /// With Routgenie Explorer's icons, the default app's icon that the type icon wears in a corner (#280).
     pub(crate) badge: Option<Arc<gpui::RenderImage>>,
 }
 
@@ -99,7 +99,7 @@ pub(in crate::explorer) fn preview_icon_size() -> Pixels {
     crate::theme::scaled_px(128.)
 }
 
-/// How big the preview draws Arke's icon for an item with nothing to preview.
+/// How big the preview draws Routgenie Explorer's icon for an item with nothing to preview.
 pub(in crate::explorer) fn nothing_icon_size() -> Pixels {
     crate::theme::scaled_px(64.)
 }
@@ -291,7 +291,7 @@ pub(crate) struct Previewer {
     /// Recently rendered PDF pages, so paging back and moving between files is instant.
     pub(super) pdf_cache: PdfCache,
     /// The previewed video's or audio file's details, and the read they came from.
-    pub(super) media: Option<(u64, arke_core::media_info::MediaDetails)>,
+    pub(super) media: Option<(u64, routgenie_core::media_info::MediaDetails)>,
     /// The video Quick Look plays (#37), its sound, and the change to the sound about to be
     /// written to the settings.
     pub(super) video: Option<super::video::VideoView>,
@@ -542,7 +542,7 @@ impl PreviewPane {
     /// actions don't fit side by side (a narrow pane, a long name), the actions move to a line of
     /// their own and the name gets the whole width, wrapping instead of being cut.
     pub(super) fn pane_title(&self, preview: &Preview, cx: &mut Context<Self>) -> AnyElement {
-        // A shortcut or link has no icon of Arke's that says what it opens: its own, as in the list.
+        // A shortcut or link has no icon of Routgenie Explorer's that says what it opens: its own, as in the list.
         let own = &self.props.icon;
         let leads = known_kind(&preview.path, &preview.entry) == FileKind::Shortcut
             || crate::media::is_file_link(&preview.entry);
@@ -585,7 +585,7 @@ impl PreviewPane {
                             .font_weight(theme::FW_STRONG)
                             .text_size(theme::fs_15())
                             .child(SharedString::from(
-                                arke_core::tree::leaf(&preview.entry.name).to_owned(),
+                                routgenie_core::tree::leaf(&preview.entry.name).to_owned(),
                             )),
                     ),
             )
@@ -858,19 +858,19 @@ impl PreviewPane {
             if let Some(ms) = media.duration_ms {
                 rows.push((
                     t!("preview.duration").to_string(),
-                    arke_core::media_info::format_duration(ms),
+                    routgenie_core::media_info::format_duration(ms),
                 ));
             }
             if let Some(bitrate) = media.bitrate {
                 rows.push((
                     t!("preview.bitrate").to_string(),
-                    arke_core::media_info::format_bitrate(bitrate),
+                    routgenie_core::media_info::format_bitrate(bitrate),
                 ));
             }
             if let Some(rate) = media.frame_rate {
                 rows.push((
                     t!("preview.frame_rate").to_string(),
-                    arke_core::media_info::format_frame_rate(rate),
+                    routgenie_core::media_info::format_frame_rate(rate),
                 ));
             }
         }
@@ -902,14 +902,14 @@ impl PreviewPane {
         if let PreviewBody::Pdf(view) = &preview.body {
             rows.push((
                 t!("preview.pages").to_string(),
-                arke_core::format::format_count(view.render.pages as usize),
+                routgenie_core::format::format_count(view.render.pages as usize),
             ));
         }
         rows.extend(super::office::details(&preview.body));
         rows.push((
             t!("col.location").to_string(),
-            arke_core::path::folder_of(&preview.path)
-                .map_or_default(|folder| arke_core::path::shown_text(&folder)),
+            routgenie_core::path::folder_of(&preview.path)
+                .map_or_default(|folder| routgenie_core::path::shown_text(&folder)),
         ));
         rows
     }
@@ -980,7 +980,7 @@ impl PreviewPane {
 
     /// For an item with nothing to preview, the icon the list draws for it (#1138), once the
     /// pane handed it over ([`PreviewProps::icon`]): a program's own icon, Windows' icon for its
-    /// type, or Arke's with the default app's in its corner. `None` to draw the plain body.
+    /// type, or Routgenie Explorer's with the default app's in its corner. `None` to draw the plain body.
     fn own_icon(&self, preview: &Preview) -> Option<AnyElement> {
         let icon = &self.props.icon;
         if !matches!(preview.body, PreviewBody::Nothing)
@@ -1271,7 +1271,7 @@ impl PreviewPane {
                         .child(
                             t!(
                                 "preview.more_items",
-                                count = arke_core::format::format_count(more)
+                                count = routgenie_core::format::format_count(more)
                             )
                             .into_owned(),
                         ),
@@ -1371,7 +1371,7 @@ impl PreviewPane {
                         .child(if listing.complete {
                             t!(
                                 "preview.more_items",
-                                count = arke_core::format::format_count(more)
+                                count = routgenie_core::format::format_count(more)
                             )
                             .into_owned()
                         } else {
@@ -1570,7 +1570,7 @@ impl PreviewPane {
                                 .font_weight(theme::FW_STRONG)
                                 .text_size(theme::fs_15())
                                 .child(SharedString::from(
-                                    arke_core::tree::leaf(&preview.entry.name).to_owned(),
+                                    routgenie_core::tree::leaf(&preview.entry.name).to_owned(),
                                 )),
                         ),
                 )

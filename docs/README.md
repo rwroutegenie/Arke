@@ -11,7 +11,7 @@ Start with the [README](../README.md); these pages go into more detail.
 | [Keyboard guide](keyboard.md) | Every default shortcut, written to be read with a screen reader |
 | [Search syntax](search.md) | Filters you can type in the search box (`ext:`, `size:`, `dm:` and more) |
 | [What Routgenie Explorer changes on your system](system-changes.md) | Every file and registry key Routgenie Explorer writes, and how each is undone |
-| [What Routgenie Explorer won't do](what-arke-wont-do.md) | Requests that are settled, why, and what to use instead |
+| [What Routgenie Explorer won't do](what-routgenie-wont-do.md) | Requests that are settled, why, and what to use instead |
 | [The NTFS change journal](change-journal.md) | How whole-computer search keeps up with changes, and when it can't |
 | [Integration API](integration.md) | How launchers and scripts read what Routgenie Explorer shows and ask it to open folders |
 

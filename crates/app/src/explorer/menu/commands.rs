@@ -4,9 +4,9 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use arke_core::archive_path::in_archive;
-use arke_core::path::{shown, shown_text};
-use arke_core::site::{Site, off_disk, site_of};
+use routgenie_core::archive_path::in_archive;
+use routgenie_core::path::{shown, shown_text};
+use routgenie_core::site::{Site, off_disk, site_of};
 use gpui::{Context, Window};
 use rust_i18n::t;
 
@@ -71,7 +71,7 @@ impl Explorer {
             return;
         };
         self.give_back_keys(&menu, window, cx);
-        // The menu of a place outside the list: the window runs Arke's rows, as they aren't about
+        // The menu of a place outside the list: the window runs Routgenie Explorer's rows, as they aren't about
         // what is selected here, and Windows' run as below.
         if menu.by_window && keep.is_none() {
             Self::run_side_row(command, cx);
@@ -90,7 +90,7 @@ impl Explorer {
                 {
                     match drop.virtual_files {
                         Some(files) => self.drop_virtual_files(files, dest, cx),
-                        // Held files are Arke's own copies: moved in either way.
+                        // Held files are Routgenie Explorer's own copies: moved in either way.
                         None => self.transfer_paths(
                             drop.sources,
                             dest,
@@ -397,7 +397,7 @@ impl Explorer {
 
     fn open_targets(&mut self, targets: &[(PathBuf, bool)], cx: &mut Context<Self>) {
         if let [(path, true)] = targets {
-            self.navigate(path.clone(), arke_core::NavKind::New, cx);
+            self.navigate(path.clone(), routgenie_core::NavKind::New, cx);
             return;
         }
         // Multiple selection: open all files at once (#747). Only one folder could be entered,
@@ -597,7 +597,7 @@ impl Explorer {
         });
     }
 
-    /// Arke's own Properties window for `targets` (full path, whether it is a folder). None for
+    /// Routgenie Explorer's own Properties window for `targets` (full path, whether it is a folder). None for
     /// items on a server, whose menu has no Properties either: the window would walk their folders
     /// and read their pictures, which means downloading them. Of items in an archive it shows what
     /// the archive says (`properties/archived.rs`).

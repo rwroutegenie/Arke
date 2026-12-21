@@ -14,7 +14,7 @@
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
-use arke_core::filetype::FileKind;
+use routgenie_core::filetype::FileKind;
 use gpui::{BoxShadow, FontWeight, Hsla, Pixels, Rgba, point, px};
 
 use crate::assets::Icon;
@@ -553,7 +553,7 @@ pub const LH_TIGHT: f32 = 1.35;
 
 // A dialog that asks a question or for one thing (a confirmation, a password).
 scaled!(dialog_w, 420.);
-// A dialog with a form or a list (signing in to a server, the workspaces, removing Arke).
+// A dialog with a form or a list (signing in to a server, the workspaces, removing Routgenie Explorer).
 scaled!(dialog_w_wide, 520.);
 
 /// The room around a dialog's content; its button bar's space above ([`s_8`]) and the dialog's
@@ -582,7 +582,7 @@ pub fn tooltip_gap() -> Pixels {
 }
 
 /// How far below the pointer a tooltip at the pointer starts: the height of the standard arrow
-/// pointer, which Arke's interface scale doesn't change.
+/// pointer, which Routgenie Explorer's interface scale doesn't change.
 pub const POINTER_CLEARANCE: Pixels = px(20.);
 
 // An empty list's or panel's icon (an empty folder, nothing found), drawn in `text_subtle`.
@@ -601,7 +601,7 @@ pub fn type_page_title<E: gpui::Styled>(el: E) -> E {
         .text_color(text())
 }
 
-/// A window's or a hero's title (Properties, About's "Arke"): 20 px semibold.
+/// A window's or a hero's title (Properties, About's "Routgenie Explorer"): 20 px semibold.
 pub fn type_window_title<E: gpui::Styled>(el: E) -> E {
     el.text_size(fs_20())
         .font_weight(FW_STRONG)
@@ -780,7 +780,7 @@ pub(crate) const DARK: Palette = Palette {
     kind_c: 0.12,
 };
 
-/// Dark, gray: the dark theme of Arke 0.4 and earlier, a softer gray with white text, kept for
+/// Dark, gray: the dark theme of Routgenie Explorer 0.4 and earlier, a softer gray with white text, kept for
 /// those who prefer it. Contrast on surface/ground: muted 7.6/8.1, subtle 4.8/5.0, signal 6.6/7.5.
 pub(crate) const GRAY: Palette = Palette {
     ground: hex(0x1c1c1c),
@@ -849,7 +849,7 @@ pub fn look() -> u32 {
 
 // --- Accent ---
 
-/// No custom accent; use the theme's Arke orange.
+/// No custom accent; use the theme's Routgenie Explorer orange.
 const NO_ACCENT: u32 = u32::MAX;
 /// Custom accent: light theme signal and its text color, then dark theme signal and its text color (0xRRGGBB).
 static ACCENT: [AtomicU32; 4] = [
@@ -871,7 +871,7 @@ const ACCENT_CONTRAST: f32 = 4.5;
 /// Max OKLCH lightness of the dark theme signal; brighter and text on the wash drops below 10:1.
 const ACCENT_DARK_MAX_L: f32 = 0.75;
 
-/// Settings page swatches (besides Arke orange). Names are locale key suffixes.
+/// Settings page swatches (besides Routgenie Explorer orange). Names are locale key suffixes.
 pub const ACCENT_PRESETS: [(&str, u32); 9] = [
     ("blue", 0x0078d4),
     ("indigo", 0x5b5fc7),
@@ -889,7 +889,7 @@ pub fn accent_from_hue(hue: f32) -> u32 {
     pack(in_gamut(0.62, 0.16, hue))
 }
 
-/// Sets the accent (`None` restores Arke orange). Returns whether it changed; windows must repaint if so.
+/// Sets the accent (`None` restores Routgenie Explorer orange). Returns whether it changed; windows must repaint if so.
 pub fn set_accent(color: Option<u32>) -> bool {
     let values = match color {
         None => [NO_ACCENT; 4],
@@ -923,15 +923,15 @@ pub fn set_accent(color: Option<u32>) -> bool {
     changed
 }
 
-/// Default accent (Arke orange) as it appears in the light theme, for the settings swatches and hex input.
-pub const ARKE_ACCENT: u32 = 0x00c2_410c;
+/// Default accent (Routgenie Explorer orange) as it appears in the light theme, for the settings swatches and hex input.
+pub const ROUTGENIE_ACCENT: u32 = 0x00c2_410c;
 
 /// Signal color actually used for `color` in the current theme. Swatches use it so they match the result.
 pub fn accent_preview(color: u32) -> Rgba {
     accent_for(hex(color & 0x00ff_ffff), p()).0
 }
 
-/// Default accent (Arke orange) in the current theme.
+/// Default accent (Routgenie Explorer orange) in the current theme.
 pub fn accent_default() -> Rgba {
     p().signal
 }
@@ -981,13 +981,13 @@ fn pack(c: Rgba) -> u32 {
     (channel(c.r) << 16) | (channel(c.g) << 8) | channel(c.b)
 }
 
-/// How strongly `signal` washes selected rows so they stand out from the paper as much as with Arke
+/// How strongly `signal` washes selected rows so they stand out from the paper as much as with Routgenie Explorer
 /// orange: a fixed alpha leaves dark accents (blue, red) fainter than light ones (orange, amber).
-/// Same contrast against the paper also means text on the wash reads the same. `arke` is the
-/// strength Arke orange has there.
-fn wash_strength(signal: Rgba, palette: &Palette, arke: f32) -> f32 {
-    let target = contrast(mix(palette.surface, palette.signal, arke), palette.surface);
-    let (mut low, mut high) = (arke * 0.5, arke * 2.);
+/// Same contrast against the paper also means text on the wash reads the same. `routgenie` is the
+/// strength Routgenie Explorer orange has there.
+fn wash_strength(signal: Rgba, palette: &Palette, routgenie: f32) -> f32 {
+    let target = contrast(mix(palette.surface, palette.signal, routgenie), palette.surface);
+    let (mut low, mut high) = (routgenie * 0.5, routgenie * 2.);
     for _ in 0..16 {
         let mid = f32::midpoint(low, high);
         if contrast(mix(palette.surface, signal, mid), palette.surface) < target {
@@ -1305,7 +1305,7 @@ pub fn is_dark() -> bool {
     IS_DARK.load(Ordering::Relaxed)
 }
 
-/// Picks the dark theme's shade: gray (Arke 0.4's) or near-black. Returns whether it changed;
+/// Picks the dark theme's shade: gray (Routgenie Explorer 0.4's) or near-black. Returns whether it changed;
 /// set it before the accent and tint, which are worked out against the palette.
 pub fn set_dark_gray(gray: bool) -> bool {
     let changed = DARK_GRAY.swap(gray, Ordering::Relaxed) != gray;
@@ -1649,7 +1649,7 @@ pub fn wash_strong() -> Rgba {
 
 // --- Semantic: signal ---
 
-/// Accent (Arke orange by default): selection, focus, primary buttons, progress.
+/// Accent (Routgenie Explorer orange by default): selection, focus, primary buttons, progress.
 pub fn signal() -> Rgba {
     accent(0).unwrap_or_else(|| p().signal)
 }
@@ -1659,11 +1659,11 @@ pub fn signal_wash() -> Rgba {
     accent_over(&ACCENT_WASH, p().a_signal_wash)
 }
 
-/// The accent as a wash: as strong as `slots` has it for the custom accent, else `arke`.
-fn accent_over(slots: &[AtomicU32; 2], arke: f32) -> Rgba {
+/// The accent as a wash: as strong as `slots` has it for the custom accent, else `routgenie`.
+fn accent_over(slots: &[AtomicU32; 2], routgenie: f32) -> Rgba {
     let value = slots[usize::from(is_dark())].load(Ordering::Relaxed);
     let strength = if value == NO_ACCENT {
-        arke
+        routgenie
     } else {
         f32::from_bits(value)
     };
@@ -2149,8 +2149,8 @@ pub fn kind_color(kind: FileKind) -> Rgba {
 }
 
 /// Code colors in the preview: same lightness and chroma as file types, different hues; comments use subtle text.
-pub fn code_color(token: arke_core::highlight::Token) -> Rgba {
-    use arke_core::highlight::Token;
+pub fn code_color(token: routgenie_core::highlight::Token) -> Rgba {
+    use routgenie_core::highlight::Token;
     let hue = |h: f32| oklch(p().kind_l, p().kind_c, h);
     match token {
         Token::Keyword => hue(300.),
@@ -2414,11 +2414,11 @@ mod tests {
                     "{rgb:06x} text on it is too faint: {:.2}",
                     contrast(on, signal)
                 );
-                for (arke, least) in [(palette.a_signal_wash, 9.5), (palette.a_selected, 7.5)] {
+                for (routgenie, least) in [(palette.a_signal_wash, 9.5), (palette.a_selected, 7.5)] {
                     let washed = mix(
                         palette.surface,
                         signal,
-                        wash_strength(signal, palette, arke),
+                        wash_strength(signal, palette, routgenie),
                     );
                     assert!(
                         contrast(palette.ink, washed) >= least,
@@ -2430,12 +2430,12 @@ mod tests {
         }
     }
 
-    /// Selected rows stand out from the paper the same with any preset accent as with Arke orange.
+    /// Selected rows stand out from the paper the same with any preset accent as with Routgenie Explorer orange.
     #[test]
     fn accent_washes_stand_out_alike() {
         for palette in [&LIGHT, &DARK, &GRAY] {
             for strength in [palette.a_signal_wash, palette.a_selected] {
-                let arke = contrast(
+                let routgenie = contrast(
                     mix(palette.surface, palette.signal, strength),
                     palette.surface,
                 );
@@ -2444,8 +2444,8 @@ mod tests {
                     let wash = wash_strength(signal, palette, strength);
                     let ratio = contrast(mix(palette.surface, signal, wash), palette.surface);
                     assert!(
-                        (ratio - arke).abs() < 0.01,
-                        "{name}: {ratio:.3} vs {arke:.3}"
+                        (ratio - routgenie).abs() < 0.01,
+                        "{name}: {ratio:.3} vs {routgenie:.3}"
                     );
                 }
             }
@@ -2750,7 +2750,7 @@ mod tests {
     #[test]
     fn filled_states_step_toward_the_paper() {
         let mut colors: Vec<u32> = ACCENT_PRESETS.iter().map(|&(_, c)| c).collect();
-        colors.push(ARKE_ACCENT);
+        colors.push(ROUTGENIE_ACCENT);
         colors.extend((0..12).map(|i| accent_from_hue(i as f32 * 30.)));
         for (dark, palette) in [(false, &LIGHT), (true, &DARK), (true, &GRAY)] {
             let fills = colors

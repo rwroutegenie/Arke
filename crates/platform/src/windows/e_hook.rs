@@ -1,13 +1,13 @@
 //! Win+E where Windows no longer asks the registration (#34).
 //!
-//! "Win+E and the File Explorer icon open Arke too" registers Arke for the `opennewwindow` verb of
+//! "Win+E and the File Explorer icon open Routgenie Explorer too" registers Routgenie Explorer for the `opennewwindow` verb of
 //! `{52205fd8-...}` (`folder_handler.rs`). Since late 2026 Windows rolls out a "direct launch"
 //! path for Win+E: `explorer.exe` hands the key straight to a window File Explorer registered in
 //! `HKCU\...\Explorer\SessionInfo\<session>\DirectLaunchHandlers` (`microsoft.windows.explorer`)
 //! and never looks at the verb, so the registration is in place but File Explorer opens anyway.
 //!
-//! Only on those PCs, and only while Arke keeps running in the background, a low-level keyboard
-//! hook takes Win+E before Explorer sees it and opens an Arke window instead. Nothing flashes:
+//! Only on those PCs, and only while Routgenie Explorer keeps running in the background, a low-level keyboard
+//! hook takes Win+E before Explorer sees it and opens an Routgenie Explorer window instead. Nothing flashes:
 //! Explorer never gets the key. Other programs' keyboard hooks still see it, only see it, so a
 //! launcher that opens on the Windows key alone knows it wasn't alone (`answer`, #1143); the
 //! Start menu gets an unassigned key instead (`mask_start_menu`). The hook acts on nothing but
@@ -17,7 +17,7 @@
 //! was recognized (`win_seen`). It remembers only when a key last reached it, when a Windows key
 //! was pressed, and when an E right after one went on to Windows, with Shift, Ctrl or Alt or
 //! without, for one log line when File Explorer opens anyway (`Seen`), and what became of the last
-//! Win+E it took, for one line with each (`Took`). When Arke
+//! Win+E it took, for one line with each (`Took`). When Routgenie Explorer
 //! isn't running, or the foreground window belongs to an elevated program (Windows doesn't pass its
 //! keys to the hook), Win+E does what Windows does by itself.
 //!
@@ -26,31 +26,31 @@
 //! hook that answers later than `LowLevelHooksTimeout` (since Windows 7, and there is no way to ask
 //! whether it did), after which every Win+E goes to File Explorer again. So:
 //!
-//! - The thread is kept responsive while the rest of Arke waits in the background: it opts out of
+//! - The thread is kept responsive while the rest of Routgenie Explorer waits in the background: it opts out of
 //!   EcoQoS, which `resident.rs` turns on for the whole process, and runs at time-critical
 //!   priority. It sleeps between key events, so this costs nothing.
 //! - It installs the hook again (the new one first, then the old one is removed, so no key slips
 //!   between them) when a key event reached it late, when it answered a key event late, when File
 //!   Explorer opened at Home or This PC while it runs (what a missed Win+E looks like, `refresh`),
 //!   and every few minutes as a backstop. Installing a hook is two cheap system calls; nothing
-//!   polls. Windows always puts a new hook first in line, so this moves Arke's ahead of hooks other
+//!   polls. Windows always puts a new hook first in line, so this moves Routgenie Explorer's ahead of hooks other
 //!   programs installed since; that changes nothing for them, since they see every key event
 //!   either way (`answer`).
-//! - Being first in line, Arke's hook passes each key event on to the hooks after it
+//! - Being first in line, Routgenie Explorer's hook passes each key event on to the hooks after it
 //!   (`CallNextHookEx`) before it answers, so Windows waits for theirs inside its own: when one of
 //!   them is slow (a busy program, or one running as administrator with several hooks, #1410),
-//!   Arke's answer is late and Windows may remove Arke's hook for it. The hook times its whole
+//!   Routgenie Explorer's answer is late and Windows may remove Routgenie Explorer's hook for it. The hook times its whole
 //!   answer and is installed again when one took too long (`SLOW_BY`).
 //!
 //! Where no hook runs because Windows doesn't seem to send Win+E straight to File Explorer, a File
-//! Explorer opening at Home or This PC while "Win+E opens Arke too" is on logs what the check read
+//! Explorer opening at Home or This PC while "Win+E opens Routgenie Explorer too" is on logs what the check read
 //! (`direct_launch_details`), so a report shows why Win+E went past the registration (#1384).
 
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
-use arke_core::wide;
+use routgenie_core::wide;
 use parking_lot::Mutex;
 use windows::Win32::Foundation::{ERROR_SUCCESS, HANDLE, LPARAM, LRESULT, WAIT_FAILED, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -195,7 +195,7 @@ pub(crate) fn describe_direct_launch(
 pub(crate) enum Verdict {
     /// Not ours: Windows and the foreground program get it as usual.
     Pass,
-    /// Win+E: keep it from Explorer and open Arke.
+    /// Win+E: keep it from Explorer and open Routgenie Explorer.
     Open,
     /// The rest of a Win+E already handled (key repeat, the E release): keep it from Explorer.
     Swallow,
@@ -204,13 +204,13 @@ pub(crate) enum Verdict {
 /// Follows the Windows keys as the hook sees them, for a PC where Windows doesn't say they are
 /// held (#34): whether one counts as held for this event. `at` is when one went down (`now` is the
 /// tick count), 0 when none is. Strict on purpose, since a release can go unseen (Win+L, a program
-/// above Arke's level coming up) and an E typed later must stay a letter: it counts only for
+/// above Routgenie Explorer's level coming up) and an E typed later must stay a letter: it counts only for
 /// [`WIN_SEEN_MS`], and any other key pressed ends it. A held Windows key repeats, which renews it.
 pub(crate) fn win_seen(vk: u16, down: bool, at: &mut u32, now: u32) -> bool {
     match (vk, down) {
         (VK_LWIN | VK_RWIN, true) => *at = now.max(1),
         (VK_LWIN | VK_RWIN, false) => *at = 0,
-        // `VK_MASK` is Arke's own, pressed with a Win+E it took.
+        // `VK_MASK` is Routgenie Explorer's own, pressed with a Win+E it took.
         (VK_E | VK_MASK, _) | (_, false) => {}
         (_, true) => *at = 0,
     }
@@ -224,7 +224,7 @@ pub(crate) fn win_seen(vk: u16, down: bool, at: &mut u32, now: u32) -> bool {
 
 /// Decides one key event. `held` answers whether a key was down before this event, `win_seen`
 /// whether the hook saw a Windows key go down ([`win_seen`]); `e_taken` remembers that the E press
-/// went to Arke, so its repeats and release don't reach Explorer.
+/// went to Routgenie Explorer, so its repeats and release don't reach Explorer.
 pub(crate) fn decide(
     vk: u16,
     down: bool,
@@ -273,7 +273,7 @@ pub(crate) struct KeyEvent {
 pub(crate) struct Press {
     /// When a Windows key went down ([`win_seen`]).
     pub(crate) win_at: u32,
-    /// The E press went to Arke ([`decide`]).
+    /// The E press went to Routgenie Explorer ([`decide`]).
     pub(crate) e_taken: bool,
 }
 
@@ -386,10 +386,10 @@ static BY_SEEN: AtomicBool = AtomicBool::new(false);
 /// Only the time is kept, never which key.
 static LATE_BY: AtomicU32 = AtomicU32::new(0);
 /// The longest time the hook took to answer a key event since it was last installed, when past
-/// [`LATE_MS`]; 0 when none was. Windows waits for the hooks after Arke's inside Arke's answer
-/// (`answer`), so a slow one there can get Arke's hook removed. Only the time is kept.
+/// [`LATE_MS`]; 0 when none was. Windows waits for the hooks after Routgenie Explorer's inside Routgenie Explorer's answer
+/// (`answer`), so a slow one there can get Routgenie Explorer's hook removed. Only the time is kept.
 static SLOW_BY: AtomicU32 = AtomicU32::new(0);
-/// Whether "Win+E opens Arke too" is on with Arke in the background, hook or not ([`set_wanted`]):
+/// Whether "Win+E opens Routgenie Explorer too" is on with Routgenie Explorer in the background, hook or not ([`set_wanted`]):
 /// with no hook running, [`refresh`] then logs why none runs.
 static WANTED: AtomicBool = AtomicBool::new(false);
 /// Set by [`refresh`] while a hook runs; its thread installs the hook again when it next wakes.
@@ -488,8 +488,8 @@ impl Seen {
 }
 
 /// What became of the last Win+E the hook took, for the log. File Explorer or the Start menu coming
-/// up though Arke took the key (#1663, #1599) means that Windows stopped waiting for the hook, that
-/// a program whose hook comes after Arke's acted on the key, or that Windows doesn't go by the
+/// up though Routgenie Explorer took the key (#1663, #1599) means that Windows stopped waiting for the hook, that
+/// a program whose hook comes after Routgenie Explorer's acted on the key, or that Windows doesn't go by the
 /// hooks there; this tells them apart. Kept in memory only, overwritten by the next one.
 struct Took {
     /// When, by `GetTickCount`; 0 for never.
@@ -510,7 +510,7 @@ static TOOK: Took = Took {
 };
 
 impl Took {
-    /// A hook after Arke's kept the E for itself, so it most likely acts on Win+E.
+    /// A hook after Routgenie Explorer's kept the E for itself, so it most likely acts on Win+E.
     const E_KEPT: u32 = 1;
     /// The E came from a program, not a keyboard.
     const E_SENT: u32 = 2;
@@ -518,12 +518,12 @@ impl Took {
     const E_SENT_AGAIN: u32 = 4;
     /// Windows accepted the key of [`mask_start_menu`].
     const MASK_SENT: u32 = 8;
-    /// That key reached the hook, so no hook before Arke's kept it.
+    /// That key reached the hook, so no hook before Routgenie Explorer's kept it.
     const MASK_SEEN: u32 = 16;
-    /// A hook after Arke's kept it, so the Start menu doesn't know of it.
+    /// A hook after Routgenie Explorer's kept it, so the Start menu doesn't know of it.
     const MASK_KEPT: u32 = 32;
 
-    /// What one key event adds to `how`: `kept` when a hook after Arke's kept it.
+    /// What one key event adds to `how`: `kept` when a hook after Routgenie Explorer's kept it.
     fn bits(event: KeyEvent, verdict: Verdict, kept: bool) -> u32 {
         let when = |on: bool, bit: u32| if on { bit } else { 0 };
         if event.vk == VK_MASK && event.injected {
@@ -603,12 +603,12 @@ fn hooks_timeout() -> String {
 /// Asks the running hook, if there is one, to install itself again. Called when File Explorer
 /// opened at Home or This PC while the hook runs: either the user opened it on purpose (the
 /// taskbar icon, Start), or Win+E went past a hook Windows removed. Reinstalling is harmless in the
-/// first case and repairs the second, so the next Win+E opens Arke. Cheap; from any thread.
+/// first case and repairs the second, so the next Win+E opens Routgenie Explorer. Cheap; from any thread.
 ///
 /// Also logs what the hook had seen by then, what became of the last Win+E it took (`Took`), and
-/// `before`: the program in use before and whether it runs above Arke's level, so a report says why
+/// `before`: the program in use before and whether it runs above Routgenie Explorer's level, so a report says why
 /// Win+E was missed (#34, #1410) or went to File Explorer as well (#1663). With no hook
-/// running while "Win+E opens Arke too" is on ([`set_wanted`]), logs instead what the direct launch
+/// running while "Win+E opens Routgenie Explorer too" is on ([`set_wanted`]), logs instead what the direct launch
 /// check reads now (#1384): if that was a Win+E, Windows went past the registration without the
 /// sign the check looks for.
 pub fn refresh(before: impl FnOnce() -> String) {
@@ -645,7 +645,7 @@ pub fn refresh(before: impl FnOnce() -> String) {
     }
 }
 
-/// Tells [`refresh`] whether "Win+E opens Arke too" is on with Arke in the background, whether or
+/// Tells [`refresh`] whether "Win+E opens Routgenie Explorer too" is on with Routgenie Explorer in the background, whether or
 /// not a hook runs for it. Cheap; from any thread.
 pub fn set_wanted(wanted: bool) {
     WANTED.store(wanted, Ordering::Relaxed);
@@ -714,7 +714,7 @@ impl Drop for Hook {
     }
 }
 
-/// Keeps the hook thread answering at once while the rest of Arke waits in the background: out of
+/// Keeps the hook thread answering at once while the rest of Routgenie Explorer waits in the background: out of
 /// EcoQoS, which the process may be in (`process::set_background_priority`), and at time-critical
 /// priority. Both are hints; the hook runs either way.
 fn keep_responsive() {
@@ -914,7 +914,7 @@ unsafe extern "system" fn on_key(code: i32, wparam: WPARAM, lparam: LPARAM) -> L
             later = unsafe { CallNextHookEx(None, code, wparam, lparam) };
             later
         });
-        // How long Windows waited for this answer, mostly for the hooks after Arke's: only the
+        // How long Windows waited for this answer, mostly for the hooks after Routgenie Explorer's: only the
         // time, the thread reinstalls the hook after this returns.
         // SAFETY: plain Win32 call; reads the tick count.
         let done = unsafe { GetTickCount() };
@@ -934,12 +934,12 @@ unsafe extern "system" fn on_key(code: i32, wparam: WPARAM, lparam: LPARAM) -> L
 }
 
 /// What the hook answers Windows for a key event it decided on. `later_hooks` passes the event to
-/// the hooks after Arke's in the chain (`CallNextHookEx`), and every event goes there, the keys
-/// Arke takes too. Windows asks the hook installed last first, and the hook is installed again
-/// every few minutes, so other programs' hooks usually come after Arke's. One that tells the
+/// the hooks after Routgenie Explorer's in the chain (`CallNextHookEx`), and every event goes there, the keys
+/// Routgenie Explorer takes too. Windows asks the hook installed last first, and the hook is installed again
+/// every few minutes, so other programs' hooks usually come after Routgenie Explorer's. One that tells the
 /// Windows key pressed alone from a shortcut, like a launcher opening on the Windows key, must see
 /// the E of Win+E, or releasing Windows looks like a lone press to it (#1143); many such hooks
-/// ignore injected keys, so [`mask_start_menu`] doesn't tell them. They only watch a key Arke
+/// ignore injected keys, so [`mask_start_menu`] doesn't tell them. They only watch a key Routgenie Explorer
 /// took: whatever they answer, it stops here, so neither Explorer nor the program in front gets it.
 pub(crate) fn answer(verdict: Verdict, later_hooks: impl FnOnce() -> LRESULT) -> LRESULT {
     let later = later_hooks();
@@ -998,7 +998,7 @@ mod tests {
 
     /// The real hook on this desktop: presses Win+E once and checks the hook took it. It sends a
     /// real key press, so it only runs on request:
-    /// `cargo test -p arke-app live_hook_takes_win_e -- --ignored`.
+    /// `cargo test -p routgenie-app live_hook_takes_win_e -- --ignored`.
     #[test]
     #[ignore = "presses Win+E on the real desktop"]
     fn live_hook_takes_win_e() {
@@ -1159,7 +1159,7 @@ mod tests {
     }
 
     /// The hook over whole presses: key events in, what it made of each out. Which keys Windows
-    /// says are held follows from what Windows was given, so an E Arke took isn't among them.
+    /// says are held follows from what Windows was given, so an E Routgenie Explorer took isn't among them.
     #[derive(Default)]
     struct Keyboard {
         press: Press,
@@ -1193,7 +1193,7 @@ mod tests {
     }
 
     /// Either Windows key, held long enough that the E repeats, let go before or after the E, with
-    /// time stamps that are right, all 0, or from long ago: Arke opens once, Windows gets no part
+    /// time stamps that are right, all 0, or from long ago: Routgenie Explorer opens once, Windows gets no part
     /// of the E, and nothing counts as late. An E typed afterwards is a letter.
     #[test]
     fn a_whole_win_e_opens_once_whatever_the_time_stamps_say() {
@@ -1254,7 +1254,7 @@ mod tests {
         assert_eq!(keyboard.key(VK_LWIN, true, 50_000, 0).late, None);
         let late = keyboard.key(VK_E, true, 50_400, 350);
         assert_eq!((late.verdict, late.late), (Verdict::Open, Some(350)));
-        // The hooks after Arke's took 400 ms over the E; the rest of the press comes after that.
+        // The hooks after Routgenie Explorer's took 400 ms over the E; the rest of the press comes after that.
         let answered = late_by(50_400, 50_800);
         assert_eq!(answered, Some(400));
         assert_eq!(
@@ -1276,7 +1276,7 @@ mod tests {
 
     /// Installed again between the E going down and coming up, the hook goes on where it was. A
     /// key event that goes through the new hook and the old one, both in place for a moment, opens
-    /// Arke once, and Windows gets neither the E nor its release.
+    /// Routgenie Explorer once, and Windows gets neither the E nor its release.
     #[test]
     fn a_reinstall_in_the_middle_of_a_press_opens_once() {
         use Verdict::{Open, Pass, Swallow};
@@ -1302,7 +1302,7 @@ mod tests {
             LRESULT(1),
             "the new hook answers Windows"
         );
-        // The Windows key still down: the next E opens Arke again.
+        // The Windows key still down: the next E opens Routgenie Explorer again.
         assert_eq!(keyboard.key(VK_E, true, 50_900, 0).verdict, Open);
     }
 
@@ -1326,13 +1326,13 @@ mod tests {
         assert_eq!(
             answer(Pass, || LRESULT(1)),
             LRESULT(1),
-            "a later hook may block a key Arke leaves alone"
+            "a later hook may block a key Routgenie Explorer leaves alone"
         );
     }
 
-    /// A hook after Arke's that opens something on the Windows key pressed alone, as a launcher
+    /// A hook after Routgenie Explorer's that opens something on the Windows key pressed alone, as a launcher
     /// does: the Windows key went down and up with no other key pressed in between. Injected keys
-    /// don't count, as with many such hooks, so Arke's `VK_MASK` doesn't tell it.
+    /// don't count, as with many such hooks, so Routgenie Explorer's `VK_MASK` doesn't tell it.
     #[derive(Default)]
     struct LoneWin {
         down: bool,
@@ -1363,9 +1363,9 @@ mod tests {
         }
     }
 
-    /// Key events (when, key, pressed, injected) through Arke's hook first, then the launcher's:
+    /// Key events (when, key, pressed, injected) through Routgenie Explorer's hook first, then the launcher's:
     /// what Windows gets for each, and how often the launcher opened.
-    fn arke_then_launcher(events: &[(u32, u16, bool, bool)]) -> (Vec<LRESULT>, u32) {
+    fn routgenie_then_launcher(events: &[(u32, u16, bool, bool)]) -> (Vec<LRESULT>, u32) {
         let (mut at, mut taken, mut launcher) = (0, false, LoneWin::default());
         let answers: Vec<LRESULT> = events
             .iter()
@@ -1378,22 +1378,22 @@ mod tests {
         (answers, launcher.opened)
     }
 
-    /// #1143: Arke's hook, installed again every few minutes, comes before a launcher that opens
+    /// #1143: Routgenie Explorer's hook, installed again every few minutes, comes before a launcher that opens
     /// on the Windows key alone. The launcher still sees the E, so Win+E isn't the Windows key
     /// alone to it.
     #[test]
-    fn a_launcher_after_arke_sees_win_e_is_no_lone_windows_key() {
+    fn a_launcher_after_routgenie_sees_win_e_is_no_lone_windows_key() {
         let (on, blocked) = (LRESULT(0), LRESULT(1));
         let win_e = [
             (5_000, VK_LWIN, true, false),
             (5_100, VK_E, true, false),
-            // Arke's mask key, injected while it takes the E.
+            // Routgenie Explorer's mask key, injected while it takes the E.
             (5_101, VK_MASK, true, true),
             (5_101, VK_MASK, false, true),
             (5_180, VK_E, false, false),
             (5_300, VK_LWIN, false, false),
         ];
-        let (answers, opened) = arke_then_launcher(&win_e);
+        let (answers, opened) = routgenie_then_launcher(&win_e);
         assert_eq!(
             answers,
             [on, blocked, on, on, blocked, on],
@@ -1406,7 +1406,7 @@ mod tests {
             (6_000, VK_LWIN, false, false),
         ];
         assert_eq!(
-            arke_then_launcher(&alone),
+            routgenie_then_launcher(&alone),
             (vec![on, on, on], 1),
             "the Windows key alone still opens the launcher"
         );
@@ -1453,12 +1453,12 @@ mod tests {
                 .ends_with("Win+E left to Windows 1500 ms ago (no other key held)")
         );
         seen.clear();
-        // One Arke took is not one it left.
+        // One Routgenie Explorer took is not one it left.
         seen.note(VK_E, true, Verdict::Open, |k| k == VK_LWIN, 7_000);
         assert!(seen.describe(7_000).ends_with("no Win+E left to Windows"));
     }
 
-    /// #1663, #1599: File Explorer or the Start menu came up though Arke took the key. The log
+    /// #1663, #1599: File Explorer or the Start menu came up though Routgenie Explorer took the key. The log
     /// tells a program that acts on the key as well, or keeps the one that masks the Start menu,
     /// from a Windows that doesn't go by the hooks.
     #[test]
@@ -1555,8 +1555,8 @@ mod tests {
         );
     }
 
-    /// #1410: a slow keyboard hook after Arke's makes Arke's answer late, which Windows may punish
-    /// by removing Arke's hook; the reinstall says which kind of lateness it was.
+    /// #1410: a slow keyboard hook after Routgenie Explorer's makes Routgenie Explorer's answer late, which Windows may punish
+    /// by removing Routgenie Explorer's hook; the reinstall says which kind of lateness it was.
     #[test]
     fn a_reinstall_says_whether_a_key_came_late_or_was_answered_late() {
         assert_eq!(late_reason(250, 0), "a key event reached it 250 ms late");

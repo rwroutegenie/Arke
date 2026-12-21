@@ -3,7 +3,7 @@
 use std::ffi::c_void;
 use std::ptr;
 
-use arke_core::thumbs::Thumbnail;
+use routgenie_core::thumbs::Thumbnail;
 
 /// A `CGSize`.
 #[repr(C)]

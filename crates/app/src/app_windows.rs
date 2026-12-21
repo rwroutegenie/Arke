@@ -1,11 +1,11 @@
-//! Opening Arke's windows: on a folder, where "New windows open to" says, or the last
+//! Opening Routgenie Explorer's windows: on a folder, where "New windows open to" says, or the last
 //! session's windows.
 
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use arke_core::takeover::Target;
+use routgenie_core::takeover::Target;
 use gpui::{App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions, size};
 
 use crate::bench::Bench;
@@ -24,7 +24,7 @@ pub(crate) const BEHIND_SETTLE: Duration = Duration::from_millis(250);
 /// window open already, which took the one at `took`; `None`: it took none, it opened on a folder
 /// asked for in front of them all. Each opens where it was, in the order they had in the taskbar,
 /// so the taskbar keeps it (#1730), a turn apart: the request that started the session, a second
-/// `arke.exe` waiting for its answer (`instance.rs`), is answered once `up` is. Then they are
+/// `routgenie.exe` waiting for its answer (`instance.rs`), is answered once `up` is. Then they are
 /// stacked as they were, the one used last in front, ahead of any of them that Windows activated
 /// on showing it.
 pub(crate) fn open_session_windows(
@@ -129,7 +129,7 @@ async fn next_turn() {
     .await;
 }
 
-/// The Arke window used last, else the newest; `None` when no window is open.
+/// The Routgenie Explorer window used last, else the newest; `None` when no window is open.
 pub(crate) fn last_window(cx: &App) -> Option<gpui::WindowHandle<Workspace>> {
     let windows: Vec<_> = cx
         .windows()
@@ -149,7 +149,7 @@ fn pick_tab_host<H: Copy + PartialEq>(windows: &[H], last: Option<H>) -> Option<
         .or_else(|| windows.last().copied())
 }
 
-/// Brings Arke's window to the front, even when another program owns the foreground (a window
+/// Brings Routgenie Explorer's window to the front, even when another program owns the foreground (a window
 /// opened for a File Explorer window that was just replaced, or by a folder the shell handed over).
 pub(crate) fn bring_to_front(window: &gpui::Window, explorer_thread: Option<u32>) {
     // Linux: GPUI raises its own windows, with the activation token the request came with
@@ -201,7 +201,7 @@ pub(crate) fn open_in_front(
 }
 
 /// What a window is opened for: a folder (from the command line, another program or a second
-/// `arke.exe`), Home or the Recycle Bin, with the items to select in it.
+/// `routgenie.exe`), Home or the Recycle Bin, with the items to select in it.
 pub(crate) struct Asked {
     pub(crate) target: Target,
     pub(crate) select: Vec<Arc<str>>,
@@ -430,7 +430,7 @@ enum AskedFolder {
     Selecting,
 }
 
-/// What Arke's windows go by for the desktop (Wayland's `app_id`, X11's `WM_CLASS`): the id of its
+/// What Routgenie Explorer's windows go by for the desktop (Wayland's `app_id`, X11's `WM_CLASS`): the id of its
 /// desktop entry on Linux, so the dock shows the entry's icon and name; `None` elsewhere.
 #[cfg_attr(
     target_os = "linux",
@@ -439,7 +439,7 @@ enum AskedFolder {
 pub(crate) fn window_app_id() -> Option<String> {
     #[cfg(target_os = "linux")]
     {
-        Some(arke_platform::linux::desktop_entry::APP_ID.to_owned())
+        Some(routgenie_platform::linux::desktop_entry::APP_ID.to_owned())
     }
     #[cfg(not(target_os = "linux"))]
     {

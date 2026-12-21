@@ -6,10 +6,10 @@ use std::collections::HashMap;
 use std::collections::hash_map::Entry as MapEntry;
 use std::path::{Path, PathBuf};
 
-use arke_core::archive::{Unchangeable, zip_method_name};
-use arke_core::archive_fs::{FolderFacts, ItemFacts};
-use arke_core::archive_path::ArchivePath;
-use arke_core::dirsize::{Space, Usage};
+use routgenie_core::archive::{Unchangeable, zip_method_name};
+use routgenie_core::archive_fs::{FolderFacts, ItemFacts};
+use routgenie_core::archive_path::ArchivePath;
+use routgenie_core::dirsize::{Space, Usage};
 use rust_i18n::t;
 
 use super::{InfoRow, Loaded, Properties, Row};

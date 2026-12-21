@@ -4,8 +4,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use arke_core::NavKind;
-use arke_core::path::shown_text;
+use routgenie_core::NavKind;
+use routgenie_core::path::shown_text;
 use gpui::{App, Context, Entity, Window, prelude::*};
 
 use super::{NewTab, OpenCommandPalette, OpenPalette, Workspace, home, sidebar};

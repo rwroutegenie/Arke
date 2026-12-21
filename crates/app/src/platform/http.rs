@@ -2,14 +2,14 @@
 //! certificate store and proxy settings apply (Windows: WinHTTP, `platform/src/windows/http.rs`).
 //! Call from a background thread.
 
-pub(crate) use arke_platform::http::HttpError;
+pub(crate) use routgenie_platform::http::HttpError;
 
-/// What Arke's requests call themselves (the User-Agent): `Arke/<version>`.
+/// What Routgenie Explorer's requests call themselves (the User-Agent): `Routgenie Explorer/<version>`.
 pub(super) fn user_agent() -> String {
-    format!("Arke/{}", crate::build_info::VERSION)
+    format!("Routgenie Explorer/{}", crate::build_info::VERSION)
 }
 
-// Where Arke isn't ported: every request fails.
+// Where Routgenie Explorer isn't ported: every request fails.
 #[cfg(not(windows))]
 pub(crate) use super::port::http::{get_resumed_via, get_text, get_text_via};
 

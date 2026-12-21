@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 env:
-  ARKE_UNPORTED: "1"
+  ROUTGENIE_UNPORTED: "1"
   CARGO_PROFILE_RELEASE_FAST_DEBUG: line-tables-only
 
 jobs:
@@ -25,22 +25,22 @@ jobs:
         with:
           key: package
       - name: Build
-        run: cargo build --profile release-fast -p arke-app --bin arke --target aarch64-apple-darwin --locked
-      - name: Start Arke and take a screenshot
+        run: cargo build --profile release-fast -p routgenie-app --bin routgenie --target aarch64-apple-darwin --locked
+      - name: Start Routgenie Explorer and take a screenshot
         run: |
           mkdir -p out
-          export ARKE_LOG_STDERR=1 RUST_LOG=debug
-          target/aarch64-apple-darwin/release-fast/arke >out/arke.log 2>&1 &
+          export ROUTGENIE_LOG_STDERR=1 RUST_LOG=debug
+          target/aarch64-apple-darwin/release-fast/routgenie >out/routgenie.log 2>&1 &
           pid=$!
           sleep 20
-          if kill -0 "$pid" 2>/dev/null; then echo "arke is running"; else echo "arke exited"; fi
+          if kill -0 "$pid" 2>/dev/null; then echo "routgenie is running"; else echo "routgenie exited"; fi
           screencapture -x out/screen.png || echo "screencapture failed"
           system_profiler SPDisplaysDataType 2>/dev/null | head -20 > out/displays.txt || true
           kill "$pid" 2>/dev/null || true
           ls -l out
-          tail -60 out/arke.log
+          tail -60 out/routgenie.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: arke-screenshot
+          name: routgenie-screenshot
           path: out/

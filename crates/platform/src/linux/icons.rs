@@ -10,7 +10,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use arke_core::thumbs::Thumbnail;
+use routgenie_core::thumbs::Thumbnail;
 
 use super::user_dirs::{UserDir, user_dir};
 

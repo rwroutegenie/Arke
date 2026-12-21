@@ -1,5 +1,5 @@
-//! arke-notes: release notes in English, Traditional and Simplified Chinese, the changeset format
-//! and the `CHANGELOG*.md` files. Shared by xtask (which writes them) and Arke's What's new page
+//! routgenie-notes: release notes in English, Traditional and Simplified Chinese, the changeset format
+//! and the `CHANGELOG*.md` files. Shared by xtask (which writes them) and Routgenie Explorer's What's new page
 //! (`crates/app/src/whats_new.rs`, which reads them), so both agree on the format.
 //!
 //! A changeset is English first, then a block per translation:
@@ -27,7 +27,7 @@
 use std::fmt::Write as _;
 
 /// Languages of the notes. English is the source and the fallback. Not the interface's languages
-/// (`arke_lang::LANGS`): a language added there needs no release notes of its own, and a test of
+/// (`routgenie_lang::LANGS`): a language added there needs no release notes of its own, and a test of
 /// `cargo xtask i18n` checks that each of these is one of those.
 pub const LANGS: [&str; 3] = ["en", "zh-TW", "zh-CN"];
 
@@ -257,7 +257,7 @@ pub fn highlights_heading(lang: &str) -> &'static str {
 }
 
 /// Whether `heading` is the highlights' heading, in any language (the GitHub release is English
-/// whatever language Arke shows).
+/// whatever language Routgenie Explorer shows).
 pub fn is_highlights_heading(heading: &str) -> bool {
     LANGS
         .iter()
@@ -664,12 +664,12 @@ mod tests {
     #[test]
     fn markup_is_dropped_for_display() {
         assert_eq!(
-            plain("**Never freezes.** Run `arke --uninstall`"),
-            "Never freezes. Run arke --uninstall"
+            plain("**Never freezes.** Run `routgenie --uninstall`"),
+            "Never freezes. Run routgenie --uninstall"
         );
         assert_eq!(
-            plain("[arke.exe](https://example.com/x) · [b](u)"),
-            "arke.exe · b"
+            plain("[routgenie.exe](https://example.com/x) · [b](u)"),
+            "routgenie.exe · b"
         );
         assert_eq!(plain("a [bracket] stays"), "a [bracket] stays");
     }

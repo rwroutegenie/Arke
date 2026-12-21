@@ -2,17 +2,17 @@
 # /usr, with no scripts of their own (the distributions' triggers and hooks refresh the menu and
 # icon caches). bundle.sh runs nFPM with this file and sets:
 #
-#   ARKE_VERSION     0.13.0, 0.13.0-rc.1 (packaged as 0.13.0~rc.1, which sorts before 0.13.0)
-#   ARKE_NFPM_ARCH   amd64 or arm64
-#   ARKE_APP_DIR     the arke.app folder going into the tarball
-#   ARKE_PACKAGING   this folder
+#   ROUTGENIE_VERSION     0.13.0, 0.13.0-rc.1 (packaged as 0.13.0~rc.1, which sorts before 0.13.0)
+#   ROUTGENIE_NFPM_ARCH   amd64 or arm64
+#   ROUTGENIE_APP_DIR     the routgenie.app folder going into the tarball
+#   ROUTGENIE_PACKAGING   this folder
 #
-# /usr/share/arke/packaged-by tells Arke a package manager installed it, so it never replaces the
+# /usr/share/routgenie/packaged-by tells Routgenie Explorer a package manager installed it, so it never replaces the
 # program itself and points at the package manager instead (update.rs, `package_manager`).
-name: arke
-arch: ${ARKE_NFPM_ARCH}
+name: routgenie
+arch: ${ROUTGENIE_NFPM_ARCH}
 platform: linux
-version: ${ARKE_VERSION}
+version: ${ROUTGENIE_VERSION}
 version_schema: semver
 release: "1"
 section: utils
@@ -23,103 +23,103 @@ description: |-
   GPU-rendered and written in Rust, with tabs, a preview pane and fast search;
   disks, networks and big folders never hold up the window.
 vendor: Koimsurai
-homepage: https://github.com/Koimsurai/Arke
+homepage: https://github.com/rwroutegenie/Routgenie-Explorer
 license: AGPL-3.0-only
 
 contents:
-  - src: ${ARKE_APP_DIR}/bin/arke
-    dst: /usr/bin/arke
+  - src: ${ROUTGENIE_APP_DIR}/bin/routgenie
+    dst: /usr/bin/routgenie
     expand: true
     file_info:
       mode: 0755
   # Quick Look's video player (crates/video-host): links GStreamer, which the packages only
-  # recommend; Arke runs without it and shows videos' poster frames.
-  - src: ${ARKE_APP_DIR}/bin/arke-video-host
-    dst: /usr/bin/arke-video-host
+  # recommend; Routgenie Explorer runs without it and shows videos' poster frames.
+  - src: ${ROUTGENIE_APP_DIR}/bin/routgenie-video-host
+    dst: /usr/bin/routgenie-video-host
     expand: true
     file_info:
       mode: 0755
-  - src: ${ARKE_APP_DIR}/share/applications/io.github.koimsurai.Arke.desktop
-    dst: /usr/share/applications/io.github.koimsurai.Arke.desktop
+  - src: ${ROUTGENIE_APP_DIR}/share/applications/io.github.rwroutegenie.Routgenie.desktop
+    dst: /usr/share/applications/io.github.rwroutegenie.Routgenie.desktop
     expand: true
     file_info:
       mode: 0644
-  # What GNOME Software and KDE Discover show for Arke (AppStream).
-  - src: ${ARKE_APP_DIR}/share/metainfo/io.github.koimsurai.Arke.metainfo.xml
-    dst: /usr/share/metainfo/io.github.koimsurai.Arke.metainfo.xml
+  # What GNOME Software and KDE Discover show for Routgenie Explorer (AppStream).
+  - src: ${ROUTGENIE_APP_DIR}/share/metainfo/io.github.rwroutegenie.Routgenie.metainfo.xml
+    dst: /usr/share/metainfo/io.github.rwroutegenie.Routgenie.metainfo.xml
     expand: true
     file_info:
       mode: 0644
-  # "Continue as administrator": the prompt's words and `auth_admin_keep` for /usr/bin/arke
+  # "Continue as administrator": the prompt's words and `auth_admin_keep` for /usr/bin/routgenie
   # --admin-helper (crates/app/src/platform/linux/admin.rs).
-  - src: ${ARKE_APP_DIR}/share/polkit-1/actions/io.github.koimsurai.Arke.policy
-    dst: /usr/share/polkit-1/actions/io.github.koimsurai.Arke.policy
+  - src: ${ROUTGENIE_APP_DIR}/share/polkit-1/actions/io.github.rwroutegenie.Routgenie.policy
+    dst: /usr/share/polkit-1/actions/io.github.rwroutegenie.Routgenie.policy
     expand: true
     file_info:
       mode: 0644
-  - src: ${ARKE_APP_DIR}/share/icons/hicolor/48x48/apps/io.github.koimsurai.Arke.png
-    dst: /usr/share/icons/hicolor/48x48/apps/io.github.koimsurai.Arke.png
+  - src: ${ROUTGENIE_APP_DIR}/share/icons/hicolor/48x48/apps/io.github.rwroutegenie.Routgenie.png
+    dst: /usr/share/icons/hicolor/48x48/apps/io.github.rwroutegenie.Routgenie.png
     expand: true
     file_info:
       mode: 0644
-  - src: ${ARKE_APP_DIR}/share/icons/hicolor/128x128/apps/io.github.koimsurai.Arke.png
-    dst: /usr/share/icons/hicolor/128x128/apps/io.github.koimsurai.Arke.png
+  - src: ${ROUTGENIE_APP_DIR}/share/icons/hicolor/128x128/apps/io.github.rwroutegenie.Routgenie.png
+    dst: /usr/share/icons/hicolor/128x128/apps/io.github.rwroutegenie.Routgenie.png
     expand: true
     file_info:
       mode: 0644
-  - src: ${ARKE_APP_DIR}/share/icons/hicolor/256x256/apps/io.github.koimsurai.Arke.png
-    dst: /usr/share/icons/hicolor/256x256/apps/io.github.koimsurai.Arke.png
+  - src: ${ROUTGENIE_APP_DIR}/share/icons/hicolor/256x256/apps/io.github.rwroutegenie.Routgenie.png
+    dst: /usr/share/icons/hicolor/256x256/apps/io.github.rwroutegenie.Routgenie.png
     expand: true
     file_info:
       mode: 0644
-  - src: ${ARKE_APP_DIR}/share/icons/hicolor/scalable/apps/io.github.koimsurai.Arke.svg
-    dst: /usr/share/icons/hicolor/scalable/apps/io.github.koimsurai.Arke.svg
+  - src: ${ROUTGENIE_APP_DIR}/share/icons/hicolor/scalable/apps/io.github.rwroutegenie.Routgenie.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/io.github.rwroutegenie.Routgenie.svg
     expand: true
     file_info:
       mode: 0644
-  - src: ${ARKE_APP_DIR}/share/doc/arke/THIRD_PARTY_LICENSES.md
-    dst: /usr/share/doc/arke/THIRD_PARTY_LICENSES.md
+  - src: ${ROUTGENIE_APP_DIR}/share/doc/routgenie/THIRD_PARTY_LICENSES.md
+    dst: /usr/share/doc/routgenie/THIRD_PARTY_LICENSES.md
     expand: true
     file_info:
       mode: 0644
-  - src: ${ARKE_APP_DIR}/share/doc/arke/THIRD_PARTY_NOTICES.md
-    dst: /usr/share/doc/arke/THIRD_PARTY_NOTICES.md
+  - src: ${ROUTGENIE_APP_DIR}/share/doc/routgenie/THIRD_PARTY_NOTICES.md
+    dst: /usr/share/doc/routgenie/THIRD_PARTY_NOTICES.md
     expand: true
     file_info:
       mode: 0644
   # Debian keeps the license as `copyright`; Arch under /usr/share/licenses.
-  - src: ${ARKE_APP_DIR}/share/doc/arke/LICENSE
-    dst: /usr/share/doc/arke/copyright
+  - src: ${ROUTGENIE_APP_DIR}/share/doc/routgenie/LICENSE
+    dst: /usr/share/doc/routgenie/copyright
     expand: true
     packager: deb
     file_info:
       mode: 0644
-  - src: ${ARKE_APP_DIR}/share/doc/arke/LICENSE
-    dst: /usr/share/doc/arke/LICENSE
+  - src: ${ROUTGENIE_APP_DIR}/share/doc/routgenie/LICENSE
+    dst: /usr/share/doc/routgenie/LICENSE
     expand: true
     packager: rpm
     file_info:
       mode: 0644
-  - src: ${ARKE_APP_DIR}/share/doc/arke/LICENSE
-    dst: /usr/share/licenses/arke/LICENSE
+  - src: ${ROUTGENIE_APP_DIR}/share/doc/routgenie/LICENSE
+    dst: /usr/share/licenses/routgenie/LICENSE
     expand: true
     packager: archlinux
     file_info:
       mode: 0644
-  - src: ${ARKE_PACKAGING}/packaged-by/deb
-    dst: /usr/share/arke/packaged-by
+  - src: ${ROUTGENIE_PACKAGING}/packaged-by/deb
+    dst: /usr/share/routgenie/packaged-by
     expand: true
     packager: deb
     file_info:
       mode: 0644
-  - src: ${ARKE_PACKAGING}/packaged-by/rpm
-    dst: /usr/share/arke/packaged-by
+  - src: ${ROUTGENIE_PACKAGING}/packaged-by/rpm
+    dst: /usr/share/routgenie/packaged-by
     expand: true
     packager: rpm
     file_info:
       mode: 0644
-  - src: ${ARKE_PACKAGING}/packaged-by/archlinux
-    dst: /usr/share/arke/packaged-by
+  - src: ${ROUTGENIE_PACKAGING}/packaged-by/archlinux
+    dst: /usr/share/routgenie/packaged-by
     expand: true
     packager: archlinux
     file_info:
@@ -128,7 +128,7 @@ contents:
 # What the program links to (xcb, xkbcommon, xkbcommon-x11; `objdump -p`, NEEDED) and loads when
 # it runs (the Wayland client library and Vulkan; EGL only when Vulkan is missing). The .rpm
 # names the libraries themselves, which Fedora, AlmaLinux and openSUSE all provide.
-# GStreamer is only recommended: arke-video-host links it (its base plugins hold the player,
+# GStreamer is only recommended: routgenie-video-host links it (its base plugins hold the player,
 # good and libav the usual demuxers and decoders), and without it Quick Look shows videos' poster
 # frames. Fedora's own libav plugin leaves H.264 out; RPM Fusion's has it.
 overrides:

@@ -4,10 +4,10 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use arke_core::Entry;
-use arke_core::filetype::{FileKind, file_kind, known_kind};
-use arke_core::format::{format_size, type_label};
-use arke_core::text::TextEncoding;
+use routgenie_core::Entry;
+use routgenie_core::filetype::{FileKind, file_kind, known_kind};
+use routgenie_core::format::{format_size, type_label};
+use routgenie_core::text::TextEncoding;
 use gpui::{
     AnyElement, Bounds, ClickEvent, Context, DispatchPhase, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, Pixels, Point, ScrollEvent, SharedString, Window, anchored,
@@ -335,8 +335,8 @@ impl PreviewPane {
         Self::page_pill(
             t!(
                 "preview.page_of",
-                page = arke_core::format::format_count(page as usize + 1),
-                pages = arke_core::format::format_count(pages as usize)
+                page = routgenie_core::format::format_count(page as usize + 1),
+                pages = routgenie_core::format::format_count(pages as usize)
             )
             .into_owned(),
             (page > 0, page + 1 < pages),
@@ -451,7 +451,7 @@ impl PreviewPane {
     ) -> impl IntoElement {
         // The title bar is a horizontal bar: its tooltips go below what they explain.
         use crate::workspace::TooltipBelowExt as _;
-        let name = SharedString::from(arke_core::tree::leaf(&preview.entry.name).to_owned());
+        let name = SharedString::from(routgenie_core::tree::leaf(&preview.entry.name).to_owned());
         let is_dir = preview.entry.is_dir_like();
         div()
             .h(theme::h_bar())
@@ -569,7 +569,7 @@ impl PreviewPane {
                     if let Some(ms) = media.duration_ms
                         && !self.video_keys_shown(preview)
                     {
-                        parts.push(arke_core::media_info::format_duration(ms));
+                        parts.push(routgenie_core::media_info::format_duration(ms));
                     }
                 }
                 match body {
@@ -690,8 +690,8 @@ impl PreviewPane {
                                 t!(
                                     "preview.position",
                                     index =
-                                        arke_core::format::format_count(index.map_or(0, |i| i + 1)),
-                                    total = arke_core::format::format_count(total)
+                                        routgenie_core::format::format_count(index.map_or(0, |i| i + 1)),
+                                    total = routgenie_core::format::format_count(total)
                                 )
                                 .into_owned(),
                             ),
@@ -1293,8 +1293,8 @@ pub(super) fn look_backdrop(preview: &Preview) -> gpui::Rgba {
 /// Kinds Quick Look shows on the darker stage (images, PDF pages, slides).
 pub(super) fn on_stage(entry: &Entry) -> bool {
     matches!(file_kind(entry), FileKind::Image | FileKind::Pdf)
-        || arke_core::office::office_kind(&entry.name)
-            == Some(arke_core::office::OfficeKind::Presentation)
+        || routgenie_core::office::office_kind(&entry.name)
+            == Some(routgenie_core::office::OfficeKind::Presentation)
 }
 
 /// Media that waits behind a picture-shaped placeholder: what lands on the stage as a picture

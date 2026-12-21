@@ -5,12 +5,12 @@ use gpui::{App, Bounds, WindowBounds, px, size};
 
 use crate::{explorer, platform, settings};
 
-/// Mica backdrop on Windows 11. Off when ARKE_THEME forces light or dark, since Mica follows the
-/// system theme and a mismatch looks washed out. `ARKE_NO_MICA` disables it.
+/// Mica backdrop on Windows 11. Off when ROUTGENIE_THEME forces light or dark, since Mica follows the
+/// system theme and a mismatch looks washed out. `ROUTGENIE_NO_MICA` disables it.
 pub(crate) fn use_mica() -> bool {
     platform::sys::supports_mica()
-        && std::env::var_os("ARKE_NO_MICA").is_none()
-        && std::env::var_os("ARKE_THEME").is_none()
+        && std::env::var_os("ROUTGENIE_NO_MICA").is_none()
+        && std::env::var_os("ROUTGENIE_THEME").is_none()
 }
 
 /// The main screen. Wayland has none (gpui gives no primary display there): the smallest screen
@@ -71,7 +71,7 @@ fn remembered_size(
 /// ([`default_window_size`]) while nothing is saved yet, as on a first run. `None` for the first
 /// window.
 ///
-/// With no Arke window to go by (only a Properties window is open, say) it is centered on the main
+/// With no Routgenie Explorer window to go by (only a Properties window is open, say) it is centered on the main
 /// screen; on Windows without a remembered size `None`, the default size where the system places
 /// it.
 pub(crate) fn later_window_bounds(
@@ -560,7 +560,7 @@ mod tests {
         }
     }
 
-    /// No Arke window to open beside (only a Properties window, say): centered on the main screen.
+    /// No Routgenie Explorer window to open beside (only a Properties window, say): centered on the main screen.
     #[test]
     fn a_later_window_with_none_in_use_is_centered_on_the_main_screen() {
         assert_eq!(

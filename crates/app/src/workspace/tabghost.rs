@@ -62,7 +62,7 @@ impl Workspace {
             return;
         };
         let screen = window.bounds().origin + local;
-        let hint: SharedString = if self.arke_window_at(screen, window, cx).is_some() {
+        let hint: SharedString = if self.routgenie_window_at(screen, window, cx).is_some() {
             t!("tabs.drop_into_window").into()
         } else if self.tabs.len() > 1 {
             t!("tabs.drop_new_window").into()

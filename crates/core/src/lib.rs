@@ -1,9 +1,9 @@
-//! arke-core: platform-independent directory model, sorting, filtering, search,
+//! routgenie-core: platform-independent directory model, sorting, filtering, search,
 //! thumbnail decoding and the background directory service.
 //! No UI framework and no direct Windows API calls (only std and notify), with two exceptions:
 //! - `archive` loads Windows' own libarchive (archiveint.dll) or runs its tar.exe for RAR and
 //!   compressed tars, so RAR support comes from the copy Windows ships instead of a decoder linked
-//!   into Arke.
+//!   into Routgenie Explorer.
 //! - `winfs`, behind `RealFs`: the folder watcher (`ReadDirectoryChangesW`, see there for why not
 //!   notify), folder listings (`GetFileInformationByHandleEx`) and the folder size walk
 //!   (`FindFirstFileExW` with large fetches, also for listings of file servers), and telling
@@ -92,8 +92,8 @@ pub(crate) mod alloc_peak {
         (out, (peak - base).max(0).cast_unsigned())
     }
 }
-// File formats live in arke-formats; they keep their paths here (`arke_core::office`, ...).
-pub use arke_formats::{
+// File formats live in routgenie-formats; they keep their paths here (`routgenie_core::office`, ...).
+pub use routgenie_formats::{
     design, epub, exif, highlight, markdown, office, photo_header, raw, text, text_lines,
 };
 

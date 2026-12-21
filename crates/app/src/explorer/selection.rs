@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
-use arke_core::{Entry, NavKind, SearchHit, Selection};
+use routgenie_core::{Entry, NavKind, SearchHit, Selection};
 use gpui::{App, Context, KeyDownEvent, MouseDownEvent, Pixels, ScrollStrategy, Window};
 
 use super::enter::{EnterIn, as_folder, opens_here};
@@ -794,9 +794,9 @@ impl Explorer {
 
     /// Opens with the default app, in this view's sort order (Photos steps through the folder in
     /// it). ShellExecuteExW loads third-party shell extensions, so it runs on a dedicated STA
-    /// thread. Shortcuts (`.lnk`) to folders open in Arke instead of Explorer, and so do archives
+    /// thread. Shortcuts (`.lnk`) to folders open in Routgenie Explorer instead of Explorer, and so do archives
     /// the system has no program of its own for (`explorer/enter.rs`). Any other file whose type
-    /// Windows opens with Arke itself isn't handed over: that would only start Arke with it again,
+    /// Windows opens with Routgenie Explorer itself isn't handed over: that would only start Routgenie Explorer with it again,
     /// over and over (#913); the tab says so instead.
     pub(super) fn open_file(&self, path: PathBuf, cx: &mut App) {
         self.open_file_sorted(path, Some(self.sort), cx);
@@ -808,8 +808,8 @@ impl Explorer {
         self.open_file_sorted(path, None, cx);
     }
 
-    fn open_file_sorted(&self, path: PathBuf, sort: Option<arke_core::SortSpec>, cx: &mut App) {
-        if arke_core::archive_path::in_archive(&path) {
+    fn open_file_sorted(&self, path: PathBuf, sort: Option<routgenie_core::SortSpec>, cx: &mut App) {
+        if routgenie_core::archive_path::in_archive(&path) {
             self.open_packed(vec![path], cx);
             return;
         }
@@ -833,16 +833,16 @@ impl Explorer {
                 return;
             }
             let started = std::time::Instant::now();
-            let arke = shell.opens_with_arke(&path);
+            let routgenie = shell.opens_with_routgenie(&path);
             // The program's name is read before the file is handed over: in a slow open
             // (#1059) the log tells this step from the next ones (`Shell::open`).
             let checked = started.elapsed();
             if checked.as_millis() >= 100 {
                 log::info!("open {}: program checked in {checked:?}", path.display());
             }
-            if arke {
-                log::info!("{} opens with Arke: not handed to Windows", path.display());
-                let error = crate::shell::ShellError::OpensWithArke;
+            if routgenie {
+                log::info!("{} opens with Routgenie Explorer: not handed to Windows", path.display());
+                let error = crate::shell::ShellError::OpensWithRoutgenie;
                 let _ = tx.send(AppEvent::OpenFailed { path, error });
                 return;
             }
@@ -871,7 +871,7 @@ impl Explorer {
 
     /// Opens several files at once (#747): those that open with the same program go to it in one
     /// call, as File Explorer hands them over, so three videos open as one playlist in one
-    /// window. Shortcuts open one by one (one to a folder opens it in Arke). A single file
+    /// window. Shortcuts open one by one (one to a folder opens it in Routgenie Explorer). A single file
     /// takes [`Self::open_file`]'s way.
     pub(in crate::explorer) fn open_files(&self, mut paths: Vec<PathBuf>, cx: &mut App) {
         if paths.len() < 2 {
@@ -883,7 +883,7 @@ impl Explorer {
         // Files in archives are unpacked together.
         let (packed, paths): (Vec<_>, Vec<_>) = paths
             .into_iter()
-            .partition(|path| arke_core::archive_path::in_archive(path));
+            .partition(|path| routgenie_core::archive_path::in_archive(path));
         self.open_packed(packed, cx);
         let is_shortcut =
             |p: &PathBuf| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk"));
@@ -904,7 +904,7 @@ impl Explorer {
         let tx = self.events_tx.clone();
         let sort = self.sort;
         spawn_thread("shell-open", move || {
-            // Archives Arke goes into, each in a tab.
+            // Archives Routgenie Explorer goes into, each in a tab.
             let (folders, files): (Vec<PathBuf>, Vec<PathBuf>) = files
                 .into_iter()
                 .partition(|p| as_folder(p).is_some() && opens_here(&*shell, p));
@@ -913,11 +913,11 @@ impl Explorer {
                 let how = EnterIn::Tab { activate: true };
                 let _ = tx.send(AppEvent::EnterArchives { folders, how });
             }
-            // As in `open_file`: what opens with Arke itself isn't handed over (#913).
+            // As in `open_file`: what opens with Routgenie Explorer itself isn't handed over (#913).
             let (ours, files): (Vec<_>, Vec<_>) =
-                files.into_iter().partition(|p| shell.opens_with_arke(p));
+                files.into_iter().partition(|p| shell.opens_with_routgenie(p));
             for path in ours {
-                let error = crate::shell::ShellError::OpensWithArke;
+                let error = crate::shell::ShellError::OpensWithRoutgenie;
                 let _ = tx.send(AppEvent::OpenFailed { path, error });
             }
             if files.is_empty() {
@@ -953,7 +953,7 @@ impl Explorer {
         self.press.rename = None;
         let alt_props_opened = std::mem::take(&mut self.press.alt_props_opened);
         // Explorer's slow second click: the item was already the only selection, the list
-        // already had focus (the click isn't the one bringing Arke or the list back), and the
+        // already had focus (the click isn't the one bringing Routgenie Explorer or the list back), and the
         // press is on the name.
         if on_name
             && list_was_focused
@@ -1263,7 +1263,7 @@ impl Explorer {
         self.open_row_in_tab(ix, activate, cx);
     }
 
-    /// Opens item `ix` in a new tab when it is a folder, or an archive Arke goes into.
+    /// Opens item `ix` in a new tab when it is a folder, or an archive Routgenie Explorer goes into.
     fn open_row_in_tab(&self, ix: usize, activate: bool, cx: &mut Context<Self>) {
         match self.path_at(ix) {
             Some((path, true)) => cx.emit(ExplorerEvent::OpenInNewTab { path, activate }),

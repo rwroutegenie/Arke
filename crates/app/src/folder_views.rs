@@ -8,7 +8,7 @@
 //! it. Not its grouping: that is the folder's own, or else the default in Settings (#478). A
 //! folder set later above it reaches it the next time it opens.
 //!
-//! Stored in its own file, `%APPDATA%\Arke\folder_views.json`, next to `settings.json` rather than
+//! Stored in its own file, `%APPDATA%\Routgenie Explorer\folder_views.json`, next to `settings.json` rather than
 //! inside it:
 //! - it can hold up to [`MAX_FOLDERS`] entries; inside `settings.json` they would bury the settings a
 //!   person might want to read or edit by hand;
@@ -25,7 +25,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use arke_core::sort::{MAX_SORT_KEYS, SortColumn, SortKey};
+use routgenie_core::sort::{MAX_SORT_KEYS, SortColumn, SortKey};
 use gpui::{App, AppContext, Context, Entity, Global, Task};
 use serde::{Deserialize, Serialize};
 
@@ -107,7 +107,7 @@ thread_local! {
 
 /// The key a folder is remembered under. Windows paths are case-insensitive and the same folder
 /// can be typed with a trailing separator, forward slashes, `.` / `..` or the `\\?\` prefix, so all
-/// of those have to land on one entry: [`arke_core::path::key`] with `.` and `..` resolved. The
+/// of those have to land on one entry: [`routgenie_core::path::key`] with `.` and `..` resolved. The
 /// key comes first so `normalize` sees a plain path (no `\\?\`, whose components are read
 /// differently), and again after, for the separator `normalize` leaves at the end of a root.
 /// String work only; the file system is never asked.
@@ -116,8 +116,8 @@ thread_local! {
 pub(crate) fn folder_key(path: &Path) -> String {
     #[cfg(test)]
     KEY_CALLS.with(|calls| calls.set(calls.get() + 1));
-    let key = arke_core::path::key(path);
-    arke_core::path::key(&arke_core::path::normalize(Path::new(&key)))
+    let key = routgenie_core::path::key(path);
+    routgenie_core::path::key(&routgenie_core::path::normalize(Path::new(&key)))
 }
 
 /// Errors reading or writing the folder views file. They are logged, never shown: losing the
@@ -169,11 +169,11 @@ struct StoredFolder {
     sort_by: SortBy,
     #[serde(default)]
     descending: bool,
-    /// Secondary and tertiary sort keys; left out when there are none. Older Arke ignores it.
+    /// Secondary and tertiary sort keys; left out when there are none. Older Routgenie Explorer ignores it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     then_by: Vec<StoredKey>,
-    /// Grouping picked here; left out when none was. One that can't be read (a newer Arke's) is
-    /// dropped, not the folder. Older Arke ignores these three.
+    /// Grouping picked here; left out when none was. One that can't be read (a newer Routgenie Explorer's) is
+    /// dropped, not the folder. Older Routgenie Explorer ignores these three.
     #[serde(
         default,
         deserialize_with = "lenient",
@@ -260,7 +260,7 @@ impl StoredColumns {
     }
 }
 
-/// A value that can't be read (a newer Arke's, or a hand edit) falls back to the default rather
+/// A value that can't be read (a newer Routgenie Explorer's, or a hand edit) falls back to the default rather
 /// than dropping the folder.
 fn lenient<'de, D, T>(d: D) -> Result<T, D::Error>
 where
@@ -518,7 +518,7 @@ impl FolderViews {
     }
 }
 
-/// Parse the file. Entries that can't be read (an unknown view mode from a newer Arke, a mangled
+/// Parse the file. Entries that can't be read (an unknown view mode from a newer Routgenie Explorer, a mangled
 /// hand edit) are skipped one by one instead of losing every folder.
 fn parse(bytes: &[u8], path: &Path) -> Result<Vec<StoredFolder>, FolderViewsError> {
     // Notepad and PowerShell add a byte order mark when saving UTF-8; serde_json rejects it
@@ -565,10 +565,10 @@ fn save(path: &Path, file: &StoredFile) -> Result<(), FolderViewsError> {
     }
     let json = serde_json::to_vec_pretty(file).map_err(FolderViewsError::Encode)?;
     let tmp = path.with_extension("json.tmp");
-    arke_core::fs::replace_file(path, &tmp, json).map_err(write_err)
+    routgenie_core::fs::replace_file(path, &tmp, json).map_err(write_err)
 }
 
-/// `%APPDATA%\Arke\folder_views.json`, next to the settings (string work only).
+/// `%APPDATA%\Routgenie Explorer\folder_views.json`, next to the settings (string work only).
 pub(crate) fn default_path() -> Option<PathBuf> {
     crate::paths::roaming_file("folder_views.json")
 }

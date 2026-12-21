@@ -1,5 +1,5 @@
 //! Things the log says once per run: the first time of each case, so a line that could repeat
-//! doesn't push older history out of the capped `arke.log`.
+//! doesn't push older history out of the capped `routgenie.log`.
 
 use parking_lot::Mutex;
 

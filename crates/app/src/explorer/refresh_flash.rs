@@ -13,7 +13,7 @@
 
 use std::time::Duration;
 
-use arke_core::Gen;
+use routgenie_core::Gen;
 use gpui::{Context, Styled, Task, Window};
 
 use super::Explorer;

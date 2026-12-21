@@ -1,4 +1,4 @@
-//! Arke's own desktop entry: the application menu shortcut (`applications/<id>.desktop` and its
+//! Routgenie Explorer's own desktop entry: the application menu shortcut (`applications/<id>.desktop` and its
 //! icons in the user's data folder) and start at login (`autostart/<id>.desktop` in the user's
 //! config folder), both as the XDG Desktop Entry, Icon Theme and Autostart specs have them. Plain
 //! files in the user's home, nothing system wide.
@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use super::xdg;
 
-/// Arke's application id: the desktop file's name (without `.desktop`), its icon's name, the
+/// Routgenie Explorer's application id: the desktop file's name (without `.desktop`), its icon's name, the
 /// Wayland `app_id` and the X11 `WM_CLASS` of its windows, so the dock and the application menu
 /// match a window to its entry.
 pub use super::APP_ID;
@@ -17,8 +17,8 @@ pub use super::APP_ID;
 /// The sizes of the icon installed, in pixels (square).
 pub const ICON_SIZES: [u32; 3] = [48, 128, 256];
 
-/// Arke's name in the application menu, the same in every language.
-const NAME: &str = "Arke";
+/// Routgenie Explorer's name in the application menu, the same in every language.
+const NAME: &str = "Routgenie Explorer";
 
 /// The words of the entry in one language. The app hands them in from its locale files, one
 /// `Words` per language, the one without a `locale` first.
@@ -27,7 +27,7 @@ pub struct Words {
     /// The locale suffix of the keys (`de` for `GenericName[de]`); empty for the keys without
     /// one.
     pub locale: String,
-    /// What kind of program Arke is (`File Manager`).
+    /// What kind of program Routgenie Explorer is (`File Manager`).
     pub generic_name: String,
     /// What it does.
     pub comment: String,
@@ -50,7 +50,7 @@ fn localized(key: &str, words: &[Words], text: impl Fn(&Words) -> &str) -> Vec<S
         .collect()
 }
 
-/// The argument that starts Arke in the background, without a window (start at login).
+/// The argument that starts Routgenie Explorer in the background, without a window (start at login).
 const BACKGROUND_ARG: &str = "--background";
 /// The argument that opens a window of its own.
 const NEW_WINDOW_ARG: &str = "--new-window";
@@ -101,7 +101,7 @@ impl Homes {
     }
 }
 
-/// What starts Arke: the AppImage when it runs from one (its mount point changes at every
+/// What starts Routgenie Explorer: the AppImage when it runs from one (its mount point changes at every
 /// start), else the running program, without the ` (deleted)` the kernel appends to the path of
 /// a file an update replaced.
 pub fn launcher() -> io::Result<PathBuf> {
@@ -298,7 +298,7 @@ pub fn write_autostart(homes: &Homes, on: bool, exe: &Path, words: &[Words]) -> 
     }
 }
 
-/// Adds or removes Arke's application menu entry and icons for the user, then asks
+/// Adds or removes Routgenie Explorer's application menu entry and icons for the user, then asks
 /// `update-desktop-database` to refresh the type to program index (best effort: desktops that
 /// don't need it, or don't have it, work without). Slow: not for the UI thread.
 pub fn set_menu_entry(on: bool, icons: &[(u32, Vec<u8>)], words: &[Words]) -> io::Result<()> {
@@ -316,7 +316,7 @@ pub fn set_menu_entry(on: bool, icons: &[(u32, Vec<u8>)], words: &[Words]) -> io
     Ok(())
 }
 
-/// Adds or removes Arke's start at login entry for the user. Slow: not for the UI thread.
+/// Adds or removes Routgenie Explorer's start at login entry for the user. Slow: not for the UI thread.
 pub fn set_autostart(on: bool, words: &[Words]) -> io::Result<()> {
     let homes = no_home(Homes::from_env())?;
     write_autostart(&homes, on, &launcher()?, words)
@@ -390,22 +390,22 @@ mod tests {
         };
         assert_eq!(
             h.menu_file(),
-            Path::new("/h/.local/share/applications/io.github.koimsurai.Arke.desktop")
+            Path::new("/h/.local/share/applications/io.github.rwroutegenie.Routgenie.desktop")
         );
         assert_eq!(
             h.autostart_file(),
-            Path::new("/h/.config/autostart/io.github.koimsurai.Arke.desktop")
+            Path::new("/h/.config/autostart/io.github.rwroutegenie.Routgenie.desktop")
         );
         assert_eq!(
             h.icon_file(128),
-            Path::new("/h/.local/share/icons/hicolor/128x128/apps/io.github.koimsurai.Arke.png")
+            Path::new("/h/.local/share/icons/hicolor/128x128/apps/io.github.rwroutegenie.Routgenie.png")
         );
     }
 
     #[test]
     fn exec_words_are_quoted_when_reserved_characters_need_it() {
-        assert_eq!(exec_word("/usr/bin/arke"), "/usr/bin/arke");
-        assert_eq!(exec_word("/opt/My Apps/arke"), "\"/opt/My Apps/arke\"");
+        assert_eq!(exec_word("/usr/bin/routgenie"), "/usr/bin/routgenie");
+        assert_eq!(exec_word("/opt/My Apps/routgenie"), "\"/opt/My Apps/routgenie\"");
         assert_eq!(exec_word("/a/it's"), "\"/a/it's\"");
         assert_eq!(exec_word("/a/\"q\""), "\"/a/\\\"q\\\"\"");
         assert_eq!(exec_word("/a/$HOME`x`"), "\"/a/\\$HOME\\`x\\`\"");
@@ -440,21 +440,21 @@ mod tests {
 
     #[test]
     fn the_menu_entry_has_what_the_spec_asks() {
-        let text = menu_entry(Path::new("/opt/Arke App/arke"), &words()).unwrap();
+        let text = menu_entry(Path::new("/opt/Routgenie Explorer App/routgenie"), &words()).unwrap();
         assert!(text.starts_with("[Desktop Entry]\nType=Application\n"));
-        assert!(text.contains("\nName=Arke\n"));
+        assert!(text.contains("\nName=Routgenie Explorer\n"));
         assert!(text.contains("\nGenericName=File Manager\nGenericName[de]=Dateimanager\n"));
         assert!(text.contains("\nComment=Browse files\nComment[de]=Dateien\\\\Ordner\n"));
-        assert!(text.contains("\nExec=\"/opt/Arke App/arke\" %U\n"));
-        assert!(text.contains("\nIcon=io.github.koimsurai.Arke\n"));
+        assert!(text.contains("\nExec=\"/opt/Routgenie Explorer App/routgenie\" %U\n"));
+        assert!(text.contains("\nIcon=io.github.rwroutegenie.Routgenie\n"));
         assert!(text.contains("\nTerminal=false\n"));
         assert!(text.contains("\nCategories=System;FileTools;FileManager;\n"));
         assert!(text.contains("\nMimeType=inode/directory;\n"));
         assert!(text.contains("\nStartupNotify=true\n"));
-        assert!(text.contains("\nStartupWMClass=io.github.koimsurai.Arke\n"));
+        assert!(text.contains("\nStartupWMClass=io.github.rwroutegenie.Routgenie\n"));
         assert!(text.contains("\nActions=new-window;\n"));
         assert!(text.contains("\n[Desktop Action new-window]\n"));
-        assert!(text.contains("\nExec=\"/opt/Arke App/arke\" --new-window %U\n"));
+        assert!(text.contains("\nExec=\"/opt/Routgenie Explorer App/routgenie\" --new-window %U\n"));
         // The action's keys come after its header.
         let (main, action) = text.split_once("[Desktop Action new-window]").unwrap();
         assert!(!main.contains("--new-window"));
@@ -464,9 +464,9 @@ mod tests {
 
     #[test]
     fn the_autostart_entry_starts_in_the_background() {
-        let text = autostart_entry(Path::new("/usr/bin/arke"), &words()).unwrap();
-        assert!(text.contains("\nName=Arke\nComment=Browse files\nComment[de]="));
-        assert!(text.contains("\nExec=/usr/bin/arke --background\n"));
+        let text = autostart_entry(Path::new("/usr/bin/routgenie"), &words()).unwrap();
+        assert!(text.contains("\nName=Routgenie Explorer\nComment=Browse files\nComment[de]="));
+        assert!(text.contains("\nExec=/usr/bin/routgenie --background\n"));
         assert!(text.contains("\nX-GNOME-Autostart-enabled=true\n"));
         assert!(text.contains("\nTerminal=false\n"));
         assert!(!text.contains("%U"));
@@ -483,7 +483,7 @@ mod tests {
     fn entries_are_written_and_taken_away() {
         let dir = tempfile::tempdir().unwrap();
         let h = homes(dir.path());
-        let exe = Path::new("/usr/bin/arke");
+        let exe = Path::new("/usr/bin/routgenie");
         let icons = vec![(48, b"png48".to_vec()), (128, b"png128".to_vec())];
         write_menu_entry(&h, true, exe, &icons, &words()).unwrap();
         write_autostart(&h, true, exe, &words()).unwrap();
@@ -514,11 +514,11 @@ mod tests {
     fn an_old_entry_is_replaced() {
         let dir = tempfile::tempdir().unwrap();
         let h = homes(dir.path());
-        write_menu_entry(&h, true, Path::new("/old/arke"), &[], &words()).unwrap();
-        write_menu_entry(&h, true, Path::new("/new/arke"), &[], &words()).unwrap();
+        write_menu_entry(&h, true, Path::new("/old/routgenie"), &[], &words()).unwrap();
+        write_menu_entry(&h, true, Path::new("/new/routgenie"), &[], &words()).unwrap();
         let text = fs::read_to_string(h.menu_file()).unwrap();
-        assert!(text.contains("Exec=/new/arke %U"));
-        assert!(!text.contains("/old/arke"));
+        assert!(text.contains("Exec=/new/routgenie %U"));
+        assert!(!text.contains("/old/routgenie"));
     }
 
     /// A script `name` in `dir` that can be run.
@@ -540,23 +540,23 @@ mod tests {
         let root = dir.path();
         let icon = format!("icons/hicolor/48x48/apps/{APP_ID}.png");
         // A bundle with nothing in it but what the installer looks for.
-        let app = root.join("bundle/arke.app");
-        script(&app.join("bin"), "arke", "echo arke 0.0.0");
+        let app = root.join("bundle/routgenie.app");
+        script(&app.join("bin"), "routgenie", "echo routgenie 0.0.0");
         for (file, text) in [
             (icon.clone(), "png"),
-            (format!("applications/{APP_ID}.desktop"), "Exec=arke %U\n"),
+            (format!("applications/{APP_ID}.desktop"), "Exec=routgenie %U\n"),
         ] {
             let path = app.join("share").join(file);
             fs::create_dir_all(path.parent().unwrap()).unwrap();
             fs::write(path, text).unwrap();
         }
-        let tarball = root.join("arke.tar.gz");
+        let tarball = root.join("routgenie.tar.gz");
         let packed = std::process::Command::new("tar")
             .arg("-czf")
             .arg(&tarball)
             .arg("-C")
             .arg(root.join("bundle"))
-            .arg("arke.app")
+            .arg("routgenie.app")
             .status()
             .unwrap();
         assert!(packed.success());
@@ -587,7 +587,7 @@ mod tests {
                 .args(args)
                 .env("HOME", &home)
                 .env("PATH", &path)
-                .env("ARKE_BUNDLE_PATH", &tarball)
+                .env("ROUTGENIE_BUNDLE_PATH", &tarball)
                 .env_remove("XDG_DATA_HOME")
                 .output()
                 .unwrap();

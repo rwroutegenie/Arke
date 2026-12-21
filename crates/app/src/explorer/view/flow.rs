@@ -10,7 +10,7 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use arke_core::Entry;
+use routgenie_core::Entry;
 use gpui::{AnyElement, Context, Pixels, Size, Window, canvas, div, point, prelude::*, px, size};
 
 use super::super::flow::{self, Flow, Frame, Margins, WidthKey};

@@ -179,7 +179,7 @@ fn home_names_recent_files_as_the_list_does(cx: &mut TestAppContext) {
     assert_eq!(rows(cx), ["report.final", ".env", "site"]);
 }
 
-/// #330: a drive plugged in while Arke runs shows in the sidebar of every window right away,
+/// #330: a drive plugged in while Routgenie Explorer runs shows in the sidebar of every window right away,
 /// not only after a restart, and goes away when pulled out.
 #[gpui::test]
 fn a_drive_plugged_in_shows_in_the_sidebar(cx: &mut TestAppContext) {
@@ -344,7 +344,7 @@ fn the_sidebar_tree_follows_show_hidden_items(cx: &mut TestAppContext) {
         r"C:\p\b",
         vec![
             dir("x"),
-            arke_core::Entry::new("h", arke_core::EntryKind::Dir, 0, None, 0x2),
+            routgenie_core::Entry::new("h", routgenie_core::EntryKind::Dir, 0, None, 0x2),
         ],
     );
     let (ws, cx) = setup_workspace(cx, fs, r"C:\p");
@@ -442,10 +442,10 @@ fn a_folder_that_fails_to_open_from_home_leaves_home(cx: &mut TestAppContext) {
         "Home is still here"
     );
     view.update(cx, |v, _| {
-        assert_eq!(v.page(), Some(arke_core::NavPage::Home));
+        assert_eq!(v.page(), Some(routgenie_core::NavPage::Home));
         assert_eq!(
             v.history_menu(true),
-            [arke_core::Location::Folder(PathBuf::from(r"C:\w"))]
+            [routgenie_core::Location::Folder(PathBuf::from(r"C:\w"))]
         );
     });
 }

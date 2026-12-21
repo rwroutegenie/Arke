@@ -1,17 +1,17 @@
-//! Quick Look's thumbnails of files Arke can't decode itself (videos, Office documents, fonts,
+//! Quick Look's thumbnails of files Routgenie Explorer can't decode itself (videos, Office documents, fonts,
 //! 3D models...) and PDF pages from CoreGraphics.
 //!
 //! The thumbnail call is `QLThumbnailImageCreate`, which Apple deprecated but still ships. It is
 //! looked up when first needed rather than linked, so a system without it only gives no
-//! thumbnails instead of stopping Arke from starting. It makes none for a type that has no
-//! preview (where Finder would show the type's icon), which is what Arke wants.
+//! thumbnails instead of stopping Routgenie Explorer from starting. It makes none for a type that has no
+//! preview (where Finder would show the type's icon), which is what Routgenie Explorer wants.
 
 use std::ffi::{CString, c_char, c_void};
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 use std::sync::OnceLock;
 
-use arke_core::thumbs::Thumbnail;
+use routgenie_core::thumbs::Thumbnail;
 
 use super::cg::{self, CGImageRelease, CGRect, CGSize};
 use crate::types::PdfRender;

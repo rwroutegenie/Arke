@@ -5,11 +5,11 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleExecutable</key>
-    <string>arke</string>
+    <string>routgenie</string>
     <key>CFBundleIconFile</key>
-    <string>arke</string>
+    <string>routgenie</string>
     <key>CFBundleIdentifier</key>
-    <string>io.github.koimsurai.Arke</string>
+    <string>io.github.rwroutegenie.Routgenie</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>

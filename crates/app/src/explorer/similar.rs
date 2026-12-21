@@ -7,7 +7,7 @@
 //! `'` asks for exact matches only and gets no such row.
 //!
 //! - The hits keep the exact ones first and the similar ones last
-//!   ([`arke_core::SearchResults::similar`], `Filtered` for the folder's list), in any sort order.
+//!   ([`routgenie_core::SearchResults::similar`], `Filtered` for the folder's list), in any sort order.
 //! - "This folder" keeps its view. In Details, the column view and the icons the row is between the
 //!   items as it is between hits (after the groups, when grouped). The List view and the photo wall
 //!   have no rows to put it between: it stays under the list.
@@ -21,8 +21,8 @@
 use std::ops::Range;
 use std::sync::Arc;
 
-use arke_core::index_query::{self as iq, NameMatch};
-use arke_core::{SearchHit, SearchSort};
+use routgenie_core::index_query::{self as iq, NameMatch};
+use routgenie_core::{SearchHit, SearchSort};
 use gpui::{
     AnyElement, ClickEvent, Context, MouseButton, MouseDownEvent, Pixels, ScrollStrategy,
     SharedString, Window, div, prelude::*, px, svg,
@@ -76,8 +76,8 @@ pub(crate) fn sort_hits(
     sort: SearchSort,
 ) -> Vec<Arc<SearchHit>> {
     let split = hits.len().saturating_sub(similar);
-    let mut out = arke_core::sort_search_hits(&hits[..split], sort);
-    out.extend(arke_core::sort_search_hits(&hits[split..], sort));
+    let mut out = routgenie_core::sort_search_hits(&hits[..split], sort);
+    out.extend(routgenie_core::sort_search_hits(&hits[split..], sort));
     out
 }
 
@@ -176,7 +176,7 @@ impl Explorer {
 
     /// The finished exact search found nothing in the subfolders: look for similar names instead.
     /// Returns whether it did (the empty result is then not shown).
-    pub(super) fn fall_back_to_similar(&mut self, results: &arke_core::SearchResults) -> bool {
+    pub(super) fn fall_back_to_similar(&mut self, results: &routgenie_core::SearchResults) -> bool {
         if results.searching
             || !results.hits.is_empty()
             || self.search_names() != NameMatch::Exact

@@ -191,13 +191,13 @@ fn png_claiming(w: u32, h: u32) -> Vec<u8> {
     out
 }
 
-/// An image whose header claims more pixels than Arke decodes (#824), whose file is over its size
+/// An image whose header claims more pixels than Routgenie Explorer decodes (#824), whose file is over its size
 /// limit, or that its decoder doesn't know (#751) gets Windows' thumbnail; one Windows has none
 /// for either is asked about once.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
-fn images_arke_cant_decode_ask_windows(cx: &mut TestAppContext) {
-    let big = arke_core::filetype::MAX_THUMBNAIL_SOURCE + 1;
+fn images_routgenie_cant_decode_ask_windows(cx: &mut TestAppContext) {
+    let big = routgenie_core::filetype::MAX_THUMBNAIL_SOURCE + 1;
     let key = MediaKey::sized(Path::new(r"C:\pics824"), &file("scan.png", big), Some(192))
         .expect("a key for an oversized image");
     assert_eq!(key.kind, MediaKind::Video);
@@ -215,7 +215,7 @@ fn images_arke_cant_decode_ask_windows(cx: &mut TestAppContext) {
     for name in ["broken.png", "print.tif"] {
         fs.set_content(
             format!(r"C:\pics824\{name}"),
-            b"nothing Arke knows".to_vec(),
+            b"nothing Routgenie Explorer knows".to_vec(),
         );
     }
     let shell = Arc::new(FakeShell::default());
@@ -961,7 +961,7 @@ fn base64(bytes: &[u8]) -> String {
     out
 }
 
-/// Design files show the thumbnail they carry (#365), read by Arke itself: Photoshop's from its
+/// Design files show the thumbnail they carry (#365), read by Routgenie Explorer itself: Photoshop's from its
 /// image resources, Illustrator's from its XMP. One without a thumbnail falls back to its type's
 /// icon from then on. Windows is never asked for their thumbnails.
 #[gpui::test]
@@ -999,7 +999,7 @@ fn design_files_show_the_thumbnail_they_carry(cx: &mut TestAppContext) {
             .map(|key| key.path)
     };
     let deadline = Instant::now() + Duration::from_secs(20);
-    // Nothing is asked for the one without: Arke has an icon for the type.
+    // Nothing is asked for the one without: Routgenie Explorer has an icon for the type.
     while loaded_media(&view, cx) != expected || plain_key().is_some() {
         assert!(
             Instant::now() < deadline,
@@ -1017,7 +1017,7 @@ fn design_files_show_the_thumbnail_they_carry(cx: &mut TestAppContext) {
     );
     assert!(
         shell.type_icons.lock().is_empty(),
-        "nor its icon: Arke has one for the type"
+        "nor its icon: Routgenie Explorer has one for the type"
     );
 }
 
@@ -1174,7 +1174,7 @@ fn customized_folders_show_their_own_icon(cx: &mut TestAppContext) {
     );
     // Read off the UI thread, as everything that reads the disk.
     let ini = std::thread::spawn(move || {
-        arke_core::Fs::read(&*fs, Path::new(r"C:\art274\Covers\desktop.ini"), 1024).unwrap()
+        routgenie_core::Fs::read(&*fs, Path::new(r"C:\art274\Covers\desktop.ini"), 1024).unwrap()
     })
     .join()
     .unwrap();
@@ -1403,7 +1403,7 @@ fn big_files_are_not_read_over_the_network(cx: &mut TestAppContext) {
     );
 }
 
-/// Nothing is read from a server while Arke copies from or to it: the copy has the line. The
+/// Nothing is read from a server while Routgenie Explorer copies from or to it: the copy has the line. The
 /// pictures come once it is done (#1606).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "UNC paths")]
@@ -1569,7 +1569,7 @@ fn folders_show_the_pictures_they_hold(cx: &mut TestAppContext) {
     // Which pictures: the first two by name, and a hidden `Folder.png` before them.
     let px = view.update(cx, |v, _| v.thumbnail_px());
     let cached = |path: &str| {
-        let key = arke_core::thumb_cache::ThumbKey {
+        let key = routgenie_core::thumb_cache::ThumbKey {
             path: PathBuf::from(path),
             modified: None,
             size: 100,
@@ -1779,7 +1779,7 @@ fn a_changed_folder_gets_its_picture(cx: &mut TestAppContext) {
     assert_eq!(picture_reads("C:\\change324").len(), 2, "read again once");
 }
 
-/// #280: Arke's own type icons wear the icon of their default app in a corner, asked once per
+/// #280: Routgenie Explorer's own type icons wear the icon of their default app in a corner, asked once per
 /// type (never for a type Windows' icon stands for, which shows the app already), in the icons
 /// view; on a list's small icons it would hide what the file is.
 #[gpui::test]
@@ -1831,7 +1831,7 @@ fn a_photos_preview_stands_in_until_the_photo_is_read(cx: &mut TestAppContext) {
     )
     .expect("a thumbnail");
     let preview = photo.preview().expect("bigger than its preview");
-    let picture = |width: u32, height: u32| arke_core::thumbs::Thumbnail {
+    let picture = |width: u32, height: u32| routgenie_core::thumbs::Thumbnail {
         width,
         height,
         rgba: vec![200; width as usize * height as usize * 4],

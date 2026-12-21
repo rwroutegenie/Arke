@@ -23,7 +23,7 @@ fn open<'a>(
     &'a mut VisualTestContext,
 ) {
     let dir = tempfile::Builder::new()
-        .prefix("arke-made-undo-")
+        .prefix("routgenie-made-undo-")
         .tempdir()
         .unwrap();
     let fs = FakeFs::new();

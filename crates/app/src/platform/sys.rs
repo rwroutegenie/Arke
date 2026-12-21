@@ -1,6 +1,6 @@
-//! System queries the rest of Arke makes, one implementation per operating system with the same
+//! System queries the rest of Routgenie Explorer makes, one implementation per operating system with the same
 //! signatures (no trait object: tests don't replace these). Grouped as in the port plan. Where
-//! Arke isn't ported, the stand-ins of `unported/sys.rs` take these names (on Linux through
+//! Routgenie Explorer isn't ported, the stand-ins of `unported/sys.rs` take these names (on Linux through
 //! `linux/sys.rs`, which replaces those it has ported); what only Windows'
 //! helper processes use (the menu and thumbnail hosts) has none.
 
@@ -8,9 +8,9 @@
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::current_user_sid;
 #[cfg(windows)]
-pub(crate) use arke_indexd::sec::current_user_sid;
+pub(crate) use routgenie_indexd::sec::current_user_sid;
 
-// The whole-computer search service (arke-indexd, `arke --indexd`; Windows: the USN journal and
+// The whole-computer search service (routgenie-indexd, `routgenie --indexd`; Windows: the USN journal and
 // MFT, Linux: fanotify): whether it is installed and its version, its journal of the drives'
 // changes and file tables, whose profile folders it lists without contents, and who to install
 // it for (Windows: the user's SID, Linux: their uid)
@@ -22,15 +22,15 @@ pub(crate) use super::port::sys::{
     search_service_version,
 };
 #[cfg(any(windows, target_os = "linux"))]
-pub(crate) use arke_indexd::client::{
+pub(crate) use routgenie_indexd::client::{
     ServiceJournal as SearchServiceJournal, installed as search_service_installed,
     installed_version as search_service_version, profiles as search_service_profiles,
 };
 #[cfg(windows)]
-pub(crate) use arke_indexd::sec::current_user_sid as search_service_user;
-// Whether the system's configuration (NixOS) decides if the service runs, not Arke's button
+pub(crate) use routgenie_indexd::sec::current_user_sid as search_service_user;
+// Whether the system's configuration (NixOS) decides if the service runs, not Routgenie Explorer's button
 #[cfg(target_os = "linux")]
-pub(crate) use arke_indexd::client::from_config as search_service_from_config;
+pub(crate) use routgenie_indexd::client::from_config as search_service_from_config;
 /// Whether the system's configuration decides if the search service runs: only on NixOS.
 #[cfg(not(target_os = "linux"))]
 pub(crate) const fn search_service_from_config() -> bool {
@@ -42,7 +42,7 @@ pub(crate) const fn search_service_from_config() -> bool {
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::{SystemPortable, SystemSecrets};
 #[cfg(windows)]
-pub(crate) use arke_remote::{
+pub(crate) use routgenie_remote::{
     creds::CredentialManager as SystemSecrets, wpd::Wpd as SystemPortable,
 };
 
@@ -81,9 +81,9 @@ pub(crate) use super::windows::{
     system_accent,
 };
 
-// Arke's own windows
-// Requests other programs send to one of Arke's windows (Windows: `WM_COPYDATA`), answered with
-// the handler's bytes, and Arke's windows front to back (their HWNDs)
+// Routgenie Explorer's own windows
+// Requests other programs send to one of Routgenie Explorer's windows (Windows: `WM_COPYDATA`), answered with
+// the handler's bytes, and Routgenie Explorer's windows front to back (their HWNDs)
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::serve_window_requests;
 #[cfg(not(windows))]
@@ -107,14 +107,14 @@ pub(crate) use super::windows::ui_activity;
 pub(crate) use super::unported::sys::set_taskbar_progress;
 #[cfg(windows)]
 pub(crate) use super::windows::taskbar_progress::set as set_taskbar_progress;
-// Whether the window in front on the desktop is one of Arke's (elsewhere than on Windows, GPUI's
+// Whether the window in front on the desktop is one of Routgenie Explorer's (elsewhere than on Windows, GPUI's
 // active window says it)
 #[cfg(not(windows))]
 pub(crate) use super::unported::sys::owns_foreground;
 #[cfg(windows)]
 pub(crate) use super::windows::process::owns_foreground;
-// Arke's identity on the taskbar: the process takes it before its first window, and each window
-// as it opens, so that a pin starts a plain Arke (#589)
+// Routgenie Explorer's identity on the taskbar: the process takes it before its first window, and each window
+// as it opens, so that a pin starts a plain Routgenie Explorer (#589)
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::{label_app_window, take_taskbar_identity};
 #[cfg(windows)]
@@ -280,37 +280,37 @@ pub(crate) use super::windows::free_space;
 #[cfg(not(windows))]
 pub(crate) use super::unported::sys::{report_drives, report_security};
 #[cfg(windows)]
-pub(crate) use arke_platform::windows::diagnostics::{
+pub(crate) use routgenie_platform::windows::diagnostics::{
     drives as report_drives, security as report_security,
 };
 // More of what a problem report says about the PC: the full Windows version, the libraries in
-// Arke's process that Microsoft didn't publish, and the monitors' and Arke's window's scaling
+// Routgenie Explorer's process that Microsoft didn't publish, and the monitors' and Routgenie Explorer's window's scaling
 #[cfg(not(windows))]
 pub(crate) use super::unported::sys::{report_display, report_edition, report_modules};
 #[cfg(windows)]
-pub(crate) use arke_platform::windows::system_report::{
+pub(crate) use routgenie_platform::windows::system_report::{
     display as report_display, edition as report_edition, foreign_modules as report_modules,
 };
 // What a drive letter is (`GetDriveTypeW`'s number), for the log's account of a failed operation
 #[cfg(not(windows))]
 pub(crate) use super::unported::sys::drive_type;
 #[cfg(windows)]
-pub(crate) use arke_platform::windows::diagnostics::drive_type_of as drive_type;
+pub(crate) use routgenie_platform::windows::diagnostics::drive_type_of as drive_type;
 
 // Tests: a temp folder whose path is longer than `MAX_PATH`, and the profile folder's label.
 #[cfg(all(windows, test))]
 pub(crate) use super::windows::{long_tempdir, profile_label};
 
-// Arke's process: what the system needs as it starts and before it ends
+// Routgenie Explorer's process: what the system needs as it starts and before it ends
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::before_quit;
 #[cfg(windows)]
 pub(crate) use super::windows::before_quit;
-// The platform's one-shot helper commands of arke.exe (`None`: not one of them)
+// The platform's one-shot helper commands of routgenie.exe (`None`: not one of them)
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::run_helper;
 // Off Windows, the helper that runs an operation as administrator, started by the system's
-// permission prompt (`pkexec`), and the only thing Arke's program does when started so (`None`:
+// permission prompt (`pkexec`), and the only thing Routgenie Explorer's program does when started so (`None`:
 // it wasn't)
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::admin_helper;
@@ -321,7 +321,7 @@ pub(crate) use super::windows::fast_recycle::warm_up as warm_up_recycle_bin;
 #[cfg(windows)]
 pub(crate) use super::windows::run_helper;
 
-// Arke's process: how it was started. A copy started with rights or restrictions the desktop's
+// Routgenie Explorer's process: how it was started. A copy started with rights or restrictions the desktop's
 // programs don't have (Windows: as administrator alone, or with the RedirectionGuard an installer
 // passed on) starts again through the desktop shell; `RELAUNCHED_ARG` marks that copy.
 #[cfg(not(windows))]
@@ -343,17 +343,17 @@ pub(crate) use super::windows::redirection_guard::{
     restart_outside_setup, restart_unguarded,
 };
 
-// Arke's processes: priority and memory while waiting in the background, and starting helpers
+// Routgenie Explorer's processes: priority and memory while waiting in the background, and starting helpers
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::{
-    Crash, attach_parent_console, end_with_arke, memory_use, on_crash, process_running,
+    Crash, attach_parent_console, end_with_routgenie, memory_use, on_crash, process_running,
     set_background_priority, set_thread_background_priority, wait_for_process, without_any_console,
     without_console,
 };
 #[cfg(windows)]
 pub(crate) use super::windows::process::{
     Crash, allow_foreground, as_background_helper, attach_parent_console, cap_working_set,
-    end_with_arke, has_visible_window, keep_stdio_private, lift_working_set_cap, memory_use,
+    end_with_routgenie, has_visible_window, keep_stdio_private, lift_working_set_cap, memory_use,
     on_crash, process_running, set_background_priority, set_memory_priority_low,
     set_thread_background_priority, trim_working_set, wait_for_process, without_any_console,
     without_console,
@@ -371,9 +371,9 @@ pub(crate) use super::windows::icons::cloud_thumbnail as make_cloud_thumbnail;
 #[cfg(all(windows, not(test)))]
 pub(crate) use super::windows::pdf::render_page as render_pdf_page;
 // A video's or audio file's details (frame size, length, bitrate) from the system's property
-// handlers, which `thumb_host.rs` also keeps out of Arke's process.
+// handlers, which `thumb_host.rs` also keeps out of Routgenie Explorer's process.
 #[cfg(all(windows, not(test)))]
-pub(crate) use arke_platform::windows::media_info::media_details as read_media_details;
+pub(crate) use routgenie_platform::windows::media_info::media_details as read_media_details;
 
 // Video in Quick Look (#37): closing a closed video's handles (Linux: its ring's descriptor), and
 // on Windows the player `video_host.rs` runs in its helper process with the 1 ms timer it plays
@@ -381,17 +381,17 @@ pub(crate) use arke_platform::windows::media_info::media_details as read_media_d
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::{close_shared_handle, precise_video_timer};
 #[cfg(all(windows, not(test)))]
-pub(crate) use arke_platform::windows::video::Player as VideoPlayer;
+pub(crate) use routgenie_platform::windows::video::Player as VideoPlayer;
 #[cfg(all(windows, not(test)))]
-pub(crate) use arke_platform::windows::video::{
+pub(crate) use routgenie_platform::windows::video::{
     OpenRequest as VideoOpenRequest, PlayerEvent as VideoEvent,
 };
 #[cfg(windows)]
-pub(crate) use arke_platform::windows::video::{
+pub(crate) use routgenie_platform::windows::video::{
     close_shared_handle, precise_timer as precise_video_timer,
 };
 
-// Arke's own pipe: the resident process listens on it, later launches send it what to open
+// Routgenie Explorer's own pipe: the resident process listens on it, later launches send it what to open
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::{
     Listener, ask, listen, process_exe, quit_resident_of, resident_exists, send, serve,
@@ -400,7 +400,7 @@ pub(crate) use super::port::sys::{
 pub(crate) use super::windows::pipe::{
     Listener, ask, listen, process_exe, quit_resident_of, resident_exists, send, serve,
 };
-// The activation token a request to the resident Arke came with, given to GPUI before it is
+// The activation token a request to the resident Routgenie Explorer came with, given to GPUI before it is
 // handled so the window it opens may take the focus (Wayland; Windows passes foreground rights
 // from the sender instead)
 #[cfg(target_os = "linux")]

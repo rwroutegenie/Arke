@@ -8,7 +8,7 @@
 //! code their drag saves the order with: Home's favorite cards and the sidebar's favorites
 //! (`move_pin`), and the pinned commands in Settings › Context menu (`menuprefs.rs`).
 
-use arke_core::format::format_count;
+use routgenie_core::format::format_count;
 use gpui::{App, KeyBinding, actions};
 use rust_i18n::t;
 

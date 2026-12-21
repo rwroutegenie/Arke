@@ -1,4 +1,4 @@
-//! "Open folders in Arke" on a Mac: Arke becomes the app that opens folders (`public.folder`)
+//! "Open folders in Routgenie Explorer" on a Mac: Routgenie Explorer becomes the app that opens folders (`public.folder`)
 //! for `open` and for programs that open one, and gives the role back to Finder when the setting
 //! goes off. Finder itself keeps showing its own windows, and "Reveal in Finder" in other
 //! programs still asks Finder: macOS has no hook to take those over.
@@ -14,7 +14,7 @@ use crate::settings::SettingsStore;
 pub(crate) use crate::platform::unported::takeover::*;
 
 const FINDER: &str = "com.apple.finder";
-const ARKE: &str = "io.github.koimsurai.Arke";
+const ROUTGENIE: &str = "io.github.rwroutegenie.Routgenie";
 /// `kLSRolesAll`.
 const ROLES_ALL: u32 = 0xFFFF_FFFF;
 /// `kCFStringEncodingUTF8`.
@@ -105,7 +105,7 @@ pub(crate) fn describe_registration() -> Vec<String> {
     )]
 }
 
-/// `arke --restore-explorer`: Finder opens folders again.
+/// `routgenie --restore-explorer`: Finder opens folders again.
 pub(crate) fn restore_cli() -> bool {
     set_handler(FINDER).is_ok()
 }
@@ -121,16 +121,16 @@ pub(crate) fn follow_registration(store: &Entity<SettingsStore>, _resident: bool
         if !store.loaded {
             return;
         }
-        let wanted = store.settings.open_folders_in_arke;
+        let wanted = store.settings.open_folders_in_routgenie;
         if applied.replace(wanted) == Some(wanted) {
             return;
         }
-        // Nothing to give back when Arke never took it.
-        if !wanted && current().as_deref() != Some(ARKE) {
+        // Nothing to give back when Routgenie Explorer never took it.
+        if !wanted && current().as_deref() != Some(ROUTGENIE) {
             return;
         }
-        match set_handler(if wanted { ARKE } else { FINDER }) {
-            Ok(()) => log::info!("folder handler: {}", if wanted { "Arke" } else { "Finder" }),
+        match set_handler(if wanted { ROUTGENIE } else { FINDER }) {
+            Ok(()) => log::info!("folder handler: {}", if wanted { "Routgenie Explorer" } else { "Finder" }),
             Err(status) => log::warn!("folder handler: the system refused (error {status})"),
         }
     };

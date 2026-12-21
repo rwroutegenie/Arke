@@ -5,7 +5,7 @@
 
 use std::ffi::{CString, c_char, c_void};
 
-use arke_core::thumbs::Thumbnail;
+use routgenie_core::thumbs::Thumbnail;
 
 use super::cg::{self, CGRect, CGSize};
 

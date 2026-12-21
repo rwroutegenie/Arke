@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use arke_core::archive_path::{in_archive, is_archive_root};
-use arke_remote::mtp::Access as DeviceAccess;
+use routgenie_core::archive_path::{in_archive, is_archive_root};
+use routgenie_remote::mtp::Access as DeviceAccess;
 use gpui::{
     AnimationExt, AnyElement, App, ClickEvent, Context, KeyDownEvent, MouseDownEvent,
     MouseMoveEvent, Pixels, Point, SharedString, Window, canvas, div, prelude::*, px, svg,
@@ -87,7 +87,7 @@ pub(super) fn menu_place(items: &[SidebarRow]) -> Option<(PathBuf, bool)> {
     Some((path, !items.iter().any(file)))
 }
 
-/// The icon on the left of a menu row, as the file list's menu has one on each of Arke's own
+/// The icon on the left of a menu row, as the file list's menu has one on each of Routgenie Explorer's own
 /// rows. `None`: the row keeps the icon's room empty.
 pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
     use SidebarAction as A;
@@ -363,7 +363,7 @@ fn takes_files(path: &Path, places: &[Place], is_optical: impl Fn(&Path) -> bool
     if in_archive(path) {
         return fixed_by_path(path).is_none();
     }
-    let phone = arke_core::remote::RemoteUrl::from_path(path)
+    let phone = routgenie_core::remote::RemoteUrl::from_path(path)
         .is_some_and(|u| u.scheme.is_mtp() && u.is_root());
     let disc = || {
         places.iter().any(|p| {
@@ -372,7 +372,7 @@ fn takes_files(path: &Path, places: &[Place], is_optical: impl Fn(&Path) -> bool
                 && is_optical(&p.path)
         })
     };
-    arke_core::net::bare_server(path).is_none() && !phone && !in_recycle_bin(path) && !disc()
+    routgenie_core::net::bare_server(path).is_none() && !phone && !in_recycle_bin(path) && !disc()
 }
 
 /// Whether `path` is a drive's Recycle Bin or in it.
@@ -392,16 +392,16 @@ fn is_plain_folder(
     settings: &Settings,
     device: Option<DeviceAccess>,
 ) -> bool {
-    use arke_core::path::key;
+    use routgenie_core::path::key;
     // A drive's root and a share have no parent.
-    if path.parent().is_none() || arke_core::net::bare_server(path).is_some() {
+    if path.parent().is_none() || routgenie_core::net::bare_server(path).is_some() {
         return false;
     }
-    let changes = |url: &arke_core::remote::RemoteUrl| {
-        let in_storage = arke_remote::mtp::segments(&url.path).len() > 1;
+    let changes = |url: &routgenie_core::remote::RemoteUrl| {
+        let in_storage = routgenie_remote::mtp::segments(&url.path).len() > 1;
         in_storage && device.is_none_or(|device| device.rename && device.delete)
     };
-    if arke_core::remote::RemoteUrl::from_path(path)
+    if routgenie_core::remote::RemoteUrl::from_path(path)
         .is_some_and(|url| url.is_root() || (url.scheme.is_mtp() && !changes(&url)))
     {
         return false;
@@ -419,7 +419,7 @@ fn is_plain_folder(
 
 /// The menu of a file outside the file list: a recent file on Home, or (`favorite`) a favorite
 /// that is a file (#348), each with a row only it has. "Open file location" goes to the file in
-/// Arke, as the same row does for a shortcut in the file list (File Explorer's rows say "Windows
+/// Routgenie Explorer, as the same row does for a shortcut in the file list (File Explorer's rows say "Windows
 /// File Explorer").
 pub(in crate::workspace) fn file_menu(
     path: &Path,
@@ -514,8 +514,8 @@ fn menu_detail(action: &SidebarAction) -> Option<SharedString> {
     match action {
         SidebarAction::HistoryJump { loc, .. } | SidebarAction::TimelineStep { loc, .. } => loc
             .as_folder()
-            .and_then(arke_core::path::parent)
-            .map(|p| arke_core::path::shown_text(&p).into()),
+            .and_then(routgenie_core::path::parent)
+            .map(|p| routgenie_core::path::shown_text(&p).into()),
         // How many tabs a saved workspace opens, as its row in the Workspaces panel says.
         SidebarAction::OpenWorkspace { tabs, .. } => {
             Some(tn!("workspaces.tabs", *tabs).into_owned().into())
@@ -702,8 +702,8 @@ impl Workspace {
         // What the file list's menu has for a folder. An SFTP or WebDAV location or one in an
         // archive is no folder Windows can open; a bare `\\server` only lists its shares (no
         // Terminal or Properties).
-        let remote = arke_core::site::off_disk(path);
-        let server = arke_core::net::bare_server(path).is_some();
+        let remote = routgenie_core::site::off_disk(path);
+        let server = routgenie_core::net::bare_server(path).is_some();
         if !remote && !server {
             items.push(row(
                 t!("menu.open_terminal"),
@@ -1444,7 +1444,7 @@ impl Workspace {
         )
     }
 
-    /// Right click on the draggable title bar area: Arke's window menu instead of the Windows system menu.
+    /// Right click on the draggable title bar area: Routgenie Explorer's window menu instead of the Windows system menu.
     pub(crate) fn open_window_menu(
         &mut self,
         position: Point<Pixels>,

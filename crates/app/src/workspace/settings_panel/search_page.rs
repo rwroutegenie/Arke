@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
 
-use arke_core::index_service::{HOT_FOLDER_THRESHOLD, HOT_FOLDERS_MAX, IndexStatus, RootStatus};
+use routgenie_core::index_service::{HOT_FOLDER_THRESHOLD, HOT_FOLDERS_MAX, IndexStatus, RootStatus};
 use gpui::{AnyElement, App, ClickEvent, Context, SharedString, div, prelude::*};
 use rust_i18n::t;
 
@@ -141,7 +141,7 @@ fn summary(status: IndexStatus, last: Option<SystemTime>, now: SystemTime) -> St
         (None, Some(found)) => parts.push(
             t!(
                 "search.index_building",
-                count = arke_core::format::format_count(found)
+                count = routgenie_core::format::format_count(found)
             )
             .into_owned(),
         ),
@@ -198,10 +198,10 @@ struct HotEntry {
 fn hot_entries(hot: Vec<(PathBuf, u32)>, excluded: &[PathBuf]) -> Vec<HotEntry> {
     hot.into_iter()
         .filter_map(|(folder, changes)| {
-            let itself = excluded.iter().any(|e| arke_core::path::same(e, &folder));
+            let itself = excluded.iter().any(|e| routgenie_core::path::same(e, &folder));
             let inside = excluded
                 .iter()
-                .any(|e| arke_core::path::is_within(&folder, e));
+                .any(|e| routgenie_core::path::is_within(&folder, e));
             (itself || !inside).then_some(HotEntry {
                 folder,
                 changes,
@@ -252,7 +252,7 @@ fn hot_row(ix: usize, entry: HotEntry) -> AnyElement {
             t!("settings.search_network_readd").into_owned(),
             move |st| {
                 st.search_excluded
-                    .retain(|p| !arke_core::path::same(p, &target));
+                    .retain(|p| !routgenie_core::path::same(p, &target));
             },
         );
     }
@@ -446,7 +446,7 @@ fn service_control(cx: &App) -> AnyElement {
     if !(installed && outdated) {
         return toggle;
     }
-    // Installing again copies this Arke's program over the service's and keeps its settings.
+    // Installing again copies this Routgenie Explorer's program over the service's and keeps its settings.
     let update = text_button(
         "search-service-update",
         t!("settings.service_update"),
@@ -459,7 +459,7 @@ fn service_control(cx: &App) -> AnyElement {
     two_controls(update, theme::s_8(), toggle)
 }
 
-/// The service row's description: what it does, that it's from another version of Arke, or (on
+/// The service row's description: what it does, that it's from another version of Routgenie Explorer, or (on
 /// NixOS, until it's on) how the system's configuration turns it on.
 fn service_desc(cx: &App) -> Cow<'static, str> {
     let (installed, outdated) =
@@ -626,7 +626,7 @@ fn drive_rows(s: &Settings, drives: Vec<PathBuf>) -> Vec<AnyElement> {
         let on = !s
             .search_skipped_drives
             .iter()
-            .any(|d| arke_core::path::same(d, &root));
+            .any(|d| routgenie_core::path::same(d, &root));
         let target = root.clone();
         rows.push(row(
             Icon::Drive,
@@ -635,7 +635,7 @@ fn drive_rows(s: &Settings, drives: Vec<PathBuf>) -> Vec<AnyElement> {
             switch(id, on, move |st| {
                 let before = st.search_skipped_drives.len();
                 st.search_skipped_drives
-                    .retain(|d| !arke_core::path::same(d, &target));
+                    .retain(|d| !routgenie_core::path::same(d, &target));
                 if st.search_skipped_drives.len() == before {
                     st.search_skipped_drives.push(target.clone());
                 }
@@ -658,7 +658,7 @@ fn excluded_rows(s: &Settings) -> impl Iterator<Item = AnyElement> {
             t!("settings.search_network_readd").into_owned(),
             move |st| {
                 st.search_excluded
-                    .retain(|p| !arke_core::path::same(p, &target));
+                    .retain(|p| !routgenie_core::path::same(p, &target));
             },
         )
     })

@@ -1,5 +1,5 @@
 //! GPUI tests for idle cost: a window with nothing changing asks for no redraws, the progress ring
-//! redraws on its own ~30 fps timer instead of every display frame, and with no window left Arke
+//! redraws on its own ~30 fps timer instead of every display frame, and with no window left Routgenie Explorer
 //! frees its caches (`resident.rs`).
 
 use std::cell::Cell;
@@ -146,7 +146,7 @@ fn the_progress_ring_redraws_at_about_30_fps_and_stops_when_done(cx: &mut TestAp
     );
 }
 
-/// With no window left, Arke frees its decoded and in-memory thumbnails and goes to background
+/// With no window left, Routgenie Explorer frees its decoded and in-memory thumbnails and goes to background
 /// priority; a new window brings normal priority back.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]

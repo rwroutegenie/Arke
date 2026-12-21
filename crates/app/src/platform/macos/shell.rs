@@ -16,16 +16,16 @@ use crate::shell::{
     ShellError, ShellMenu, Undo, WallClock, WindowRef, short_time_text,
 };
 
-/// The clipboard's change count after Arke's last cut, if what it holds is that cut.
+/// The clipboard's change count after Routgenie Explorer's last cut, if what it holds is that cut.
 static CUT_AT: parking_lot::Mutex<Option<u32>> = parking_lot::Mutex::new(None);
 
 /// `time` on the local clock; `None` before 1970 or out of the C library's range.
-fn local(time: SystemTime) -> Option<arke_platform::macos::time::LocalTime> {
+fn local(time: SystemTime) -> Option<routgenie_platform::macos::time::LocalTime> {
     let secs = time.duration_since(UNIX_EPOCH).ok()?.as_secs();
-    arke_platform::macos::time::local_time(i64::try_from(secs).ok()?)
+    routgenie_platform::macos::time::local_time(i64::try_from(secs).ok()?)
 }
 
-const fn wall(t: arke_platform::macos::time::LocalTime) -> WallClock {
+const fn wall(t: routgenie_platform::macos::time::LocalTime) -> WallClock {
     WallClock {
         year: t.year as i64,
         month: t.month,
@@ -85,8 +85,8 @@ fn holders(root: &Path) -> Vec<String> {
     names
 }
 
-/// Unmounts the volume at `root`. A volume that is busy is tried again for a moment, as Arke's own
-/// watchers and readers let go of it; if only Arke is left holding it, it is unmounted anyway, and
+/// Unmounts the volume at `root`. A volume that is busy is tried again for a moment, as Routgenie Explorer's own
+/// watchers and readers let go of it; if only Routgenie Explorer is left holding it, it is unmounted anyway, and
 /// if another program is, that one is named.
 fn unmount(root: &Path) -> Result<(), ShellError> {
     let mut last = None;
@@ -103,7 +103,7 @@ fn unmount(root: &Path) -> Result<(), ShellError> {
     }
     let others: Vec<String> = holders(root)
         .into_iter()
-        .filter(|name| !name.eq_ignore_ascii_case("arke"))
+        .filter(|name| !name.eq_ignore_ascii_case("routgenie"))
         .collect();
     if others.is_empty() {
         return run("diskutil", &["unmount".as_ref(), "force".as_ref(), root.as_os_str()]);
@@ -121,7 +121,7 @@ fn sh_quote(text: &str) -> String {
     format!("'{}'", text.replace('\'', "'\\''"))
 }
 
-/// Moves `paths` to the Trash through Finder, which keeps "Put Back" working there; Arke notes
+/// Moves `paths` to the Trash through Finder, which keeps "Put Back" working there; Routgenie Explorer notes
 /// where each item came from for its own Trash page.
 fn move_to_trash(paths: &[PathBuf]) -> Result<(), ShellError> {
     for path in paths {
@@ -298,7 +298,7 @@ impl Shell for SystemShell {
     }
 
     /// Opens with the default app, as double-clicking in Finder does.
-    fn open(&self, path: &Path, _sort: Option<arke_core::SortSpec>) -> Result<(), ShellError> {
+    fn open(&self, path: &Path, _sort: Option<routgenie_core::SortSpec>) -> Result<(), ShellError> {
         run("open", &[path.as_os_str()])
     }
 
@@ -393,7 +393,7 @@ impl Shell for SystemShell {
     }
 
     fn set_clipboard_files(&self, files: &ClipboardFiles) -> Result<u32, ShellError> {
-        let seq = arke_platform::macos::clipboard::set_files(&files.paths)
+        let seq = routgenie_platform::macos::clipboard::set_files(&files.paths)
             .ok_or_else(|| io_error("the clipboard would not take the files".to_owned()))?;
         // Finder has no cut: the copy that was a cut is told apart by its change count.
         *CUT_AT.lock() = files.cut.then_some(seq);
@@ -401,39 +401,39 @@ impl Shell for SystemShell {
     }
 
     fn clipboard_files(&self) -> Result<Option<(ClipboardFiles, u32)>, ShellError> {
-        let Some(paths) = arke_platform::macos::clipboard::files() else {
+        let Some(paths) = routgenie_platform::macos::clipboard::files() else {
             return Ok(None);
         };
-        let seq = arke_platform::macos::clipboard::change_count();
+        let seq = routgenie_platform::macos::clipboard::change_count();
         let cut = *CUT_AT.lock() == Some(seq);
         Ok(Some((ClipboardFiles { paths, cut }, seq)))
     }
 
     fn clear_clipboard_if(&self, seq: u32) {
-        if arke_platform::macos::clipboard::change_count() == seq {
-            arke_platform::macos::clipboard::clear();
+        if routgenie_platform::macos::clipboard::change_count() == seq {
+            routgenie_platform::macos::clipboard::clear();
         }
     }
 
     fn clipboard_seq(&self) -> u32 {
-        arke_platform::macos::clipboard::change_count()
+        routgenie_platform::macos::clipboard::change_count()
     }
 
     fn clipboard_has_files(&self) -> bool {
-        arke_platform::macos::clipboard::has_files()
+        routgenie_platform::macos::clipboard::has_files()
     }
 
     fn clipboard_has_data(&self) -> bool {
-        arke_platform::macos::clipboard::has_data()
+        routgenie_platform::macos::clipboard::has_data()
     }
 
     fn clipboard_data(&self) -> Result<Option<crate::shell::ClipboardData>, ShellError> {
         use crate::shell::ClipboardData;
-        let clipboard = arke_platform::macos::clipboard::png();
+        let clipboard = routgenie_platform::macos::clipboard::png();
         if let Some(png) = clipboard {
             return Ok(Some(ClipboardData::Png(png)));
         }
-        Ok(arke_platform::macos::clipboard::text().map(ClipboardData::Text))
+        Ok(routgenie_platform::macos::clipboard::text().map(ClipboardData::Text))
     }
 
     /// Everything outside `/Volumes` is on the startup disk; volumes could be shares, so they
@@ -447,13 +447,13 @@ impl Shell for SystemShell {
     }
 
     /// The icon Finder shows for the file or folder.
-    fn file_icon(&self, path: &Path, size: u32) -> Option<arke_core::thumbs::Thumbnail> {
-        arke_platform::macos::icons::file_icon(path, size)
+    fn file_icon(&self, path: &Path, size: u32) -> Option<routgenie_core::thumbs::Thumbnail> {
+        routgenie_platform::macos::icons::file_icon(path, size)
     }
 
     /// The icon Finder shows for the type, from no file.
-    fn type_icon(&self, ext: &str, px: u32) -> Option<arke_core::thumbs::Thumbnail> {
-        arke_platform::macos::icons::type_icon(ext, px)
+    fn type_icon(&self, ext: &str, px: u32) -> Option<routgenie_core::thumbs::Thumbnail> {
+        routgenie_platform::macos::icons::type_icon(ext, px)
     }
 
     /// Quick Look's thumbnail: a video's frame, and what it makes for documents, fonts and more.
@@ -461,9 +461,9 @@ impl Shell for SystemShell {
         &self,
         path: &Path,
         max_side: u32,
-    ) -> Result<Option<arke_core::thumbs::Thumbnail>, ShellError> {
-        debug_assert!(!arke_core::fs::is_ui_thread());
-        Ok(arke_platform::macos::quicklook::thumbnail(path, max_side))
+    ) -> Result<Option<routgenie_core::thumbs::Thumbnail>, ShellError> {
+        debug_assert!(!routgenie_core::fs::is_ui_thread());
+        Ok(routgenie_platform::macos::quicklook::thumbnail(path, max_side))
     }
 
     /// A PDF page, drawn by CoreGraphics.
@@ -473,8 +473,8 @@ impl Shell for SystemShell {
         page: u32,
         max: (u32, u32),
     ) -> Result<crate::shell::PdfRender, ShellError> {
-        debug_assert!(!arke_core::fs::is_ui_thread());
-        arke_platform::macos::quicklook::render_pdf(path, page, max)
+        debug_assert!(!routgenie_core::fs::is_ui_thread());
+        routgenie_platform::macos::quicklook::render_pdf(path, page, max)
             .ok_or_else(|| io_error("the PDF could not be drawn".to_owned()))
     }
 
@@ -485,7 +485,7 @@ impl Shell for SystemShell {
         background: bool,
         _extended: bool,
     ) -> Result<ShellMenu, ShellError> {
-        debug_assert!(!arke_core::fs::is_ui_thread());
+        debug_assert!(!routgenie_core::fs::is_ui_thread());
         Ok(super::menu::read(paths, background))
     }
 
@@ -581,7 +581,7 @@ impl Shell for SystemShell {
     }
 
     fn type_apps(&self, path: &Path, icon_px: u32) -> Vec<crate::shell::TypeApp> {
-        arke_platform::macos::apps::apps_for(path)
+        routgenie_platform::macos::apps::apps_for(path)
             .into_iter()
             .map(|app| crate::shell::TypeApp {
                 id: app.path.to_string_lossy().into_owned(),
@@ -590,7 +590,7 @@ impl Shell for SystemShell {
                 } else {
                     app.name.clone()
                 },
-                icon: arke_platform::macos::icons::file_icon(&app.path, icon_px),
+                icon: routgenie_platform::macos::icons::file_icon(&app.path, icon_px),
             })
             .collect()
     }
@@ -754,7 +754,7 @@ impl Shell for SystemShell {
         Ok(())
     }
 
-    /// "More options" holds what Finder's menu has beyond Arke's own: for items, not a folder's
+    /// "More options" holds what Finder's menu has beyond Routgenie Explorer's own: for items, not a folder's
     /// empty space.
     fn has_shell_menu(&self, items: &[(PathBuf, bool)], background: bool) -> bool {
         !background && !items.is_empty()

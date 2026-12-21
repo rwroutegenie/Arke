@@ -3,7 +3,7 @@
 //! Windows sends a notice for most drives (`platform/src/windows/devnotify.rs`), but not for all:
 //! a file system a program mounts as a local disk can come and go without one, and an image
 //! ejected by another program may only say that it is being dismounted. So the drives there are
-//! get compared with those there were when the user comes back to Arke, opens Home or fails to open
+//! get compared with those there were when the user comes back to Routgenie Explorer, opens Home or fails to open
 //! a drive, and a moment after a dismount. Only which letters there are and what kind each is gets
 //! read ([`Shell::drives_now`]), on a background thread and at most once every [`MIN_GAP`]; while
 //! nothing changed nothing else happens. A drive that is slow or whose server is away keeps its
@@ -145,7 +145,7 @@ fn follow(before: &[(PathBuf, u32)], now: &[(PathBuf, u32)], told: bool, cx: &mu
     );
     for root in gone {
         // A drive that gets this letter later is watched as any other.
-        arke_core::watches::forget_volume(root);
+        routgenie_core::watches::forget_volume(root);
         crate::workspace::leave_drive_everywhere(root, cx);
     }
     if !told {

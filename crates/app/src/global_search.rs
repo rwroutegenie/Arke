@@ -2,20 +2,20 @@
 //! default).
 //!
 //! - Indexes local fixed drives (no network or removable drives), stored at
-//!   `%LOCALAPPDATA%\Arke\index.bin`.
+//!   `%LOCALAPPDATA%\Routgenie Explorer\index.bin`.
 //! - The walk runs on a background thread at lowest I/O priority (`THREAD_MODE_BACKGROUND_BEGIN`).
 //!   A hard disk is walked by one thread, depth first, one partition after the other
 //!   ([`root_drives`], #1329).
-//! - Core logic is in `arke_core::index_service`; this module handles toggling, status and
+//! - Core logic is in `routgenie_core::index_service`; this module handles toggling, status and
 //!   dispatching queries.
-//! - With the optional background service (`arke-indexd`) installed, NTFS drives update live from
+//! - With the optional background service (`routgenie-indexd`) installed, NTFS drives update live from
 //!   the USN journal and changes made while closed are caught up on next start. Install/remove goes
 //!   through UAC.
 //! - Network locations (SMB, mapped drives) aren't indexed by default, since walking a NAS keeps
 //!   its disks and the network busy. Each one is opted in from the sidebar context menu
 //!   (`Settings::search_network`) and gets its own index and cache file, so a slow or offline share
 //!   never holds up local drives. Unreachable shares use the last cache (no rebuild, results stay)
-//!   and are probed again when Arke regains focus. Full rewalks happen at most daily; otherwise the
+//!   and are probed again when Routgenie Explorer regains focus. Full rewalks happen at most daily; otherwise the
 //!   watcher keeps them current. A share reached both through a mapped drive and as
 //!   `\\server\share` is indexed once.
 
@@ -24,11 +24,11 @@ use std::sync::Arc;
 use std::sync::Weak;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use arke_core::Fs;
-use arke_core::index::{IndexHit, ItemSink, RootDrive};
-use arke_core::index_query::{self as iq, NameMatch};
-use arke_core::index_service::{IndexOptions, IndexService, IndexStatus};
-use arke_core::journal::Journal;
+use routgenie_core::Fs;
+use routgenie_core::index::{IndexHit, ItemSink, RootDrive};
+use routgenie_core::index_query::{self as iq, NameMatch};
+use routgenie_core::index_service::{IndexOptions, IndexService, IndexStatus};
+use routgenie_core::journal::Journal;
 use gpui::{App, AppContext, Context, Entity, Global, Subscription, Task};
 
 use crate::settings::SettingsStore;
@@ -40,8 +40,8 @@ const FRECENT_MAX: usize = 32;
 /// Ranking signals: the visit history plus the profile and system folders (from the environment,
 /// read once).
 fn rank_signals(
-    history: Option<Arc<arke_core::frecency::FrecencySnapshot>>,
-) -> arke_core::rank::RankSignals {
+    history: Option<Arc<routgenie_core::frecency::FrecencySnapshot>>,
+) -> routgenie_core::rank::RankSignals {
     static FOLDERS: std::sync::OnceLock<(Option<PathBuf>, Vec<PathBuf>)> =
         std::sync::OnceLock::new();
     let (home, system) = FOLDERS.get_or_init(|| {
@@ -61,7 +61,7 @@ fn rank_signals(
         }
         (home, system)
     });
-    arke_core::rank::RankSignals::new(history, home.as_deref(), system)
+    routgenie_core::rank::RankSignals::new(history, home.as_deref(), system)
 }
 
 /// Which roots to index.
@@ -75,7 +75,7 @@ pub(crate) enum Roots {
 }
 
 /// Most items one network location's index holds. A share can be far larger than anyone searches
-/// (a NAS with years of files), and walking all of it keeps the NAS and Arke busy for hours.
+/// (a NAS with years of files), and walking all of it keeps the NAS and Routgenie Explorer busy for hours.
 const NET_MAX_ITEMS: usize = 2_000_000;
 /// Folders of one network location listed at once while indexing it. Listing a folder on a share
 /// is a round trip that the server answers from its disks: one at a time, a share of 1.4 million
@@ -100,7 +100,7 @@ pub(crate) fn indexed_tree(
     show_hidden: bool,
     cancel: &AtomicBool,
     found: &mut ItemSink<'_>,
-) -> Option<arke_core::index::IndexedTree> {
+) -> Option<routgenie_core::index::IndexedTree> {
     let mut services = NET_SERVICES.read().clone();
     services.extend(LOCAL_SERVICE.read().upgrade());
     let mut handed = false;
@@ -148,13 +148,13 @@ pub(crate) struct GlobalSearch {
     /// Whether the background service is installed (`None`: not asked yet, or a system without
     /// one)
     pub(crate) service_installed: Option<bool>,
-    /// The installed service's version when it isn't this Arke's (its program was copied at
-    /// install and stays as it was when Arke updates): Settings offers to update it.
+    /// The installed service's version when it isn't this Routgenie Explorer's (its program was copied at
+    /// install and stays as it was when Routgenie Explorer updates): Settings offers to update it.
     pub(crate) service_outdated: Option<String>,
     /// Install or remove in progress (waiting for UAC consent)
     pub(crate) service_busy: bool,
     _settings: Subscription,
-    /// Saves what the index services recorded when Arke quits ([`Self::save_before_quit`]).
+    /// Saves what the index services recorded when Routgenie Explorer quits ([`Self::save_before_quit`]).
     _quit: Subscription,
     worker: Option<Task<()>>,
 }
@@ -216,7 +216,7 @@ impl GlobalSearch {
     }
 
     /// Quitting: what the index services recorded since their last checkpoint is saved, so what
-    /// was added while Arke ran is found after it starts again, also without the search service
+    /// was added while Routgenie Explorer ran is found after it starts again, also without the search service
     /// (whose journal would replay it). Written on a background thread; nothing to write, no
     /// write.
     fn save_before_quit(&mut self, cx: &mut Context<Self>) -> impl Future<Output = ()> + use<> {
@@ -273,7 +273,7 @@ impl GlobalSearch {
             };
             // Where a mapped drive points comes from Windows' own record, no network access.
             one_walk_per_share(settings.searched_network(&drives), |root| {
-                use arke_core::net::NetProbe as _;
+                use routgenie_core::net::NetProbe as _;
                 real.then(|| crate::platform::sys::SystemNetProbe.unc(root))
                     .flatten()
             })
@@ -458,7 +458,7 @@ impl GlobalSearch {
             // A drive letter mapped to another share gets another cache.
             let target = real
                 .then(|| {
-                    use arke_core::net::NetProbe as _;
+                    use routgenie_core::net::NetProbe as _;
                     crate::platform::sys::SystemNetProbe.unc(&root)
                 })
                 .flatten();
@@ -473,7 +473,7 @@ impl GlobalSearch {
                 // still answers everyone else.
                 threads: NET_THREADS,
                 thread_init: Arc::new(crate::platform::sys::lower_io_priority),
-                // The watcher keeps it current while Arke runs; changes made while it was closed come
+                // The watcher keeps it current while Routgenie Explorer runs; changes made while it was closed come
                 // in with a daily rewalk, which lists again only folders that may have changed.
                 refresh_after: std::time::Duration::from_hours(24),
                 journal: None,
@@ -528,7 +528,7 @@ impl GlobalSearch {
             .read(cx)
             .net
             .iter()
-            .filter(|n| !n.awake && arke_core::path::is_within(path, &n.root))
+            .filter(|n| !n.awake && routgenie_core::path::is_within(path, &n.root))
             .map(|n| n.root.clone())
             .collect();
         if sleeping.is_empty() {
@@ -550,7 +550,7 @@ impl GlobalSearch {
         });
     }
 
-    /// Arke regained focus: probe previously unreachable network locations and restart the ones
+    /// Routgenie Explorer regained focus: probe previously unreachable network locations and restart the ones
     /// that respond.
     pub(crate) fn recheck_network(&mut self, cx: &mut Context<Self>) {
         let offline: Vec<PathBuf> = self
@@ -662,7 +662,7 @@ impl GlobalSearch {
         if self.service_busy || crate::paths::is_portable() || service_from_config() {
             return;
         }
-        // Single binary: the service is `arke --indexd …` (Windows copies it to Program Files on
+        // Single binary: the service is `routgenie --indexd …` (Windows copies it to Program Files on
         // install; Linux uses a package's program where it is, copies another).
         let Ok(exe) = std::env::current_exe() else {
             return;
@@ -734,17 +734,17 @@ impl GlobalSearch {
     }
 }
 
-/// Whether the system's configuration turns the service on or off, not Arke (NixOS): no install
+/// Whether the system's configuration turns the service on or off, not Routgenie Explorer (NixOS): no install
 /// or remove button, a line saying how instead. Looked at once.
 pub(crate) fn service_from_config() -> bool {
     static FROM_CONFIG: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *FROM_CONFIG.get_or_init(crate::platform::sys::search_service_from_config)
 }
 
-/// The oldest service program that still does everything this Arke needs from it. The service
-/// is a copy of `arke.exe` made at install, replaced only by an update that asks for
+/// The oldest service program that still does everything this Routgenie Explorer needs from it. The service
+/// is a copy of `routgenie.exe` made at install, replaced only by an update that asks for
 /// administrator approval, and the pipe protocol keeps working across versions (a new request an
-/// old service doesn't know just makes Arke fall back, see `arke_indexd::proto`). So an Arke
+/// old service doesn't know just makes Routgenie Explorer fall back, see `routgenie_indexd::proto`). So an Routgenie Explorer
 /// update must not ask for that approval each time: raise this only in a release that changes
 /// what the service does for the index (journal reading, MFT listing), never for other changes.
 /// 0.12.0: cloud placeholder folders are listed from the MFT.
@@ -758,23 +758,23 @@ fn version_core(text: &str) -> Option<(u64, u64, u64)> {
     Some((next()?, next()?, next()?))
 }
 
-/// Whether an installed service program of this version serves this Arke: the same version, or
+/// Whether an installed service program of this version serves this Routgenie Explorer: the same version, or
 /// one from [`MIN_SERVICE_VERSION`] on.
-fn service_adequate(installed: &str, this_arke: &str, minimum: (u64, u64, u64)) -> bool {
-    if installed == this_arke {
+fn service_adequate(installed: &str, this_routgenie: &str, minimum: (u64, u64, u64)) -> bool {
+    if installed == this_routgenie {
         return true;
     }
     version_core(installed).is_some_and(|v| v >= minimum)
 }
 
-/// The installed service's version if it is too old for this Arke (`installed`: what its program
+/// The installed service's version if it is too old for this Routgenie Explorer (`installed`: what its program
 /// says; `None` when that can't be read, e.g. the file is gone, which an update repairs too).
 fn service_outdated(installed: Option<String>) -> Option<String> {
     match installed {
         Some(v) if service_adequate(&v, crate::build_info::VERSION, MIN_SERVICE_VERSION) => None,
         Some(v) => {
             log::info!(
-                "search service is version {v}, too old for Arke {}: Settings › Search offers to \
+                "search service is version {v}, too old for Routgenie Explorer {}: Settings › Search offers to \
                  update it",
                 crate::build_info::VERSION
             );
@@ -803,7 +803,7 @@ pub(crate) struct Found {
 struct Indexes<'a> {
     local: &'a IndexService,
     net: &'a [Arc<IndexService>],
-    history: Option<Arc<arke_core::frecency::FrecencySnapshot>>,
+    history: Option<Arc<routgenie_core::frecency::FrecencySnapshot>>,
 }
 
 /// Runs one "this PC" query: the one both the search box ([`GlobalSearch::search`]) and the
@@ -824,7 +824,7 @@ fn query_indexes(
     let signals = rank_signals(history.clone());
     let clock = crate::platform::sys::clock();
     // Top hits from each index, merged and ordered by match quality, then by what the user opens
-    // and where it is (`arke_core::rank`).
+    // and where it is (`routgenie_core::rank`).
     let pass = |names: NameMatch| -> Option<Vec<IndexHit>> {
         let mut hits = service.search_until(query, clock, names, limit, false, cancel)?;
         for service in *net {
@@ -842,7 +842,7 @@ fn query_indexes(
             names,
             ..iq::Query::parse(query, clock)
         };
-        Some(arke_core::rank::merge(
+        Some(routgenie_core::rank::merge(
             hits, extra, &parsed, &signals, limit,
         ))
     };
@@ -977,7 +977,7 @@ pub(crate) fn root_drives(
 pub(crate) fn without_skipped(roots: Vec<PathBuf>, skipped: &[PathBuf]) -> Vec<PathBuf> {
     roots
         .into_iter()
-        .filter(|r| !skipped.iter().any(|s| arke_core::path::same(s, r)))
+        .filter(|r| !skipped.iter().any(|s| routgenie_core::path::same(s, r)))
         .collect()
 }
 
@@ -994,16 +994,16 @@ fn can_build(real: bool) -> Arc<dyn Fn() -> bool + Send + Sync> {
 /// Whether the server is reachable (network locations; local is always reachable). Takes a few
 /// seconds at most; call from a background thread.
 fn reachable(root: &std::path::Path) -> bool {
-    use arke_core::net::{NetProbe, Reach};
+    use routgenie_core::net::{NetProbe, Reach};
     let probe = crate::platform::sys::SystemNetProbe;
     let Some(server) = probe
         .unc(root)
-        .and_then(|unc| arke_core::net::server_of(&unc))
+        .and_then(|unc| routgenie_core::net::server_of(&unc))
     else {
         return true;
     };
     // A server the probe misjudged (#1161) is searched as Windows reaches it.
-    !arke_core::net::probe_trusted(&server)
+    !routgenie_core::net::probe_trusted(&server)
         || !matches!(probe.reach(&server), Reach::Down | Reach::NoSuchHost)
 }
 
@@ -1011,7 +1011,7 @@ fn reachable(root: &std::path::Path) -> bool {
 /// points to (`target`), so remapping the letter to another share starts a new index instead of
 /// using the old share's; a `\\server\share` location keeps the name it always had.
 fn net_cache_name(root: &std::path::Path, target: Option<&std::path::Path>) -> String {
-    let hash = match target.filter(|t| !arke_core::path::same(t, root)) {
+    let hash = match target.filter(|t| !routgenie_core::path::same(t, root)) {
         Some(target) => fnv(&PathBuf::from(format!(
             "{}|{}",
             root.display(),
@@ -1024,7 +1024,7 @@ fn net_cache_name(root: &std::path::Path, target: Option<&std::path::Path>) -> S
 
 /// Hash for network cache file names (FNV-1a, case-insensitive, stable across versions).
 fn fnv(path: &std::path::Path) -> u64 {
-    arke_core::hash::fnv1a(path.to_string_lossy().to_lowercase().as_bytes())
+    routgenie_core::hash::fnv1a(path.to_string_lossy().to_lowercase().as_bytes())
 }
 
 /// Network locations to index, each part of a share once: a mapped drive and the same
@@ -1037,7 +1037,7 @@ fn one_walk_per_share(
 ) -> Vec<PathBuf> {
     let keys: Vec<String> = roots
         .iter()
-        .map(|root| arke_core::path::key(&unc(root).unwrap_or_else(|| root.clone())))
+        .map(|root| routgenie_core::path::key(&unc(root).unwrap_or_else(|| root.clone())))
         .collect();
     let covered = |i: usize| {
         keys.iter().enumerate().any(|(j, other)| {
@@ -1045,7 +1045,7 @@ fn one_walk_per_share(
                 && if other == &keys[i] {
                     j < i
                 } else {
-                    arke_core::path::key_within(&keys[i], other)
+                    routgenie_core::path::key_within(&keys[i], other)
                 }
         })
     };
@@ -1076,11 +1076,11 @@ pub(crate) fn local_search_state(
     if !st.global_search || is_network_path(path) {
         return None;
     }
-    let within = |root: &std::path::Path| arke_core::path::is_within(path, root);
+    let within = |root: &std::path::Path| routgenie_core::path::is_within(path, root);
     if st
         .search_excluded
         .iter()
-        .any(|e| arke_core::path::same(e, path))
+        .any(|e| routgenie_core::path::same(e, path))
     {
         return Some(false);
     }
@@ -1097,7 +1097,7 @@ pub(crate) fn toggle_local_exclusion(path: PathBuf, cx: &mut App) {
             |st| {
                 let before = st.search_excluded.len();
                 st.search_excluded
-                    .retain(|e| !arke_core::path::same(e, &path));
+                    .retain(|e| !routgenie_core::path::same(e, &path));
                 if st.search_excluded.len() == before {
                     st.search_excluded.push(path);
                 }
@@ -1190,7 +1190,7 @@ pub(crate) fn distinct_volumes(
                 let real = resolve(folder);
                 let covered = roots.iter().zip(&targets).find(|(r, t)| {
                     !matches!(t, Some(DriveTarget::Folder(_)))
-                        && arke_core::path::is_within(&real, r.as_path())
+                        && routgenie_core::path::is_within(&real, r.as_path())
                 });
                 if let Some((other, _)) = covered {
                     log::info!(
@@ -1219,7 +1219,7 @@ pub(crate) fn distinct_volumes(
     kept
 }
 
-/// `%LOCALAPPDATA%\Arke\index.bin` (string handling only).
+/// `%LOCALAPPDATA%\Routgenie Explorer\index.bin` (string handling only).
 pub(crate) fn default_cache_path() -> Option<PathBuf> {
     crate::paths::index_cache_file()
 }
@@ -1284,9 +1284,9 @@ mod tests {
         assert_eq!(service_outdated(None), Some("?".to_owned()));
     }
 
-    /// An Arke update doesn't ask to update the service while the installed one is new enough.
+    /// An Routgenie Explorer update doesn't ask to update the service while the installed one is new enough.
     #[test]
-    fn a_service_new_enough_is_not_outdated_after_an_arke_update() {
+    fn a_service_new_enough_is_not_outdated_after_an_routgenie_update() {
         let min = (0, 12, 0);
         assert!(service_adequate("0.12.0", "0.12.3", min));
         assert!(service_adequate("0.12.1", "0.13.0", min));
@@ -1395,7 +1395,7 @@ mod tests {
         );
         st.global_search = false;
         assert_eq!(local_search_state(&st, Path::new(r"C:\Work")), None);
-        assert!(arke_core::path::same(
+        assert!(routgenie_core::path::same(
             Path::new(r"C:\Games\"),
             Path::new(r"c:\GAMES")
         ));
@@ -1413,7 +1413,7 @@ mod tests {
                 r"D:\" => r"\Device\HarddiskVolume5",
                 // Same volume as D: under a second letter.
                 r"E:\" => r"\Device\HARDDISKVOLUME5",
-                r"S:\" => r"\??\C:\Users\me\AppData\Local\Temp\Arke Demo",
+                r"S:\" => r"\??\C:\Users\me\AppData\Local\Temp\Routgenie Explorer Demo",
                 // subst of a subst: still on C:.
                 r"T:\" => r"\??\S:\nested",
                 // subst of a folder on a drive that isn't indexed (skipped in settings).

@@ -98,7 +98,7 @@ use crate::windows::stuck_io::IoThreads;
 /// The setting, mirrored for the file operation threads.
 static ENABLED: AtomicBool = AtomicBool::new(false);
 
-/// Follows the "fast copy" setting: whether copies and moves take Arke's own fast path.
+/// Follows the "fast copy" setting: whether copies and moves take Routgenie Explorer's own fast path.
 pub fn set_enabled(on: bool) {
     ENABLED.store(on, Ordering::Relaxed);
 }
@@ -197,7 +197,7 @@ pub(crate) fn copy(sources: &[PathBuf], dest: &Path, progress: &OpProgress) -> C
     copy_with(sources, dest, progress, true, enabled())
 }
 
-/// Whether this copy is Arke's to try, with fast copy `on` or off: any copy with it on, and with
+/// Whether this copy is Routgenie Explorer's to try, with fast copy `on` or off: any copy with it on, and with
 /// it off one with items from WSL, which the engine can't copy (see the module docs).
 pub(crate) fn takes(sources: &[PathBuf], on: bool) -> bool {
     on || sources.iter().any(|source| from_wsl(source))
@@ -353,7 +353,7 @@ fn copy_watched(
 /// their sources (verify after copy pairs copies with sources by that order), then whatever else
 /// Windows reported creating. A copy only creates, so Windows' undo of it is a list to remove.
 pub(crate) fn merged_undo(fast: &Copied, dest: &Path, engine: Option<Undo>) -> Option<Undo> {
-    let folder = arke_core::path::key;
+    let folder = routgenie_core::path::key;
     let dest = folder(&long(dest));
     let engine = match engine {
         Some(Undo::Remove(paths)) => paths,
@@ -403,7 +403,7 @@ impl Copied {
     /// those of sources count as made here, in their place among the others, and what is inside a
     /// copy goes with it. Anything else it made is returned.
     pub(crate) fn adopt(&mut self, created: Vec<PathBuf>) -> Vec<PathBuf> {
-        let key = arke_core::path::key;
+        let key = routgenie_core::path::key;
         let keys: HashSet<String> = created.iter().map(|path| key(&long(path))).collect();
         for item in &self.denied {
             if let (Some(index), Some(name)) = (item.index, item.source.file_name()) {
@@ -536,7 +536,7 @@ impl Admit {
             return None;
         }
         let real = self.real_folder(source.parent()?)?.join(name);
-        if arke_core::path::is_within(&target.real, &real) {
+        if routgenie_core::path::is_within(&target.real, &real) {
             return None;
         }
         let entry = find_one(&real)?;
@@ -563,7 +563,7 @@ impl Admit {
         // A WSL folder as given, `\\?\UNC\`: Windows can't follow a Linux symlink, so a path it
         // can list has none to resolve.
         let real = if from_wsl(folder) {
-            Some(arke_core::path::verbatim(folder))
+            Some(routgenie_core::path::verbatim(folder))
         } else if local_letter(folder) {
             real_path(folder).filter(|real| self.volumes.usable(real).is_some())
         } else if on_share(folder) {
@@ -583,7 +583,7 @@ pub(crate) fn absent(path: &Path) -> bool {
 
 /// `path` with every link resolved, `\\?\X:\...`; `None` when it isn't on a drive letter then.
 pub(crate) fn real_path(path: &Path) -> Option<PathBuf> {
-    std::fs::canonicalize(arke_core::path::verbatim(path))
+    std::fs::canonicalize(routgenie_core::path::verbatim(path))
         .ok()
         .filter(|real| {
             matches!(real.components().next(), Some(Component::Prefix(p))
@@ -594,7 +594,7 @@ pub(crate) fn real_path(path: &Path) -> Option<PathBuf> {
 /// `path` (on a share, see [`on_share`]) with every link resolved, `\\?\UNC\server\share\...`;
 /// a mapped drive comes out as the share it maps. `None` when it can't be reached.
 fn real_share_path(path: &Path) -> Option<PathBuf> {
-    std::fs::canonicalize(arke_core::path::verbatim(path))
+    std::fs::canonicalize(routgenie_core::path::verbatim(path))
         .ok()
         .filter(|real| {
             matches!(real.components().next(), Some(Component::Prefix(p))
@@ -647,11 +647,11 @@ pub(crate) fn volume_root(path: &Path) -> Option<PathBuf> {
         unsafe { GetVolumePathNameW(&wide, buf) }.is_ok()
     }
     let mut buf = [0u16; 1024];
-    if !ask(path, &mut buf) && !ask(&arke_core::path::unverbatim(path), &mut buf) {
+    if !ask(path, &mut buf) && !ask(&routgenie_core::path::unverbatim(path), &mut buf) {
         return None;
     }
     let len = buf.iter().position(|&c| c == 0)?;
-    let root = arke_core::path::unverbatim(Path::new(&OsString::from_wide(&buf[..len])));
+    let root = routgenie_core::path::unverbatim(Path::new(&OsString::from_wide(&buf[..len])));
     let mut root = root.into_os_string();
     if !root.to_string_lossy().ends_with('\\') {
         root.push(r"\");
@@ -688,7 +688,7 @@ fn read_volume(root: &Path, ssd_only: bool) -> Option<Volume> {
 }
 
 /// Per volume (`\\?\Volume{GUID}\`), whether it is known to have no seek penalty. Asked once per
-/// volume while Arke runs: it is a property of the hardware.
+/// volume while Routgenie Explorer runs: it is a property of the hardware.
 static SOLID_STATE: Mutex<Vec<(String, bool)>> = Mutex::new(Vec::new());
 
 /// The volume is on a drive without a seek penalty (an SSD). `false` when that can't be read.
@@ -1204,7 +1204,7 @@ impl Plan {
     /// What failed, for the engine to try when it was refused with "access denied". Not from WSL:
     /// the engine can't copy that.
     fn denied(&self, fail: &Fail, sources: &[PathBuf]) -> Option<Denied> {
-        use arke_core::failure::FailReason;
+        use routgenie_core::failure::FailReason;
         let item = &self.items[fail.item];
         let given = sources.get(item.index)?;
         if fail.failure.reason != FailReason::AccessDenied || from_wsl(given) {
@@ -1350,8 +1350,8 @@ impl State<'_> {
             self.full.store(true, Ordering::Relaxed);
         }
         let failure = ItemFailure::new(
-            arke_core::path::unverbatim(path),
-            arke_core::failure::from_hresult(error.code().0),
+            routgenie_core::path::unverbatim(path),
+            routgenie_core::failure::from_hresult(error.code().0),
             crate::windows::fileops::message(error),
         )
         .with_code(error.code().0.cast_unsigned());
@@ -1370,8 +1370,8 @@ fn linux_special_failure(path: &Path) -> ItemFailure {
     use windows::Win32::Foundation::ERROR_NOT_SUPPORTED;
     let error = windows::core::Error::from(ERROR_NOT_SUPPORTED.to_hresult());
     ItemFailure::new(
-        arke_core::path::unverbatim(path),
-        arke_core::failure::FailReason::Other,
+        routgenie_core::path::unverbatim(path),
+        routgenie_core::failure::FailReason::Other,
         crate::windows::fileops::message(&error),
     )
     .with_code(error.code().0.cast_unsigned())
@@ -1440,7 +1440,7 @@ fn worth_compressing(path: &Path) -> bool {
 /// Part of a name that makes this engine, and only this one, refuse the item in tests, as security
 /// software does (#993).
 #[cfg(test)]
-pub(crate) const REFUSED: &str = "arke-refused";
+pub(crate) const REFUSED: &str = "routgenie-refused";
 
 #[cfg(test)]
 fn refuse_for_test(src: &Path) -> windows::core::Result<()> {
@@ -1458,7 +1458,7 @@ fn refuse_for_test(src: &Path) -> windows::core::Result<()> {
 /// Part of a target's path that makes it a drive that refuses flags in tests, as one redirected
 /// over Remote Desktop does (#1804).
 #[cfg(test)]
-const PLAIN_ONLY: &str = "arke-plain-only";
+const PLAIN_ONLY: &str = "routgenie-plain-only";
 
 /// Fails a copy to a [`PLAIN_ONLY`] place that asks for more than not to replace, and leaves
 /// `<copy>.refused` beside it, so that a test can count how often that was asked.
@@ -1517,7 +1517,7 @@ const fn no_buffering(size: u64, same_refs_volume: bool) -> bool {
 }
 
 /// Per volume root, whether it is ReFS (which includes a Dev Drive). The file system of a mounted
-/// volume doesn't change while Arke runs, so each root is asked once.
+/// volume doesn't change while Routgenie Explorer runs, so each root is asked once.
 static REFS_ROOTS: Mutex<Vec<(PathBuf, bool)>> = Mutex::new(Vec::new());
 
 /// Whether the volume mounted at `root` is ReFS. `false` when that can't be read.
@@ -1554,7 +1554,7 @@ fn same_refs_volume(src: &Path, dst: &Path) -> bool {
 /// Whether `path` is on the network: a UNC path, or a drive letter that `drive_type` (the
 /// `GetDriveTypeW` answer for a letter) says is remote. Path text only, apart from `drive_type`.
 fn is_network_path(path: &Path, drive_type: impl FnOnce(char) -> u32) -> bool {
-    arke_core::path::is_network_with(path, |letter| drive_type(letter) == DRIVE_REMOTE)
+    routgenie_core::path::is_network_with(path, |letter| drive_type(letter) == DRIVE_REMOTE)
 }
 
 /// The drive type of `letter:\`, local mount information only.
@@ -1826,7 +1826,7 @@ mod tests {
     impl Scratch {
         fn new(tag: &str) -> Self {
             let guard = tempfile::Builder::new()
-                .prefix(&format!("arke-test-fastcopy-{tag}-"))
+                .prefix(&format!("routgenie-test-fastcopy-{tag}-"))
                 .tempdir()
                 .unwrap();
             let dir = guard.path().to_path_buf();
@@ -1910,7 +1910,7 @@ mod tests {
                 "platform layer: {text}"
             );
             assert_eq!(
-                arke_core::fs::is_network_path(path),
+                routgenie_core::fs::is_network_path(path),
                 network,
                 "core: {text}"
             );
@@ -2086,7 +2086,7 @@ mod tests {
             PathBuf::from(r"\\wsl.localhost\Ubuntu\home\me\link"),
             "reported as the user sees it"
         );
-        assert_eq!(failure.reason, arke_core::failure::FailReason::Other);
+        assert_eq!(failure.reason, routgenie_core::failure::FailReason::Other);
         let file = plan.add(
             1,
             PathBuf::from(r"\\?\UNC\wsl.localhost\Ubuntu\home\me\a.txt"),
@@ -2445,7 +2445,7 @@ mod tests {
     }
 
     /// Timing for 10,000 small files in 100 folders, this engine against Windows'. Run with
-    /// `cargo test -p arke-app --bin arke fast_copy_timing -- --ignored --nocapture`.
+    /// `cargo test -p routgenie-app --bin routgenie fast_copy_timing -- --ignored --nocapture`.
     #[test]
     #[ignore = "benchmark: writes 20,000 files to %TEMP%"]
     #[expect(
@@ -2499,17 +2499,17 @@ mod tests {
         }
     }
 
-    /// A tree copied to a real share (`ARKE_TEST_SHARE`, a UNC path the user can write to) is
+    /// A tree copied to a real share (`ROUTGENIE_TEST_SHARE`, a UNC path the user can write to) is
     /// taken whole and lands as it was: big text that compresses, random bytes that don't, small
     /// files in a subfolder. Run by hand against a test machine's share.
     #[test]
-    #[ignore = "needs a share: set ARKE_TEST_SHARE to a writable UNC folder"]
+    #[ignore = "needs a share: set ROUTGENIE_TEST_SHARE to a writable UNC folder"]
     #[expect(clippy::print_stderr, reason = "a check run by hand prints its timing")]
     fn a_tree_copied_to_a_share_is_taken_whole_and_lands_as_it_was() {
-        let share = PathBuf::from(std::env::var_os("ARKE_TEST_SHARE").expect("ARKE_TEST_SHARE"));
+        let share = PathBuf::from(std::env::var_os("ROUTGENIE_TEST_SHARE").expect("ROUTGENIE_TEST_SHARE"));
         assert!(on_share(&share), "{}", share.display());
         let sb = Scratch::new("share");
-        let line = b"Arke network fast copy test line, the same text again and again.\r\n";
+        let line = b"Routgenie Explorer network fast copy test line, the same text again and again.\r\n";
         let text: Vec<u8> = line.iter().copied().cycle().take(64 << 20).collect();
         sb.file(r"net\text.txt", &text);
         let mut seed = 0x2545_f491_4f6c_dd1d_u64;
@@ -2528,7 +2528,7 @@ mod tests {
                 &text[i * 997..i * 997 + 4096],
             );
         }
-        let dest = share.join(format!("arke-test-fastcopy-{}", std::process::id()));
+        let dest = share.join(format!("routgenie-test-fastcopy-{}", std::process::id()));
         fs::create_dir_all(&dest).unwrap();
         let progress = OpProgress::default();
         let started = std::time::Instant::now();

@@ -9,8 +9,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use arke_core::archive_path::{holding_file, in_archive};
-use arke_core::filetype::FileKind;
+use routgenie_core::archive_path::{holding_file, in_archive};
+use routgenie_core::filetype::FileKind;
 use gpui::{
     AnimationExt, AnyElement, App, ClickEvent, Context, MouseButton, MouseDownEvent, Pixels,
     SharedString, div, prelude::*, relative, svg,
@@ -84,7 +84,7 @@ type TreeChildren = Option<Rc<[PathBuf]>>;
 
 /// What the file list hides, read from the settings: the hidden attribute and dot names unless
 /// "Show hidden items" is on, and protected system items unless they are shown. The tree lists
-/// by the same function ([`arke_core::Entry::concealed_with`]), so it follows the setting (#1570).
+/// by the same function ([`routgenie_core::Entry::concealed_with`]), so it follows the setting (#1570).
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 struct Hiding {
     show_hidden: bool,
@@ -101,7 +101,7 @@ impl Hiding {
         }
     }
 
-    fn conceals(self, entry: &arke_core::Entry) -> bool {
+    fn conceals(self, entry: &routgenie_core::Entry) -> bool {
         entry.concealed_with(self.show_hidden, self.dot_hidden, self.show_protected)
     }
 }
@@ -257,7 +257,7 @@ impl Tree {
             Some(if rest.as_os_str().is_empty() {
                 to.to_path_buf()
             } else {
-                arke_core::site::canonical(to.join(rest))
+                routgenie_core::site::canonical(to.join(rest))
             })
         };
         for paths in [&mut self.open, &mut self.fav_open, &mut self.leaf] {
@@ -315,7 +315,7 @@ impl Tree {
             let at = list
                 .iter()
                 .position(|d| {
-                    arke_core::sort::natural_cmp(&key(d), &name) == std::cmp::Ordering::Greater
+                    routgenie_core::sort::natural_cmp(&key(d), &name) == std::cmp::Ordering::Greater
                 })
                 .unwrap_or(list.len());
             let mut next: Vec<PathBuf> = list.to_vec();
@@ -625,8 +625,8 @@ impl Sidebar {
                     d.tooltip(move |_, cx| {
                         let text = t!(
                             "home.space",
-                            free = arke_core::format::format_size(free),
-                            total = arke_core::format::format_size(total)
+                            free = routgenie_core::format::format_size(free),
+                            total = routgenie_core::format::format_size(total)
                         );
                         cx.new(|_| Tooltip(text.into_owned().into())).into()
                     })
@@ -1023,7 +1023,7 @@ impl Sidebar {
         let space = space.filter(|&(_, total)| total > 0).map(|(free, total)| {
             let used = 1. - free as f32 / total as f32;
             DriveSpace {
-                free: arke_core::format::format_size(free),
+                free: routgenie_core::format::format_size(free),
                 used: used.clamp(0., 1.),
                 bytes: (free, total),
             }
@@ -1079,7 +1079,7 @@ fn marked_in_tree(here: &Path) -> Cow<'_, Path> {
 }
 
 /// Whether `dir` has at least one subfolder the file list would show. Stops at the first one.
-fn has_subfolder(fs: &dyn arke_core::Fs, dir: &Path, hiding: Hiding) -> bool {
+fn has_subfolder(fs: &dyn routgenie_core::Fs, dir: &Path, hiding: Hiding) -> bool {
     fs.read_dir(dir).is_ok_and(|iter| {
         iter.filter_map(Result::ok)
             .any(|e| e.is_dir_like() && !hiding.conceals(&e))
@@ -1100,17 +1100,17 @@ fn child_name(path: &Path) -> String {
 /// checked when `local`: network paths can be slow). A server (`\\nas`) has no folder to list:
 /// `probe` says what it shares (#938). Runs on a background thread.
 fn list_subfolders(
-    fs: &dyn arke_core::Fs,
-    probe: Option<&dyn arke_core::net::NetProbe>,
+    fs: &dyn routgenie_core::Fs,
+    probe: Option<&dyn routgenie_core::net::NetProbe>,
     dir: &Path,
     local: bool,
     hiding: Hiding,
 ) -> (Vec<PathBuf>, Vec<PathBuf>) {
-    let entries: Vec<arke_core::Entry> =
-        if let Some((probe, server)) = probe.zip(arke_core::net::share_server(dir)) {
+    let entries: Vec<routgenie_core::Entry> =
+        if let Some((probe, server)) = probe.zip(routgenie_core::net::share_server(dir)) {
             probe
                 .shares(server)
-                .map_or_default(|shares| arke_core::net::share_entries(&shares))
+                .map_or_default(|shares| routgenie_core::net::share_entries(&shares))
         } else {
             fs.read_dir(dir)
                 .map_or_default(|iter| iter.filter_map(Result::ok).collect())
@@ -1118,12 +1118,12 @@ fn list_subfolders(
     let mut dirs: Vec<PathBuf> = entries
         .into_iter()
         .filter(|e| e.is_dir_like() && !hiding.conceals(e))
-        .map(|e| arke_core::site::canonical(dir.join(&*e.name)))
+        .map(|e| routgenie_core::site::canonical(dir.join(&*e.name)))
         .take(TREE_MAX_CHILDREN)
         .collect();
     // Same case-insensitive natural order as the file list.
     dirs.sort_by(|a, b| {
-        arke_core::sort::natural_cmp(
+        routgenie_core::sort::natural_cmp(
             &display_name(a).to_lowercase(),
             &display_name(b).to_lowercase(),
         )
@@ -1190,7 +1190,7 @@ fn follow_chain(places: &[Place], here: &Path, mapped: bool) -> Vec<PathBuf> {
 
 /// Sidebar label of a saved remote location: the folder and its server, or just the server.
 fn remote_label(url: &Path) -> String {
-    let Some(url) = arke_core::remote::RemoteUrl::from_path(url) else {
+    let Some(url) = routgenie_core::remote::RemoteUrl::from_path(url) else {
         return url.display().to_string();
     };
     match url.name() {
@@ -1229,7 +1229,7 @@ pub(in crate::workspace) fn place_default_name(
         .then(|| remote_label(path))
 }
 
-/// Button next to the Network header: opens Arke's "Add network location" dialog.
+/// Button next to the Network header: opens Routgenie Explorer's "Add network location" dialog.
 fn map_drive_button(cx: &mut Context<Sidebar>) -> impl IntoElement + use<> {
     IconButton::new(
         "map-network-drive",
@@ -1378,7 +1378,7 @@ impl Workspace {
             .collect();
         let new: Vec<PathBuf> = new
             .iter()
-            .map(|n| arke_core::site::canonical(dir.join(&**n)))
+            .map(|n| routgenie_core::site::canonical(dir.join(&**n)))
             .collect();
         self.tree_folders_changed(&gone, &new, cx);
     }
@@ -1751,14 +1751,14 @@ mod tests {
     #[test]
     #[cfg_attr(not(windows), ignore = "UNC paths")]
     fn a_server_opens_to_its_shares() {
-        use arke_core::net::{NetProbe, Share};
+        use routgenie_core::net::{NetProbe, Share};
         struct Nas;
         impl NetProbe for Nas {
             fn unc(&self, _: &Path) -> Option<PathBuf> {
                 None
             }
-            fn reach(&self, _: &str) -> arke_core::net::Reach {
-                arke_core::net::Reach::Up
+            fn reach(&self, _: &str) -> routgenie_core::net::Reach {
+                routgenie_core::net::Reach::Up
             }
             fn shares(&self, server: &str) -> std::io::Result<Vec<Share>> {
                 assert_eq!(server, "nas");
@@ -1774,7 +1774,7 @@ mod tests {
                 ])
             }
         }
-        let fs = arke_core::fake::FakeFs::new();
+        let fs = routgenie_core::fake::FakeFs::new();
         let list = |dir: &str| {
             list_subfolders(
                 fs.as_ref(),
@@ -1828,8 +1828,8 @@ mod tests {
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn the_tree_lists_the_folders_the_file_list_shows() {
-        use arke_core::{Entry, EntryKind};
-        let fs = arke_core::fake::FakeFs::new();
+        use routgenie_core::{Entry, EntryKind};
+        let fs = routgenie_core::fake::FakeFs::new();
         let folder =
             |name: &str, attributes: u32| Entry::new(name, EntryKind::Dir, 0, None, attributes);
         fs.insert_dir(

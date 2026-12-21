@@ -1,4 +1,4 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Routgenie Explorer 標誌"></p>
+<p align="center"><img src="crates/app/assets/brand/routgenie.svg" width="96" alt="Routgenie Explorer 標誌"></p>
 
 <h1 align="center">Routgenie Explorer</h1>
 
@@ -20,7 +20,7 @@ GPU 繪製，用 Rust 寫成，只有一個小小的執行檔。</p>
 
 **Windows** · **macOS** · **Linux**
 
-[Windows](https://github.com/Koimsurai/Arke/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
+[Windows](https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
 
 </div>
 
@@ -95,8 +95,8 @@ GPU 繪製，用 Rust 寫成，只有一個小小的執行檔。</p>
 用 [Scoop](https://scoop.sh) 安裝，之後也由它更新：
 
 ```bash
-scoop bucket add arke https://github.com/Koimsurai/scoop-bucket
-scoop install arke/arke
+scoop bucket add routgenie https://github.com/Koimsurai/scoop-bucket
+scoop install routgenie/routgenie
 ```
 
 Routgenie Explorer 大約每小時向 GitHub 檢查一次新版本，而且只安裝用自己金鑰簽過的檔案。執行檔沒有 Windows 的程式碼簽章，第一次執行時
@@ -108,10 +108,10 @@ Routgenie Explorer 也能在 Linux 上執行，目前是隨候選版（RC）推�
 不需要 root：
 
 ```bash
-curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest/download/install.sh | sh
 ```
 
-[安裝套件、支援的發行版和目前可用的功能](https://github.com/Koimsurai/Arke/issues/65)（英文）
+[安裝套件、支援的發行版和目前可用的功能](https://github.com/rwroutegenie/Routgenie-Explorer/issues/65)（英文）
 
 ## 常見問題
 
@@ -135,9 +135,9 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 <summary><b>為什麼 SmartScreen 或防毒軟體會警告？</b></summary>
 
 執行檔沒有程式碼簽章，新的未簽章執行檔在 SmartScreen 那裡沒有信譽。每個版本都附 SHA-256 校驗碼和 VirusTotal 掃描結果；
-`gh attestation verify arke-<版本>.exe -R Koimsurai/Arke` 可以確認執行檔是由這個 repo 的發行流程建置的，你也可以從原始碼自己建置。
+`gh attestation verify routgenie-<版本>.exe -R rwroutegenie/Routgenie-Explorer` 可以確認執行檔是由這個 repo 的發行流程建置的，你也可以從原始碼自己建置。
 
-有些防毒軟體會擋下每個新版本，直到你允許為止。如果更新後新版本被擋下，Routgenie Explorer 會換回原本的版本並告訴你；允許 `arke.exe`
+有些防毒軟體會擋下每個新版本，直到你允許為止。如果更新後新版本被擋下，Routgenie Explorer 會換回原本的版本並告訴你；允許 `routgenie.exe`
 後再更新一次即可。
 
 </details>
@@ -146,16 +146,16 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 <summary><b>會有 Linux 或 macOS 版嗎？</b></summary>
 
 Linux 已經有[預覽版](#linux-預覽版)。macOS 版會晚一點：第一輪研究確認 Routgenie Explorer 能在 Mac 上執行，但還沒有時程
-（[目前進度](https://github.com/Koimsurai/Arke/discussions/1314)）。
+（[目前進度](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1314)）。
 
 </details>
 
 ## Routgenie Explorer 不會做的事
 
-這些常有人提，答案已經確定；[原因和替代做法](docs/what-arke-wont-do.md)（英文）。
+這些常有人提，答案已經確定；[原因和替代做法](docs/what-routgenie-wont-do.md)（英文）。
 
 - **在 Routgenie Explorer 裡執行的外掛。** 其他程式透過[整合 API](docs/integration.md) 跟它搭配。
-- **預設就把程式碼放進其他程式。** 取代它們的「開啟」和「儲存」對話方塊就得這麼做，[目前的情況看這裡](https://github.com/Koimsurai/Arke/discussions/1288)。
+- **預設就把程式碼放進其他程式。** 取代它們的「開啟」和「儲存」對話方塊就得這麼做，[目前的情況看這裡](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1288)。
 - **自己以系統管理員身分執行。** 只有需要權限的那項操作會詢問。
 - **為單一程式特別支援。**
 - **換成 Windows 原生的右鍵選單。** 其他程式的項目在 Routgenie Explorer 的選單裡也有，想全部放在第一層，打開 設定 › 右鍵選單 ›「直接在選單中顯示『更多選項』的項目」。
@@ -166,8 +166,8 @@ Linux 已經有[預覽版](#linux-預覽版)。macOS 版會晚一點：第一輪
 
 ## 意見回饋
 
-**設定 › 關於與更新 › 回報問題** 會填好版本、主要設定和最近的記錄，帳戶、電腦、伺服器和檔案名稱都會先遮掉。另外也會附上 Routgenie Explorer 的安裝方式（資料夾名稱遮掉）和記憶體用量、Windows 安全性列出的防毒軟體與是否開啟、防毒的檔案系統篩選器，以及每個磁碟的類型、檔案系統、是否為 Dev Drive、BitLocker 是否鎖定和剩餘空間（標籤遮掉）。送出前會先看到完整內容。如果 Routgenie Explorer 打不開，記錄檔在 `%LOCALAPPDATA%\Arke\arke.log`（Linux 上是 `~/.local/state/arke/arke.log`）。想法和翻譯用詞的指正也歡迎開
-[issue](https://github.com/Koimsurai/Arke/issues)。
+**設定 › 關於與更新 › 回報問題** 會填好版本、主要設定和最近的記錄，帳戶、電腦、伺服器和檔案名稱都會先遮掉。另外也會附上 Routgenie Explorer 的安裝方式（資料夾名稱遮掉）和記憶體用量、Windows 安全性列出的防毒軟體與是否開啟、防毒的檔案系統篩選器，以及每個磁碟的類型、檔案系統、是否為 Dev Drive、BitLocker 是否鎖定和剩餘空間（標籤遮掉）。送出前會先看到完整內容。如果 Routgenie Explorer 打不開，記錄檔在 `%LOCALAPPDATA%\Routgenie Explorer\routgenie.log`（Linux 上是 `~/.local/state/routgenie/routgenie.log`）。想法和翻譯用詞的指正也歡迎開
+[issue](https://github.com/rwroutegenie/Routgenie-Explorer/issues)。
 
 ## 支持 Routgenie Explorer
 
@@ -178,7 +178,7 @@ Routgenie Explorer 免費、開源，沒有付費版，所有功能每個人都�
 需要 Windows 10 或 11、MSVC 建置工具與 rustup。
 
 ```bash
-cargo arke                     # 執行
+cargo routgenie                     # 執行
 cargo nextest run --workspace  # 測試
 ```
 
@@ -204,9 +204,9 @@ Routgenie Explorer 是播客 [Windows Weekly 第 1013 集](https://twit.tv/shows
 [Wccftech](https://wccftech.com/this-free-rust-based-windows-11-file-explorer-alternative-sends-20000-files-to-the-recycle-bin-in-just-0-2-seconds-over-200x-faster-than-microsofts-own/)、
 日本的[窗之杜](https://forest.watch.impress.co.jp/docs/review/2163895.html)、德國的
 [WinFuture](https://winfuture.de/news,163197.html) 和法國的
-[IT-Connect](https://www.it-connect.fr/arke-alternative-explorateur-fichiers-windows/) 也介紹過它。Routgenie Explorer 還收錄在
+[IT-Connect](https://www.it-connect.fr/routgenie-alternative-explorateur-fichiers-windows/) 也介紹過它。Routgenie Explorer 還收錄在
 [awesome-rust](https://github.com/rust-unofficial/awesome-rust)、
-[awesome-gpui](https://github.com/zed-industries/awesome-gpui) 和 [AlternativeTo](https://alternativeto.net/software/arke/about/)。
+[awesome-gpui](https://github.com/zed-industries/awesome-gpui) 和 [AlternativeTo](https://alternativeto.net/software/routgenie/about/)。
 
 ## 名字的由來
 

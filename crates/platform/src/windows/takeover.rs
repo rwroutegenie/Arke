@@ -1,21 +1,21 @@
-//! "Open folders in Arke": shows folders opened from anywhere in Arke instead of File Explorer.
+//! "Open folders in Routgenie Explorer": shows folders opened from anywhere in Routgenie Explorer instead of File Explorer.
 //!
 //! This is the net for what the folder handler registration (`folder_handler.rs`) cannot reach:
 //! `explorer.exe /select,...` and any program that opens a File Explorer window directly. Folder
-//! opens through the shell (double click, Win+E, "Show in folder" of browsers and editors) go to Arke
-//! through the registration and never create an Explorer window. Windows that Arke itself sent to
-//! Explorer (`arke.exe` as the folder handler hands everything it can't show to `explorer.exe`) are
+//! opens through the shell (double click, Win+E, "Show in folder" of browsers and editors) go to Routgenie Explorer
+//! through the registration and never create an Explorer window. Windows that Routgenie Explorer itself sent to
+//! Explorer (`routgenie.exe` as the folder handler hands everything it can't show to `explorer.exe`) are
 //! never taken back: both sides decide with the same `core::takeover::classify`.
 //!
 //! No registry and no injection: documented shell automation, plus one out-of-context WinEvent hook
-//! (Windows posts the events to Arke's own thread; no code is loaded into other processes).
+//! (Windows posts the events to Routgenie Explorer's own thread; no code is loaded into other processes).
 //! - `CLSID_ShellWindows` (`IShellWindows`) is the shell's list of open Explorer windows; its
 //!   `DShellWindowsEvents::WindowRegistered` event says when a new one appears.
 //! - A new top-level `CabinetWClass` window (its `HWND` wasn't seen before; Windows 11 tabs share
 //!   their window's handle, so tabs in a window the user is already using are never touched) is
 //!   read through `IShellBrowser` -> `IFolderView2`: the folder's parsing name and its selection.
-//! - `core::takeover::classify` decides whether Arke can show that folder. If so the window is
-//!   hidden, Arke opens the folder (with the selection) and only then the Explorer window is closed
+//! - `core::takeover::classify` decides whether Routgenie Explorer can show that folder. If so the window is
+//!   hidden, Routgenie Explorer opens the folder (with the selection) and only then the Explorer window is closed
 //!   with `IWebBrowser2::Quit`. Anything else is never touched.
 //!
 //! The early path (#285) keeps that window from showing at all. `explorer.exe <folder>` is a short
@@ -27,29 +27,29 @@
 //! was set its command line is read (`core::takeover::parse_explorer_args`, `launch_target`: the
 //! same answers `classify` gives for the window). When the watcher would take that window, the
 //! launcher is ended at once, before it hands over (ending it up to 200–300 ms in never left a
-//! window), and Arke opens the folder in a tab it marks. If it had handed over already, the window
-//! still comes; the watcher takes it as usual, and Arke shows it in the marked tab as long as that
+//! window), and Routgenie Explorer opens the folder in a tab it marks. If it had handed over already, the window
+//! still comes; the watcher takes it as usual, and Routgenie Explorer shows it in the marked tab as long as that
 //! tab still shows the folder (with the window's selection), instead of a second one. Never touched:
 //! the shell itself, `explorer.exe` without arguments, File Explorer processes that were running
-//! before the hook or were left alone once (they may show windows themselves), launchers Arke
-//! started or gave a folder back to, launchers above Arke's integrity level, and everything the
-//! watcher leaves alone. `ARKE_EARLY_TAKEOVER=0` turns it off.
+//! before the hook or were left alone once (they may show windows themselves), launchers Routgenie Explorer
+//! started or gave a folder back to, launchers above Routgenie Explorer's integrity level, and everything the
+//! watcher leaves alone. `ROUTGENIE_EARLY_TAKEOVER=0` turns it off.
 //!
 //! Only local drives are looked at on the takeover thread. A network folder (`\\server\share`,
 //! `\\wsl$`, a mapped drive) could keep it waiting on the server for longer than the launcher takes
 //! to hand over, so it is taken without looking ([`OnDisk::Network`]): the launcher is ended and the
-//! request says it is unchecked. Arke then looks at it off the UI thread and opens it only if it is
+//! request says it is unchecked. Routgenie Explorer then looks at it off the UI thread and opens it only if it is
 //! a folder and the request is still awaited; anything else (missing, a file, an unreachable server,
 //! credentials needed) is answered `false`, and the folder goes back to File Explorer, which shows
 //! its own prompt or error. No answer within [`OPEN_TIMEOUT`] counts as a failure for these, too.
 //!
 //! Left alone: File Explorer opened on purpose (a window at Home or This PC: the taskbar, Start or a
-//! bare `explorer.exe`), windows opened while Shift is held, windows of elevated processes, windows Arke
-//! itself asked Explorer for ("Show in File Explorer", see [`note_reveal`]), and every folder Arke
+//! bare `explorer.exe`), windows opened while Shift is held, windows of elevated processes, windows Routgenie Explorer
+//! itself asked Explorer for ("Show in File Explorer", see [`note_reveal`]), and every folder Routgenie Explorer
 //! cannot show (Control Panel, Network, phones, search results, ...).
 //!
 //! Everything runs on one dedicated STA thread with a message loop (COM and WinEvent events arrive
-//! through it). `ARKE_TAKEOVER_TEST_ROOT` restricts the takeover to folders inside that directory,
+//! through it). `ROUTGENIE_TAKEOVER_TEST_ROOT` restricts the takeover to folders inside that directory,
 //! so live checks never touch the tester's own Explorer windows.
 
 use std::cell::RefCell;
@@ -60,7 +60,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 
-use arke_core::takeover::{self, Bypass, OnDisk, ShellAttrs, Target};
+use routgenie_core::takeover::{self, Bypass, OnDisk, ShellAttrs, Target};
 use parking_lot::Mutex;
 use windows::Wdk::System::Threading::{
     NtQueryInformationProcess, ProcessBasicInformation, ProcessCommandLineInformation,
@@ -112,7 +112,7 @@ use crate::takeover::OpenRequest;
 const VIEW_TIMEOUT: Duration = Duration::from_secs(3);
 /// How long to wait for a selection ("Show in folder" sets it right after navigating).
 const SELECTION_WAIT: Duration = Duration::from_millis(300);
-/// How long Arke has to open its window before Explorer's is shown again.
+/// How long Routgenie Explorer has to open its window before Explorer's is shown again.
 const OPEN_TIMEOUT: Duration = Duration::from_millis(2500);
 /// Poll interval while a new window is being examined.
 const FAST_TICK_MS: u32 = 10;
@@ -123,15 +123,15 @@ const SLOW_TICK_MS: u32 = 2000;
 /// to two seconds (#285).
 const REGISTERED_LOOK: Duration = Duration::from_secs(2);
 
-/// Folders Arke itself handed to Explorer.
+/// Folders Routgenie Explorer itself handed to Explorer.
 static BYPASS: LazyLock<Mutex<Bypass>> = LazyLock::new(|| Mutex::new(Bypass::default()));
 
-/// Drives Arke handed to File Explorer (a blank disc to burn, #470).
+/// Drives Routgenie Explorer handed to File Explorer (a blank disc to burn, #470).
 static HANDOFF: LazyLock<Mutex<takeover::DriveHandoff>> =
     LazyLock::new(|| Mutex::new(takeover::DriveHandoff::default()));
 
 /// Hands the drive at `root` to File Explorer (a blank disc to burn, #470): while File Explorer
-/// keeps opening folders on it, none is taken over or opened in Arke.
+/// keeps opening folders on it, none is taken over or opened in Routgenie Explorer.
 pub fn hand_drive_to_explorer(root: &Path) {
     HANDOFF.lock().add(root, Instant::now());
 }
@@ -142,21 +142,21 @@ pub fn handed_to_explorer(path: &Path) -> bool {
     HANDOFF.lock().covers(path, Instant::now())
 }
 
-/// Arke is about to open `path` in Explorer ("Show in File Explorer"); that window is not taken
+/// Routgenie Explorer is about to open `path` in Explorer ("Show in File Explorer"); that window is not taken
 /// over.
 pub(crate) fn note_reveal(path: &Path, select: bool) {
     // Servers and archives never reach Explorer (the remote shell refuses them first); keep them
     // out anyway.
-    if arke_core::site::off_disk(path) {
+    if routgenie_core::site::off_disk(path) {
         return;
     }
     BYPASS.lock().add(path, select, Instant::now());
 }
 
-/// The user opens the archive `path` with a program picked in Arke, which may be File Explorer:
+/// The user opens the archive `path` with a program picked in Routgenie Explorer, which may be File Explorer:
 /// its window on the archive isn't taken back.
 pub fn note_archive_opened(path: &Path) {
-    if let Some(place) = arke_core::archive_path::ArchivePath::new(path, "") {
+    if let Some(place) = routgenie_core::archive_path::ArchivePath::new(path, "") {
         BYPASS.lock().add(&place.to_path(), false, Instant::now());
     }
 }
@@ -292,7 +292,7 @@ enum Stage {
         view_ready: Option<Instant>,
         hidden_after: Duration,
     },
-    /// Arke was asked to open it; waiting for the answer.
+    /// Routgenie Explorer was asked to open it; waiting for the answer.
     Opening {
         reply: flume::Receiver<bool>,
         /// The request's [`OpenRequest::explorer_kept`]: set when the wait is given up.
@@ -335,7 +335,7 @@ fn run(tx: &flume::Sender<OpenRequest>, thread_id: &AtomicU32, stopped: &AtomicB
         return;
     }
     let registered = Arc::new(AtomicBool::new(false));
-    let test_root = std::env::var_os("ARKE_TAKEOVER_TEST_ROOT").map(PathBuf::from);
+    let test_root = std::env::var_os("ROUTGENIE_TAKEOVER_TEST_ROOT").map(PathBuf::from);
     let mut connection = connect(&registered);
     let Some((windows, _)) = connection.as_ref() else {
         log::warn!("takeover: cannot reach the shell's window list, not watching");
@@ -477,9 +477,9 @@ fn class_name(hwnd: HWND) -> String {
     String::from_utf16_lossy(&buf[..usize::try_from(len).unwrap_or(0)])
 }
 
-/// Whether the window belongs to a process above Arke's integrity level (an elevated File Explorer
-/// next to a normal Arke), or one that can't be inspected: not ours to touch. With UAC turned off
-/// every program, Arke included, runs at the same high level, and those windows are Arke's (#343).
+/// Whether the window belongs to a process above Routgenie Explorer's integrity level (an elevated File Explorer
+/// next to a normal Routgenie Explorer), or one that can't be inspected: not ours to touch. With UAC turned off
+/// every program, Routgenie Explorer included, runs at the same high level, and those windows are Routgenie Explorer's (#343).
 fn above_us(hwnd: HWND) -> bool {
     let (theirs, ours) = levels(window_pid(hwnd));
     leaves_to_explorer(theirs, ours)
@@ -493,7 +493,7 @@ fn window_pid(hwnd: HWND) -> u32 {
     pid
 }
 
-/// The integrity levels of process `pid` and of Arke, `None` where one can't be read.
+/// The integrity levels of process `pid` and of Routgenie Explorer, `None` where one can't be read.
 fn levels(pid: u32) -> (Option<u32>, Option<u32>) {
     // SAFETY: opens a query-only handle, closed by the Owned below.
     let theirs = match unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) } {
@@ -510,9 +510,9 @@ fn levels(pid: u32) -> (Option<u32>, Option<u32>) {
 }
 
 /// The program in use before `opened` came up, for the log line of a Win+E that went to File
-/// Explorer (`e_hook::refresh`): whether it runs above Arke's level, where Windows passes none of
-/// its keys to Arke's hook, and then its file name, so a report says which program it was
-/// (#1410). Only then: the programs in use at Arke's level are nobody else's business.
+/// Explorer (`e_hook::refresh`): whether it runs above Routgenie Explorer's level, where Windows passes none of
+/// its keys to Routgenie Explorer's hook, and then its file name, so a report says which program it was
+/// (#1410). Only then: the programs in use at Routgenie Explorer's level are nobody else's business.
 fn describe_used_before(opened: HWND) -> String {
     let Some(window) = used_before(opened) else {
         return used_before_text(None, None);
@@ -527,18 +527,18 @@ fn describe_used_before(opened: HWND) -> String {
     used_before_text(Some((theirs, ours)), exe.as_deref())
 }
 
-/// The words of [`describe_used_before`]: `found` are the program's and Arke's integrity levels
+/// The words of [`describe_used_before`]: `found` are the program's and Routgenie Explorer's integrity levels
 /// (`None` when no program was found), `exe` its file name.
 fn used_before_text(found: Option<(Option<u32>, Option<u32>)>, exe: Option<&str>) -> String {
     let named = exe.map_or_else(String::new, |exe| format!(" ({exe})"));
     match found {
         None => "no program in use before found".to_owned(),
         Some((theirs, ours)) if !leaves_to_explorer(theirs, ours) => {
-            "program in use before not above Arke's level".to_owned()
+            "program in use before not above Routgenie Explorer's level".to_owned()
         }
-        Some((Some(_), Some(_))) => format!("program in use before{named} above Arke's level"),
+        Some((Some(_), Some(_))) => format!("program in use before{named} above Routgenie Explorer's level"),
         Some(_) => {
-            format!("program in use before{named} of a level Arke can't read, counted as above")
+            format!("program in use before{named} of a level Routgenie Explorer can't read, counted as above")
         }
     }
 }
@@ -850,7 +850,7 @@ impl Watch {
                 let Some(target) = self.decide(c, hwnd, &parsing, attrs) else {
                     return true;
                 };
-                // Hide right away so the window doesn't linger while Arke opens. Ignored: a
+                // Hide right away so the window doesn't linger while Routgenie Explorer opens. Ignored: a
                 // window that doesn't hide only stays on screen until it is closed.
                 // SAFETY: asynchronous post to a window handle.
                 let _ = unsafe { ShowWindowAsync(hwnd, SW_HIDE) };
@@ -916,7 +916,7 @@ impl Watch {
                     explorer_kept: Arc::clone(&kept),
                 };
                 if self.tx.send(request).is_err() {
-                    // Arke is shutting down.
+                    // Routgenie Explorer is shutting down.
                     // SAFETY: asynchronous post to a window handle.
                     let _ = unsafe { ShowWindowAsync(hwnd, SW_SHOWNA) };
                     return true;
@@ -941,7 +941,7 @@ impl Watch {
                     // SAFETY: valid interface pointer; closes the Explorer window.
                     let closed = unsafe { c.browser.Quit() };
                     log::info!(
-                        "takeover: Explorer window visible {} ms before hiding, Arke opened in {} ms, \
+                        "takeover: Explorer window visible {} ms before hiding, Routgenie Explorer opened in {} ms, \
                          {} ms from the window appearing to closing it, {} selected ({})",
                         shown.as_millis(),
                         now.duration_since(*since).as_millis(),
@@ -953,7 +953,7 @@ impl Watch {
                 }
                 Ok(false) | Err(flume::TryRecvError::Disconnected) => {
                     log::warn!(
-                        "takeover: Arke could not open the folder, leaving Explorer's window"
+                        "takeover: Routgenie Explorer could not open the folder, leaving Explorer's window"
                     );
                     // SAFETY: asynchronous post to a window handle.
                     let _ = unsafe { ShowWindowAsync(hwnd, SW_SHOWNA) };
@@ -961,11 +961,11 @@ impl Watch {
                 }
                 Err(flume::TryRecvError::Empty) => {
                     if now.duration_since(*since) > OPEN_TIMEOUT {
-                        // Before the window shows: Arke, answering late, then leaves the folder to
+                        // Before the window shows: Routgenie Explorer, answering late, then leaves the folder to
                         // it instead of showing it as well (#1336).
                         kept.store(true, Ordering::SeqCst);
                         log::warn!(
-                            "takeover: no answer from Arke within {} ms, showing Explorer's \
+                            "takeover: no answer from Routgenie Explorer within {} ms, showing Explorer's \
                              window again",
                             OPEN_TIMEOUT.as_millis()
                         );
@@ -995,7 +995,7 @@ impl Watch {
             log::info!("takeover: File Explorer opened at {parsing}, leaving it");
             // Where Windows sends Win+E straight to File Explorer, this is what a Win+E looks like
             // when Windows removed the Win+E hook: the hook (if one runs) installs itself again,
-            // so the next Win+E opens Arke (#34). With no hook running, it logs why none runs.
+            // so the next Win+E opens Routgenie Explorer (#34). With no hook running, it logs why none runs.
             super::e_hook::refresh(|| describe_used_before(hwnd));
             return None;
         }
@@ -1008,14 +1008,14 @@ impl Watch {
         }
         if above_us(hwnd) {
             log::info!(
-                "takeover: window above Arke's integrity level, leaving {parsing} to Explorer"
+                "takeover: window above Routgenie Explorer's integrity level, leaving {parsing} to Explorer"
             );
             return None;
         }
         if let Target::Folder(folder) = &target
             && BYPASS.lock().take(folder, Instant::now())
         {
-            log::info!("takeover: Arke asked for this window, leaving {parsing} to Explorer");
+            log::info!("takeover: Routgenie Explorer asked for this window, leaving {parsing} to Explorer");
             return None;
         }
         if let Target::Folder(folder) = &target
@@ -1069,7 +1069,7 @@ struct Early {
     test_root: Option<PathBuf>,
     /// `%SystemRoot%\` in lowercase; File Explorer is `explorer.exe` there (or in `SysWOW64`).
     windows_dir: Vec<u16>,
-    /// Arke's integrity level.
+    /// Routgenie Explorer's integrity level.
     ours: Option<u32>,
     /// When the hook was set (FILETIME ticks): File Explorer processes started before are never
     /// ended.
@@ -1081,10 +1081,10 @@ struct Early {
     thread: u32,
     /// Serial of the next entry in `judged`, so an exit report finds its own entry only.
     next_serial: u32,
-    /// What Arke could not open and gave back to File Explorer: that launcher is Arke's own and is
+    /// What Routgenie Explorer could not open and gave back to File Explorer: that launcher is Routgenie Explorer's own and is
     /// left alone even when its parent can't be read, or ending it would only loop.
     given_back: takeover::GivenBack,
-    /// Requests waiting for Arke's answer.
+    /// Requests waiting for Routgenie Explorer's answer.
     pending: Vec<Pending>,
 }
 
@@ -1094,7 +1094,7 @@ struct Pending {
     reply: flume::Receiver<bool>,
     since: Instant,
     /// A network folder nobody looked at ([`OpenRequest::unchecked`]): no answer in time gives it
-    /// back to File Explorer instead of leaving it to Arke.
+    /// back to File Explorer instead of leaving it to Routgenie Explorer.
     unchecked: bool,
 }
 
@@ -1105,7 +1105,7 @@ struct EarlyHook(HWINEVENTHOOK);
 
 impl Drop for EarlyHook {
     fn drop(&mut self) {
-        // Ignored: nothing else can be done here, and the hook goes with Arke's process at the
+        // Ignored: nothing else can be done here, and the hook goes with Routgenie Explorer's process at the
         // latest.
         // SAFETY: the hook was set on this thread by `start_early`.
         let _ = unsafe { UnhookWinEvent(self.0) };
@@ -1167,7 +1167,7 @@ fn watch_exit(handle: &Process, thread: u32, serial: u32) -> Option<ExitWait> {
     // The thread and the serial travel as the context value; nothing is allocated or shared.
     let context = usize::try_from((u64::from(thread) << 32) | u64::from(serial)).ok()?;
     // Tried first: the thread pool doesn't refuse a handle that can't be waited for, it raises
-    // 0xC000070A, which ended Arke (#1410). Asking for `SYNCHRONIZE` doesn't settle it either:
+    // 0xC000070A, which ended Routgenie Explorer (#1410). Asking for `SYNCHRONIZE` doesn't settle it either:
     // security software may take it out of a handle that opened fine.
     // SAFETY: an open handle and no waiting; a process that can't be waited for gives WAIT_FAILED.
     if unsafe { WaitForSingleObject(*handle.0, 0) } == WAIT_FAILED {
@@ -1227,11 +1227,11 @@ fn forget_exited(serial: u32) {
     drop(gone);
 }
 
-/// Starts the early path on the takeover thread, unless `ARKE_EARLY_TAKEOVER=0` (for comparing
+/// Starts the early path on the takeover thread, unless `ROUTGENIE_EARLY_TAKEOVER=0` (for comparing
 /// with the watcher alone).
 fn start_early(tx: &flume::Sender<OpenRequest>, test_root: Option<PathBuf>) -> Option<EarlyHook> {
-    if std::env::var_os("ARKE_EARLY_TAKEOVER").is_some_and(|v| v.to_str() == Some("0")) {
-        log::info!("takeover: early path off (ARKE_EARLY_TAKEOVER=0)");
+    if std::env::var_os("ROUTGENIE_EARLY_TAKEOVER").is_some_and(|v| v.to_str() == Some("0")) {
+        log::info!("takeover: early path off (ROUTGENIE_EARLY_TAKEOVER=0)");
         return None;
     }
     let root = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
@@ -1262,7 +1262,7 @@ fn start_early(tx: &flume::Sender<OpenRequest>, test_root: Option<PathBuf>) -> O
         });
     });
     // SAFETY: an out-of-context hook: Windows posts the events to this thread, which has a message
-    // loop, and calls `on_window_created` from it; nothing is loaded into other processes. Arke's
+    // loop, and calls `on_window_created` from it; nothing is loaded into other processes. Routgenie Explorer's
     // own windows are skipped.
     let hook = unsafe {
         SetWinEventHook(
@@ -1326,7 +1326,7 @@ unsafe extern "system" fn on_window_created(
             .is_some_and(|early| !early.judged.contains(pid) && early.examine(hwnd, pid))
     });
     if opened {
-        // Wake the message loop so the fast timer waits for Arke's answer (see `sink`). Ignored:
+        // Wake the message loop so the fast timer waits for Routgenie Explorer's answer (see `sink`). Ignored:
         // only a wake-up; the slow timer gets there too if it is lost.
         // SAFETY: plain Win32 call.
         let thread = unsafe { GetCurrentThreadId() };
@@ -1337,7 +1337,7 @@ unsafe extern "system" fn on_window_created(
 
 impl Early {
     /// The first window of a process not judged yet: judges it, once, and notes it with its handle
-    /// whatever the answer. True when its folder went to Arke.
+    /// whatever the answer. True when its folder went to Routgenie Explorer.
     fn examine(&mut self, hwnd: HWND, pid: u32) -> bool {
         self.note_missed();
         if self.judged.contains(pid) {
@@ -1449,11 +1449,11 @@ impl Early {
             return None;
         }
         if leaves_to_explorer(integrity_level(*process.0), self.ours) {
-            log::info!("takeover: early: launcher above Arke's integrity level, leaving it");
+            log::info!("takeover: early: launcher above Routgenie Explorer's integrity level, leaving it");
             return None;
         }
         let Some(launched) = takeover::launch_target(&launch, on_disk) else {
-            log::debug!("takeover: early: leaving explorer.exe {args} (not a folder Arke takes)");
+            log::debug!("takeover: early: leaving explorer.exe {args} (not a folder Routgenie Explorer takes)");
             return None;
         };
         let target = &launched.target;
@@ -1462,16 +1462,16 @@ impl Early {
         {
             return None;
         }
-        // Before the parent check, so Arke's own launcher uses the mark up.
+        // Before the parent check, so Routgenie Explorer's own launcher uses the mark up.
         if self.given_back.take(target) {
-            log::info!("takeover: early: Arke gave {target:?} back to File Explorer, leaving it");
+            log::info!("takeover: early: Routgenie Explorer gave {target:?} back to File Explorer, leaving it");
             return None;
         }
-        // "Show in File Explorer": Arke started it.
+        // "Show in File Explorer": Routgenie Explorer started it.
         if ours {
             return None;
         }
-        // Arke's own request that didn't come from Arke's process; the watcher uses up the mark.
+        // Routgenie Explorer's own request that didn't come from Routgenie Explorer's process; the watcher uses up the mark.
         if let Target::Folder(folder) = target
             && (BYPASS.lock().holds(folder, Instant::now()) || handed_to_explorer(folder))
         {
@@ -1480,10 +1480,10 @@ impl Early {
         Some((launched, launch.select.into_iter().collect()))
     }
 
-    /// Ends the launcher and opens its folder in Arke, as soon as it is seen. Ending fails once the
+    /// Ends the launcher and opens its folder in Routgenie Explorer, as soon as it is seen. Ending fails once the
     /// launcher is gone: then nothing more happens and the watcher sees the window. If it had
     /// handed the folder to the shell already, the window comes anyway and the watcher takes it as
-    /// usual; Arke shows it in the tab opened here, if that tab still shows it (`lib.rs`
+    /// usual; Routgenie Explorer shows it in the tab opened here, if that tab still shows it (`lib.rs`
     /// `open_taken_over`). The caller holds a handle to the launcher, so `pid` is still its id.
     fn take(
         &mut self,
@@ -1512,11 +1512,11 @@ impl Early {
         let now_ticks = ticks(unsafe { GetSystemTimePreciseAsFileTime() });
         log::info!(
             "takeover: early: ended File Explorer's launcher {} ms after it started, opening \
-             {target:?} in Arke ({} selected{})",
+             {target:?} in Routgenie Explorer ({} selected{})",
             now_ticks.saturating_sub(created) / 10_000,
             select.len(),
             if unchecked {
-                ", on the network: Arke checks it first"
+                ", on the network: Routgenie Explorer checks it first"
             } else {
                 ""
             }
@@ -1525,7 +1525,7 @@ impl Early {
         let request = OpenRequest {
             target: target.clone(),
             select: select.clone(),
-            // No Explorer window; Arke comes to the front through the foreground thread.
+            // No Explorer window; Routgenie Explorer comes to the front through the foreground thread.
             explorer_thread: 0,
             early: true,
             unchecked,
@@ -1533,7 +1533,7 @@ impl Early {
             // Never set: no window of File Explorer's waits for the answer.
             explorer_kept: Arc::default(),
         };
-        // Arke shutting down drops the request; `poll` then sees no answer and gives the folder
+        // Routgenie Explorer shutting down drops the request; `poll` then sees no answer and gives the folder
         // back to File Explorer.
         let _ = self.tx.send(request);
         self.pending.push(Pending {
@@ -1546,9 +1546,9 @@ impl Early {
         true
     }
 
-    /// Takes Arke's answers; returns what Arke could not open. A request with no answer in time is
-    /// dropped (Arke is only slow to open a local folder), unless it is an unchecked network
-    /// folder: that goes back to File Explorer, and dropping its receiver tells Arke not to open
+    /// Takes Routgenie Explorer's answers; returns what Routgenie Explorer could not open. A request with no answer in time is
+    /// dropped (Routgenie Explorer is only slow to open a local folder), unless it is an unchecked network
+    /// folder: that goes back to File Explorer, and dropping its receiver tells Routgenie Explorer not to open
     /// it any more.
     fn poll(&mut self, now: Instant) -> Vec<(Target, Vec<String>)> {
         let mut failed = Vec::new();
@@ -1562,13 +1562,13 @@ impl Early {
                 let waiting = now.duration_since(p.since) <= OPEN_TIMEOUT;
                 if !waiting && p.unchecked {
                     log::info!(
-                        "takeover: early: no answer from Arke in time for network folder {:?}, \
+                        "takeover: early: no answer from Routgenie Explorer in time for network folder {:?}, \
                          giving it back to File Explorer",
                         p.target
                     );
                     failed.push((p.target.clone(), p.select.clone()));
                 } else if !waiting {
-                    log::info!("takeover: early: no answer from Arke for {:?}", p.target);
+                    log::info!("takeover: early: no answer from Routgenie Explorer for {:?}", p.target);
                 }
                 waiting
             }
@@ -1581,7 +1581,7 @@ impl Early {
     }
 }
 
-/// Runs on the fast timer: a folder Arke could not open goes back to File Explorer, since its
+/// Runs on the fast timer: a folder Routgenie Explorer could not open goes back to File Explorer, since its
 /// launcher was ended.
 fn poll_early() {
     let failed = EARLY.with(|early| {
@@ -1597,7 +1597,7 @@ fn poll_early() {
     }
 }
 
-/// Whether Arke's answer to an early request is awaited (the fast timer keeps running).
+/// Whether Routgenie Explorer's answer to an early request is awaited (the fast timer keeps running).
 fn early_busy() -> bool {
     EARLY.with(|early| {
         early
@@ -1606,11 +1606,11 @@ fn early_busy() -> bool {
     })
 }
 
-/// Shows in File Explorer what Arke could not open. Started by Arke, so neither path takes it back
+/// Shows in File Explorer what Routgenie Explorer could not open. Started by Routgenie Explorer, so neither path takes it back
 /// (`reveal_in_explorer` notes it for the watcher). A Recycle Bin window goes to the watcher, which
-/// asks Arke once more and shows the window if that fails too.
+/// asks Routgenie Explorer once more and shows the window if that fails too.
 fn reopen_in_explorer(target: &Target, select: &[String]) {
-    log::info!("takeover: early: Arke could not open {target:?}, opening it in File Explorer");
+    log::info!("takeover: early: Routgenie Explorer could not open {target:?}, opening it in File Explorer");
     let (path, select) = match target {
         Target::Folder(folder) => match select.first() {
             Some(name) => (folder.join(name), true),
@@ -1625,12 +1625,12 @@ fn reopen_in_explorer(target: &Target, select: &[String]) {
 }
 
 /// Shows `path` in a File Explorer window (`select`: its folder, with it selected), which "Open
-/// folders in Arke" leaves alone. Background thread.
+/// folders in Routgenie Explorer" leaves alone. Background thread.
 pub fn reveal_in_explorer(path: &Path, select: bool) -> Result<(), PlatformError> {
     use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, ShellExecuteExW};
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
-    debug_assert!(!arke_core::fs::is_ui_thread());
-    // This Explorer window is wanted; "Open folders in Arke" must leave it alone.
+    debug_assert!(!routgenie_core::fs::is_ui_thread());
+    // This Explorer window is wanted; "Open folders in Routgenie Explorer" must leave it alone.
     note_reveal(path, select);
     let quoted = format!("\"{}\"", path.display());
     let params = if select {
@@ -1681,7 +1681,7 @@ const PLACE_DEPTH: usize = 16;
 /// else as that place parses it. Reads the namespace only; nothing is opened or changed.
 /// Background thread.
 fn shell_place(text: &str) -> Place {
-    debug_assert!(!arke_core::fs::is_ui_thread());
+    debug_assert!(!routgenie_core::fs::is_ui_thread());
     if let Some((typed, place)) = LAST_PLACE.lock().as_ref()
         && typed == text
     {
@@ -1734,7 +1734,7 @@ fn place_of(list: &IdList) -> Option<Place> {
 /// What the shell parses `text` as, `None` when it can't. COM must be initialized.
 fn parsed_place(text: &str) -> Option<Place> {
     use windows::Win32::UI::Shell::SHParseDisplayName;
-    let name = arke_core::wide(text);
+    let name = routgenie_core::wide(text);
     let mut list = IdList(std::ptr::null_mut());
     // SAFETY: name is NUL-terminated; the list receives an allocated id list, freed on drop.
     unsafe { SHParseDisplayName(PCWSTR(name.as_ptr()), None, &raw mut list.0, 0, None) }.ok()?;
@@ -1858,12 +1858,12 @@ pub fn is_shell_namespace_path(text: &str) -> bool {
 /// File Explorer, past the folder verb ([`super::to_explorer`]); if that can't be, by starting
 /// `explorer.exe` with the shell's own parsing name, which is all it understands. A path whose
 /// last names are nowhere fails with "not found". What is opened is not a file-system folder, so
-/// "Open folders in Arke" leaves it alone. Background thread.
+/// "Open folders in Routgenie Explorer" leaves it alone. Background thread.
 pub fn open_namespace_in_explorer(target: &str) -> Result<(), PlatformError> {
     use windows::Win32::Foundation::ERROR_FILE_NOT_FOUND;
     use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, ShellExecuteExW};
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
-    debug_assert!(!arke_core::fs::is_ui_thread());
+    debug_assert!(!routgenie_core::fs::is_ui_thread());
     let place = shell_place(target);
     let target = match &place {
         Place::Shell(_, id) if id.clone().open() => return Ok(()),
@@ -2009,7 +2009,7 @@ fn exited(process: &Process) -> bool {
 
 /// What `path` is, looked at only on local drives. A network path is not touched at all
 /// ([`OnDisk::Network`]): its server could keep the takeover thread (and the launcher) waiting, so
-/// Arke checks it after the launcher is ended. Other drives (CD drives, unassigned letters) are
+/// Routgenie Explorer checks it after the launcher is ended. Other drives (CD drives, unassigned letters) are
 /// [`OnDisk::Unknown`] and left to the watcher.
 fn on_disk(path: &Path) -> OnDisk {
     match how_to_look(path, drive_type) {
@@ -2115,7 +2115,7 @@ mod tests {
         let Some(Place::Shell(parsing, _)) = parsed else {
             panic!("Control Panel parses: {parsed:?}");
         };
-        let wide = arke_core::wide(panel);
+        let wide = routgenie_core::wide(panel);
         let mut list = IdList(std::ptr::null_mut());
         // SAFETY: NUL-terminated; the list is freed on drop.
         unsafe {
@@ -2149,10 +2149,10 @@ mod tests {
             );
         }
         assert_eq!(
-            walked_place(&format!(r"{name}\arke-no-such-page-504")),
+            walked_place(&format!(r"{name}\routgenie-no-such-page-504")),
             Place::Missing
         );
-        assert_eq!(walked_place("arke-no-such-place-504"), Place::Unknown);
+        assert_eq!(walked_place("routgenie-no-such-place-504"), Place::Unknown);
         assert_eq!(walked_place(r"notepad C:\a.txt"), Place::Unknown);
         if com.is_ok() {
             // SAFETY: pairs with the successful CoInitializeEx above.
@@ -2208,7 +2208,7 @@ mod tests {
         (pending, reply)
     }
 
-    /// A handle to Arke's own process, which stands in for one the hook saw.
+    /// A handle to Routgenie Explorer's own process, which stands in for one the hook saw.
     fn own_process() -> Process {
         // SAFETY: a query-only handle to this process, closed when it drops.
         let handle =
@@ -2219,7 +2219,7 @@ mod tests {
     }
 
     #[test]
-    fn what_arke_could_not_open_goes_back_to_explorer_once() {
+    fn what_routgenie_could_not_open_goes_back_to_explorer_once() {
         let (mut early, _rx) = early();
         let t0 = Instant::now();
         let target = Target::Folder(PathBuf::from(r"C:\Work"));
@@ -2259,12 +2259,12 @@ mod tests {
         assert!(early.pending.is_empty());
         assert!(!early.given_back.take(&opened));
         assert!(!early.given_back.take(&silent));
-        assert!(early.given_back.take(&gone), "Arke dropped it: given back");
+        assert!(early.given_back.take(&gone), "Routgenie Explorer dropped it: given back");
     }
 
-    /// #285: a network folder nobody looked at that Arke doesn't answer in time goes back to File
+    /// #285: a network folder nobody looked at that Routgenie Explorer doesn't answer in time goes back to File
     /// Explorer (a sleeping server is then File Explorer's to wait on); a local one is only
-    /// dropped, as before. Dropping the pending request tells Arke not to open it any more.
+    /// dropped, as before. Dropping the pending request tells Routgenie Explorer not to open it any more.
     #[test]
     fn an_unchecked_request_without_an_answer_in_time_is_given_back() {
         let (mut early, _rx) = early();
@@ -2282,7 +2282,7 @@ mod tests {
         assert!(early.pending.is_empty());
         assert!(early.given_back.take(&network), "given back");
         assert!(!early.given_back.take(&local), "only dropped");
-        assert!(network_reply.is_disconnected(), "Arke sees nobody waits");
+        assert!(network_reply.is_disconnected(), "Routgenie Explorer sees nobody waits");
         assert!(local_reply.is_disconnected());
     }
 
@@ -2345,7 +2345,7 @@ mod tests {
         );
     }
 
-    /// Arke's own process started before any hook it sets: such a File Explorer process is never
+    /// Routgenie Explorer's own process started before any hook it sets: such a File Explorer process is never
     /// ended. Its creation time is read from the same clock as the hook's.
     #[test]
     fn a_process_running_before_the_hook_is_older_than_it() {
@@ -2428,13 +2428,13 @@ mod tests {
         drop(event);
     }
 
-    /// #1410: a program that lets Arke look but not wait is noted without a wait. Asking the thread
-    /// pool to wait on such a handle ended Arke (`0xC000070A`), and with it "open folders in Arke"
+    /// #1410: a program that lets Routgenie Explorer look but not wait is noted without a wait. Asking the thread
+    /// pool to wait on such a handle ended Routgenie Explorer (`0xC000070A`), and with it "open folders in Routgenie Explorer"
     /// and Win+E.
     #[test]
     fn a_process_that_cannot_be_waited_for_is_noted_without_a_wait() {
         assert!(watch_exit(&own_process(), 0, 7).is_none());
-        // Arke may wait for itself: that handle is made for it.
+        // Routgenie Explorer may wait for itself: that handle is made for it.
         let waitable = open_kept(std::process::id()).expect("this process can be opened");
         assert!(watch_exit(&waitable, 0, 7).is_some());
     }
@@ -2445,8 +2445,8 @@ mod tests {
         assert!(!early_busy());
     }
 
-    /// #343: with UAC turned off File Explorer and Arke run at the same high level, and Arke takes
-    /// the window. Only a level above Arke's, or one it can't read, is left to File Explorer.
+    /// #343: with UAC turned off File Explorer and Routgenie Explorer run at the same high level, and Routgenie Explorer takes
+    /// the window. Only a level above Routgenie Explorer's, or one it can't read, is left to File Explorer.
     #[test]
     fn only_a_level_above_arkes_is_left_to_explorer() {
         assert!(!leaves_to_explorer(Some(0x3000), Some(0x3000)));
@@ -2461,25 +2461,25 @@ mod tests {
     }
 
     /// #1410: the log line of a Win+E that went to File Explorer names the program in front only
-    /// when it is above Arke's level, where Arke's hook gets none of its keys.
+    /// when it is above Routgenie Explorer's level, where Routgenie Explorer's hook gets none of its keys.
     #[test]
     fn the_program_before_is_named_only_above_arkes_level() {
         let (medium, high) = (Some(0x2000), Some(0x3000));
         assert_eq!(
             used_before_text(Some((high, medium)), Some("Tool.exe")),
-            "program in use before (Tool.exe) above Arke's level"
+            "program in use before (Tool.exe) above Routgenie Explorer's level"
         );
         assert_eq!(
             used_before_text(Some((medium, medium)), None),
-            "program in use before not above Arke's level"
+            "program in use before not above Routgenie Explorer's level"
         );
         assert_eq!(
             used_before_text(Some((None, medium)), Some("Tool.exe")),
-            "program in use before (Tool.exe) of a level Arke can't read, counted as above"
+            "program in use before (Tool.exe) of a level Routgenie Explorer can't read, counted as above"
         );
         assert_eq!(
             used_before_text(Some((None, medium)), None),
-            "program in use before of a level Arke can't read, counted as above"
+            "program in use before of a level Routgenie Explorer can't read, counted as above"
         );
         assert_eq!(
             used_before_text(None, None),

@@ -1,5 +1,5 @@
 //! GPUI tests: what comes out of an archive, with real archives in a real folder under %TEMP% and
-//! the service that reads them ([`arke_core::archive_service`]), as the app has it. The system is
+//! the service that reads them ([`routgenie_core::archive_service`]), as the app has it. The system is
 //! a [`FakeShell`], which must get copies on the disk and never a place in an archive.
 //!
 //! Nothing here encrypts anything, since anti-ransomware tools quarantine a test process that
@@ -15,9 +15,9 @@ use crate::remote_shell::RemoteShell;
 use crate::settings::SettingsStore;
 use crate::shelf::ShelfStore;
 use crate::shell::{Landing, Placed, Seen, SettledOp, Undo};
-use arke_core::archive_path::ArchivePath;
-use arke_core::archive_service::{ArchiveConfig, Archives};
-use arke_remote::Remotes;
+use routgenie_core::archive_path::ArchivePath;
+use routgenie_core::archive_service::{ArchiveConfig, Archives};
+use routgenie_remote::Remotes;
 
 /// What the plain archives hold.
 pub(super) const FILES: [(&str, &[u8]); 4] = [
@@ -39,7 +39,7 @@ pub(super) struct World {
 impl World {
     pub(super) fn new() -> Self {
         let dir = tempfile::Builder::new()
-            .prefix("arke-archive-out-")
+            .prefix("routgenie-archive-out-")
             .tempdir()
             .unwrap();
         make_zip(&dir.path().join(PLAIN[0]));
@@ -51,7 +51,7 @@ impl World {
             std::fs::copy(from, dir.path().join(name)).unwrap();
         }
         let cache = dir.path().join("cache");
-        let devices = Arc::new(arke_remote::mtp::NoDevices);
+        let devices = Arc::new(routgenie_remote::mtp::NoDevices);
         Self {
             remotes: crate::remote_shell::test_remotes_with(devices, cache),
             shell: Arc::default(),
@@ -108,8 +108,8 @@ impl World {
             (Arc::clone(&self.shell), Arc::clone(&self.shell));
         let archives = cx.update(|cx| crate::remote_shell::start_archives(fake, &self.remotes, cx));
         let listed: Arc<Archives> = Arc::clone(&archives);
-        let disk = Arc::new(arke_core::RealFs);
-        let fs = arke_remote::RoutingFs::new(disk, Arc::clone(&self.remotes));
+        let disk = Arc::new(routgenie_core::RealFs);
+        let fs = routgenie_remote::RoutingFs::new(disk, Arc::clone(&self.remotes));
         let shell = RemoteShell::new(system, Arc::clone(&self.remotes));
         let services = Services {
             fs: Arc::new(fs.with_archives(listed)),
@@ -508,7 +508,7 @@ fn other_programs_read_files_out_of_an_archive() {
             cut: false,
         };
         system.set_clipboard_files(&files).unwrap();
-        // Inside Arke a paste takes the originals.
+        // Inside Routgenie Explorer a paste takes the originals.
         let (inside, _) = system.clipboard_files().unwrap().unwrap();
         assert_eq!(inside, files);
         let (items, _) = world.shell.remote_clipboard.lock().take().unwrap();
@@ -532,7 +532,7 @@ fn other_programs_read_files_out_of_an_archive() {
             }
             let mut read = Vec::new();
             items
-                .send(&listing, n, &mut read, &arke_remote::NoProgress)
+                .send(&listing, n, &mut read, &routgenie_remote::NoProgress)
                 .unwrap();
             let name = item.rel.replace('\\', "/");
             let held = FILES.iter().find(|(held, _)| *held == name).unwrap();

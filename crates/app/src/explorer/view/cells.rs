@@ -8,11 +8,11 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use arke_core::Entry;
-use arke_core::file_look::Look;
-use arke_core::filetype::{FileKind, file_kind};
-use arke_core::format::format_size_column;
-use arke_core::path::NameError;
+use routgenie_core::Entry;
+use routgenie_core::file_look::Look;
+use routgenie_core::filetype::{FileKind, file_kind};
+use routgenie_core::format::format_size_column;
+use routgenie_core::path::NameError;
 use gpui::{
     AnyElement, App, Entity, MouseButton, ObjectFit, Pixels, RenderImage, SharedString, Window,
     anchored, deferred, div, img, prelude::*, px, svg,
@@ -36,12 +36,12 @@ fn rename_balloon_w() -> gpui::Pixels {
 /// without the extension unless `show_ext`. Shortcuts never show theirs, as in File Explorer
 /// (#889).
 pub(crate) fn shown_name(entry: &Entry, show_ext: bool) -> SharedString {
-    let name = match arke_core::tree::leaf(&entry.name) {
+    let name = match routgenie_core::tree::leaf(&entry.name) {
         // A drive a search of the whole PC found, named by its path.
         "" => &*entry.name,
         leaf => leaf,
     };
-    let show_ext = show_ext && !arke_core::filetype::never_shows_extension(entry);
+    let show_ext = show_ext && !routgenie_core::filetype::never_shows_extension(entry);
     if show_ext || entry.is_dir_like() {
         return SharedString::from(name.to_owned());
     }
@@ -56,7 +56,7 @@ pub(crate) fn shown_file_name(path: &Path, show_ext: bool) -> SharedString {
     let name = path
         .file_name()
         .map_or_default(|n| n.to_string_lossy().into_owned());
-    let file = Entry::new(name, arke_core::EntryKind::File, 0, None, 0);
+    let file = Entry::new(name, routgenie_core::EntryKind::File, 0, None, 0);
     shown_name(&file, show_ext)
 }
 
@@ -404,10 +404,10 @@ impl KnownHere {
             if known_glyph(kind).is_none() {
                 continue;
             }
-            let here: &str = dir_key.get_or_insert_with(|| arke_core::path::key(dir));
-            let key = arke_core::path::key(&place.path);
+            let here: &str = dir_key.get_or_insert_with(|| routgenie_core::path::key(dir));
+            let key = routgenie_core::path::key(&place.path);
             // No folder: the hits of a search of the whole PC, named by their whole path.
-            if here.is_empty() || (key != here && arke_core::path::key_within(&key, here)) {
+            if here.is_empty() || (key != here && routgenie_core::path::key_within(&key, here)) {
                 found.push((key, kind));
             }
         }
@@ -431,7 +431,7 @@ impl KnownHere {
         if self.places.is_empty() || !entry.is_dir_like() {
             return None;
         }
-        let key = arke_core::path::key(&self.dir.join(&*entry.name));
+        let key = routgenie_core::path::key(&self.dir.join(&*entry.name));
         self.places
             .iter()
             .find(|(place, _)| *place == key)
@@ -453,7 +453,7 @@ pub(super) const fn known_glyph(kind: KnownFolder) -> Option<Icon> {
     }
 }
 
-/// A known folder's icon in the list (#915), as File Explorer draws them: Arke's own folder
+/// A known folder's icon in the list (#915), as File Explorer draws them: Routgenie Explorer's own folder
 /// ([`kind_icon`]'s layers, small or large) with the folder's glyph on its front flap, in the
 /// color the sidebar gives that place. Never Windows' icon for it. `None` for a known folder that
 /// keeps the plain folder.
@@ -537,7 +537,7 @@ pub(super) fn video_badge(
     )
 }
 
-/// The default app's badge on Arke's own type icons (#280): its side as a share of the icon's,
+/// The default app's badge on Routgenie Explorer's own type icons (#280): its side as a share of the icon's,
 /// the corner the icons' letters keep clear of.
 const APP_BADGE_SHARE: f32 = 0.42;
 /// Icons drawn smaller than this (at 100% interface scale) get no badge: in a list it would hide
@@ -591,7 +591,7 @@ pub(crate) fn with_app_badge(
 
 /// Whether `dir` is a server whose items are its shares, drawn with the network share's icon.
 pub(crate) fn lists_shares(dir: Option<&Path>) -> bool {
-    dir.and_then(arke_core::net::share_server).is_some()
+    dir.and_then(routgenie_core::net::share_server).is_some()
 }
 
 /// Whether a picture `width` by `height` pixels is a system icon, which is asked for at the
@@ -720,7 +720,7 @@ pub(crate) fn path_icon(path: &Path, size: Pixels) -> AnyElement {
     let ext = path
         .extension()
         .map_or_default(|e| e.to_string_lossy().to_lowercase());
-    typed_icon(arke_core::filetype::kind_for_extension(&ext), &ext, size)
+    typed_icon(routgenie_core::filetype::kind_for_extension(&ext), &ext, size)
 }
 
 /// Folder icons at or below this size count as small (list, Ctrl+T, menus)
@@ -743,13 +743,13 @@ pub(crate) fn location_box(width: Pixels) -> gpui::Div {
 
 /// Where a search hit is, as its Location column shows it. `base` is the folder searched when
 /// that isn't the one shown ("Search in this folder").
-pub(in crate::explorer) fn hit_location(base: Option<&Path>, hit: &arke_core::SearchHit) -> String {
+pub(in crate::explorer) fn hit_location(base: Option<&Path>, hit: &routgenie_core::SearchHit) -> String {
     let parent = Path::new(&*hit.rel)
         .parent()
         .filter(|p| !p.as_os_str().is_empty());
     match (base, parent) {
-        (Some(base), Some(parent)) => arke_core::path::shown_text(&base.join(parent)),
-        (Some(base), None) => arke_core::path::shown_text(base),
+        (Some(base), Some(parent)) => routgenie_core::path::shown_text(&base.join(parent)),
+        (Some(base), None) => routgenie_core::path::shown_text(base),
         (None, Some(parent)) => parent.display().to_string(),
         (None, None) => t!("list.here").into_owned(),
     }
@@ -809,7 +809,7 @@ pub(crate) fn date_cell(text: SharedString, width: Pixels) -> gpui::Div {
 mod whole_pc_hit_tests {
     use std::path::{Path, PathBuf};
 
-    use arke_core::{Entry, EntryKind};
+    use routgenie_core::{Entry, EntryKind};
 
     use super::{KnownHere, shown_name};
     use crate::shell::{KnownFolder, Place, PlaceKind};

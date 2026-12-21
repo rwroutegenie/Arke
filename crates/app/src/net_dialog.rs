@@ -1,4 +1,4 @@
-//! Network location dialogs, drawn by Arke in place of the Windows credential prompt and Map
+//! Network location dialogs, drawn by Routgenie Explorer in place of the Windows credential prompt and Map
 //! Network Drive wizard.
 //!
 //! Kinds:
@@ -11,7 +11,7 @@
 //!
 //! The password lives only in this dialog's input and the one call that submits it: never logged,
 //! never in settings, not copyable. With "Remember" checked it goes to Windows Credential Manager
-//! (same as the Windows prompt); Arke stores nothing. Connecting runs in the background and errors
+//! (same as the Windows prompt); Routgenie Explorer stores nothing. Connecting runs in the background and errors
 //! are shown in the dialog for another try. SMB connections last for this sign-in only (no
 //! "reconnect at sign-in"); the dialog can hand off to the Windows dialog for that.
 //!
@@ -24,8 +24,8 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use arke_core::remote::{RemoteUrl, Scheme};
-use arke_remote::{HostKey, RemoteError, Remotes};
+use routgenie_core::remote::{RemoteUrl, Scheme};
+use routgenie_remote::{HostKey, RemoteError, Remotes};
 use gpui::{
     AnyElement, App, Bounds, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable,
     KeyBinding, KeyDownEvent, MouseDownEvent, Pixels, ScrollStrategy, SharedString, Subscription,
@@ -556,7 +556,7 @@ impl NetDialog {
         let trust = self
             .pending_key
             .take()
-            .filter(|p| p.key.host == arke_remote::known_hosts::host_pattern(&url.host, url.port))
+            .filter(|p| p.key.host == routgenie_remote::known_hosts::host_pattern(&url.host, url.port))
             .map(|p| p.key);
         // The user said "Allow for this location" for exactly this server (editing the address
         // in the meantime asks again).
@@ -1357,7 +1357,7 @@ impl NetDialog {
     /// Sent on to another server: say where, and that the sign-in stays behind (#381).
     fn render_redirect(&self) -> Option<gpui::Div> {
         let (_, server) = self.pending_redirect.as_ref()?;
-        let host = arke_remote::redirect::shown_server(server);
+        let host = routgenie_remote::redirect::shown_server(server);
         Some(
             div()
                 .p(theme::s_12())

@@ -1,8 +1,8 @@
-//! Arke as the desktop's file manager: the app that opens folders (`inode/directory`) in the
+//! Routgenie Explorer as the desktop's file manager: the app that opens folders (`inode/directory`) in the
 //! user's `mimeapps.list`, and the session bus's activation file for
-//! `org.freedesktop.FileManager1`, which starts Arke when a program asks the file manager to show
+//! `org.freedesktop.FileManager1`, which starts Routgenie Explorer when a program asks the file manager to show
 //! something while none runs (`file_manager_service.rs` answers it). What was there before is kept
-//! in a record of Arke's and put back when Arke stops being the file manager; an entry the user
+//! in a record of Routgenie Explorer's and put back when Routgenie Explorer stops being the file manager; an entry the user
 //! changed since is left as it is, and every other line of the files stays as it was.
 //!
 //! The XDG MIME Applications spec reads the user's `$desktop-mimeapps.list` files before their
@@ -23,9 +23,9 @@ pub const FOLDER_TYPES: [&str; 2] = [super::mime::DIRECTORY, "x-directory/normal
 /// The group of `mimeapps.list` that holds the defaults.
 const DEFAULTS: &str = "[Default Applications]";
 
-/// The first line of an activation file Arke wrote: only such a file is Arke's to remove.
-const MARK: &str = "# Written by Arke, which answers for the file manager while \"Open folders in \
-                    Arke\" is on; it removes this file when that is turned off.";
+/// The first line of an activation file Routgenie Explorer wrote: only such a file is Routgenie Explorer's to remove.
+const MARK: &str = "# Written by Routgenie Explorer, which answers for the file manager while \"Open folders in \
+                    Routgenie Explorer\" is on; it removes this file when that is turned off.";
 
 /// Where the registration goes: [`Places::user`] for this user; tests point it at a temp folder.
 #[derive(Clone, Debug)]
@@ -38,12 +38,12 @@ pub struct Places {
     /// `$XDG_DATA_HOME/dbus-1/services`, where the session bus looks for the user's activation
     /// files first.
     pub services: PathBuf,
-    /// Arke's record of what it replaced.
+    /// Routgenie Explorer's record of what it replaced.
     pub backup: PathBuf,
 }
 
 impl Places {
-    /// This user's folders, with Arke's record at `backup`; `None` without a home folder.
+    /// This user's folders, with Routgenie Explorer's record at `backup`; `None` without a home folder.
     pub fn user(backup: PathBuf) -> Option<Self> {
         Some(Self {
             config_home: super::xdg::config_home()?,
@@ -77,18 +77,18 @@ impl Places {
     }
 }
 
-/// What Arke replaced, to put back.
+/// What Routgenie Explorer replaced, to put back.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 struct Backup {
-    /// The folder defaults Arke wrote over.
+    /// The folder defaults Routgenie Explorer wrote over.
     #[serde(default)]
     defaults: Vec<Replaced>,
-    /// The text of another activation file that was where Arke put its own.
+    /// The text of another activation file that was where Routgenie Explorer put its own.
     #[serde(default)]
     service: Option<String>,
 }
 
-/// One default Arke wrote over.
+/// One default Routgenie Explorer wrote over.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 struct Replaced {
     /// The `mimeapps.list` it is in.
@@ -122,7 +122,7 @@ pub fn register(places: &Places, desktop_id: &str, exe: &Path, arg: &str) -> io:
         if current.as_deref().and_then(first_id) == Some(desktop_id) {
             continue;
         }
-        // The first value Arke replaced is the one to put back, however often it registers.
+        // The first value Routgenie Explorer replaced is the one to put back, however often it registers.
         if !backup
             .defaults
             .iter()
@@ -161,7 +161,7 @@ pub fn register(places: &Places, desktop_id: &str, exe: &Path, arg: &str) -> io:
 }
 
 /// Puts back what [`register`] replaced (by the record; a default the user changed since stays),
-/// removes Arke's activation file, and the record. Without a record only Arke's activation file
+/// removes Routgenie Explorer's activation file, and the record. Without a record only Routgenie Explorer's activation file
 /// goes, if it is there. Blocking file work.
 pub fn unregister(places: &Places, desktop_id: &str) -> io::Result<Changed> {
     let backup = load(&places.backup)?;
@@ -201,7 +201,7 @@ pub fn user_default(places: &Places) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// Whether the activation file for the file manager is Arke's. Reads it.
+/// Whether the activation file for the file manager is Routgenie Explorer's. Reads it.
 pub fn service_is_ours(places: &Places) -> bool {
     read_optional(&places.service_file())
         .ok()
@@ -373,7 +373,7 @@ fn exec_word(word: &OsStr) -> String {
     }
 }
 
-/// Whether the activation file text `text` is one Arke wrote.
+/// Whether the activation file text `text` is one Routgenie Explorer wrote.
 fn is_ours(text: &str) -> bool {
     text.lines().next() == Some(MARK)
 }
@@ -387,7 +387,7 @@ fn read_optional(path: &Path) -> io::Result<Option<String>> {
     }
 }
 
-/// Arke's record; `None` when there is none.
+/// Routgenie Explorer's record; `None` when there is none.
 fn load(path: &Path) -> io::Result<Option<Backup>> {
     let Some(text) = read_optional(path)? else {
         return Ok(None);
@@ -413,7 +413,7 @@ fn write_atomically(path: &Path, text: &str) -> io::Result<()> {
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no folder to write in"))?;
     std::fs::create_dir_all(dir)?;
     let mut temp = path.clone().into_os_string();
-    temp.push(".arke-new");
+    temp.push(".routgenie-new");
     let temp = PathBuf::from(temp);
     let written = write_over(&temp, &path, text);
     if written.is_err() {
@@ -437,14 +437,14 @@ fn write_over(temp: &Path, path: &Path, text: &str) -> io::Result<()> {
 mod tests {
     use super::*;
 
-    const ARKE: &str = "io.github.koimsurai.Arke.desktop";
+    const ROUTGENIE: &str = "io.github.rwroutegenie.Routgenie.desktop";
 
     fn places(root: &Path, desktops: &[&str]) -> Places {
         Places {
             config_home: root.join("config"),
             desktops: desktops.iter().map(|d| (*d).to_owned()).collect(),
             services: root.join("data/dbus-1/services"),
-            backup: root.join("arke/folder-handler.json"),
+            backup: root.join("routgenie/folder-handler.json"),
         }
     }
 
@@ -469,11 +469,11 @@ mod tests {
     }
 
     #[test]
-    fn arke_goes_first_and_the_apps_before_stay_behind_it() {
-        assert_eq!(ours_first(None, ARKE), format!("{ARKE};"));
+    fn routgenie_goes_first_and_the_apps_before_stay_behind_it() {
+        assert_eq!(ours_first(None, ROUTGENIE), format!("{ROUTGENIE};"));
         assert_eq!(
-            ours_first(Some(&format!("a.desktop;{ARKE};b.desktop")), ARKE),
-            format!("{ARKE};a.desktop;b.desktop;")
+            ours_first(Some(&format!("a.desktop;{ROUTGENIE};b.desktop")), ROUTGENIE),
+            format!("{ROUTGENIE};a.desktop;b.desktop;")
         );
     }
 
@@ -481,11 +481,11 @@ mod tests {
     fn setting_a_default_keeps_every_other_line() {
         let text = "# mine\n[Default Applications]\ntext/plain=gedit.desktop;\n\n\
                     [Added Associations]\nimage/png=eog.desktop;\n";
-        let set = with_default(text, "inode/directory", Some("arke.desktop;"));
+        let set = with_default(text, "inode/directory", Some("routgenie.desktop;"));
         assert_eq!(
             set,
             "# mine\n[Default Applications]\ntext/plain=gedit.desktop;\n\
-             inode/directory=arke.desktop;\n\n[Added Associations]\nimage/png=eog.desktop;\n"
+             inode/directory=routgenie.desktop;\n\n[Added Associations]\nimage/png=eog.desktop;\n"
         );
         // Replaced in place, and taken out again.
         let replaced = with_default(&set, "inode/directory", Some("b.desktop;"));
@@ -523,32 +523,32 @@ mod tests {
         let before = "[Default Applications]\ninode/directory=org.gnome.Nautilus.desktop;\n\
                       text/plain=gedit.desktop;\n";
         put(&list, before);
-        let exe = Path::new("/opt/arke/arke");
-        let done = register(&places, ARKE, exe, "--file-manager-service").unwrap();
+        let exe = Path::new("/opt/routgenie/routgenie");
+        let done = register(&places, ROUTGENIE, exe, "--file-manager-service").unwrap();
         assert_eq!(done.files, 2);
         let text = read(&list);
         assert_eq!(
             default_value(&text, "inode/directory"),
-            Some(format!("{ARKE};org.gnome.Nautilus.desktop;").as_str())
+            Some(format!("{ROUTGENIE};org.gnome.Nautilus.desktop;").as_str())
         );
         assert_eq!(
             default_value(&text, "x-directory/normal"),
-            Some(format!("{ARKE};").as_str())
+            Some(format!("{ROUTGENIE};").as_str())
         );
         assert_eq!(default_value(&text, "text/plain"), Some("gedit.desktop;"));
-        assert_eq!(user_default(&places).as_deref(), Some(ARKE));
+        assert_eq!(user_default(&places).as_deref(), Some(ROUTGENIE));
         assert!(service_is_ours(&places));
         assert!(
-            read(&places.service_file()).contains("Exec=/opt/arke/arke --file-manager-service\n")
+            read(&places.service_file()).contains("Exec=/opt/routgenie/routgenie --file-manager-service\n")
         );
         // Again: nothing to write, and the record still holds the first values.
         assert_eq!(
-            register(&places, ARKE, exe, "--file-manager-service")
+            register(&places, ROUTGENIE, exe, "--file-manager-service")
                 .unwrap()
                 .files,
             0
         );
-        let done = unregister(&places, ARKE).unwrap();
+        let done = unregister(&places, ROUTGENIE).unwrap();
         assert_eq!((done.files, done.left_alone), (2, 0));
         assert_eq!(read(&list), before);
         assert!(!places.service_file().exists());
@@ -569,10 +569,10 @@ mod tests {
             &general,
             "[Default Applications]\ninode/directory=thunar.desktop;\n",
         );
-        register(&places, ARKE, Path::new("/a"), "--s").unwrap();
+        register(&places, ROUTGENIE, Path::new("/a"), "--s").unwrap();
         assert_eq!(
             default_value(&read(&own), "inode/directory"),
-            Some(format!("{ARKE};nemo.desktop;").as_str())
+            Some(format!("{ROUTGENIE};nemo.desktop;").as_str())
         );
         // The general list stays for folders; the older type goes there, where nothing set it.
         let text = read(&general);
@@ -582,10 +582,10 @@ mod tests {
         );
         assert_eq!(
             default_value(&text, "x-directory/normal"),
-            Some(format!("{ARKE};").as_str())
+            Some(format!("{ROUTGENIE};").as_str())
         );
-        assert_eq!(user_default(&places).as_deref(), Some(ARKE));
-        unregister(&places, ARKE).unwrap();
+        assert_eq!(user_default(&places).as_deref(), Some(ROUTGENIE));
+        unregister(&places, ROUTGENIE).unwrap();
         assert_eq!(
             read(&own),
             "[Default Applications]\ninode/directory=nemo.desktop;\n"
@@ -601,17 +601,17 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let places = places(dir.path(), &[]);
         let list = places.config_home.join("mimeapps.list");
-        register(&places, ARKE, Path::new("/a"), "--s").unwrap();
+        register(&places, ROUTGENIE, Path::new("/a"), "--s").unwrap();
         let text = with_default(&read(&list), "inode/directory", Some("dolphin.desktop;"));
         put(&list, &text);
-        let done = unregister(&places, ARKE).unwrap();
+        let done = unregister(&places, ROUTGENIE).unwrap();
         assert_eq!(done.left_alone, 1);
         let text = read(&list);
         assert_eq!(
             default_value(&text, "inode/directory"),
             Some("dolphin.desktop;")
         );
-        // Arke's own entry for the other type had nothing before it: it goes.
+        // Routgenie Explorer's own entry for the other type had nothing before it: it goes.
         assert_eq!(default_value(&text, "x-directory/normal"), None);
     }
 
@@ -621,21 +621,21 @@ mod tests {
         let places = places(dir.path(), &[]);
         let theirs = "[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec=/usr/bin/nemo\n";
         put(&places.service_file(), theirs);
-        register(&places, ARKE, Path::new("/a"), "--s").unwrap();
+        register(&places, ROUTGENIE, Path::new("/a"), "--s").unwrap();
         assert!(service_is_ours(&places));
-        unregister(&places, ARKE).unwrap();
+        unregister(&places, ROUTGENIE).unwrap();
         assert_eq!(read(&places.service_file()), theirs);
-        // Without a record, only Arke's own file goes.
-        assert_eq!(unregister(&places, ARKE).unwrap().files, 0);
+        // Without a record, only Routgenie Explorer's own file goes.
+        assert_eq!(unregister(&places, ROUTGENIE).unwrap().files, 0);
         assert_eq!(read(&places.service_file()), theirs);
     }
 
     #[test]
     fn exec_words_are_quoted_when_the_bus_would_split_them() {
-        assert_eq!(exec_word(OsStr::new("/usr/bin/arke")), "/usr/bin/arke");
+        assert_eq!(exec_word(OsStr::new("/usr/bin/routgenie")), "/usr/bin/routgenie");
         assert_eq!(
-            exec_word(OsStr::new("/home/a b/it's/arke")),
-            r"'/home/a b/it'\''s/arke'"
+            exec_word(OsStr::new("/home/a b/it's/routgenie")),
+            r"'/home/a b/it'\''s/routgenie'"
         );
         assert_eq!(exec_word(OsStr::new("")), "''");
     }

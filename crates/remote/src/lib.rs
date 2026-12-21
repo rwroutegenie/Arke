@@ -1,7 +1,7 @@
-//! arke-remote: remote locations (SFTP, WebDAV, FTP, and phones over Windows Portable Devices)
-//! behind Arke's [`arke_core::Fs`] trait.
+//! routgenie-remote: remote locations (SFTP, WebDAV, FTP, and phones over Windows Portable Devices)
+//! behind Routgenie Explorer's [`routgenie_core::Fs`] trait.
 //!
-//! A remote folder is a path holding its URL (see [`arke_core::remote`]). [`RoutingFs`] sends
+//! A remote folder is a path holding its URL (see [`routgenie_core::remote`]). [`RoutingFs`] sends
 //! those to [`Remotes`], which keeps the connections; file operations (copy in and out,
 //! rename, delete) are methods on [`Remotes`]. Everything blocks and must run on background
 //! threads; every network step has a timeout.

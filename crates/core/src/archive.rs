@@ -824,7 +824,7 @@ pub fn flatten_single_folder(dest: &Path) -> io::Result<bool> {
         .iter()
         .any(|c| c.to_string_lossy().to_lowercase() == inner_name.to_string_lossy().to_lowercase());
     if clash {
-        let aside = dest.join(format!("{}.arke-flatten", inner_name.to_string_lossy()));
+        let aside = dest.join(format!("{}.routgenie-flatten", inner_name.to_string_lossy()));
         fs::rename(&inner, &aside)?;
         inner = aside;
     }
@@ -2000,7 +2000,7 @@ struct ZipEntryInfo {
     index: usize,
     /// Needs the password (folders never do).
     encrypted: bool,
-    /// Its compression method's id, to name one Arke can't read.
+    /// Its compression method's id, to name one Routgenie Explorer can't read.
     method: u16,
     /// Where it goes under the destination; `None` for a name that isn't safe.
     rel: Option<PathBuf>,
@@ -2176,7 +2176,7 @@ fn zip_error(source: zip::result::ZipError, encrypted: bool, method: u16) -> Arc
     match source {
         ZipError::UnsupportedArchive(ZipError::PASSWORD_REQUIRED) => ArchiveError::Encrypted,
         ZipError::InvalidPassword => ArchiveError::WrongPassword,
-        // A method Arke doesn't decode (old PKZIP ones, JPEG, WavPack...): said so by name, not
+        // A method Routgenie Explorer doesn't decode (old PKZIP ones, JPEG, WavPack...): said so by name, not
         // called damage, so the app can offer another program (#341).
         ZipError::UnsupportedArchive(_) => ArchiveError::UnsupportedMethod {
             method: zip_method_name(method),
@@ -2413,7 +2413,7 @@ mod tests {
     impl Sandbox {
         fn new(tag: &str) -> Self {
             let guard = tempfile::Builder::new()
-                .prefix(&format!("arke-archive-test-{tag}-"))
+                .prefix(&format!("routgenie-archive-test-{tag}-"))
                 .tempdir()
                 .unwrap();
             Self(guard.path().to_path_buf(), guard)
@@ -3602,7 +3602,7 @@ mod tests {
             .unwrap()
             .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
             .collect();
-        assert!(left.iter().all(|n| !n.starts_with(".arke-tar")), "{left:?}");
+        assert!(left.iter().all(|n| !n.starts_with(".routgenie-tar")), "{left:?}");
     }
 
     #[cfg(windows)]

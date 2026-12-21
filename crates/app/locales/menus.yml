@@ -251,7 +251,7 @@ menu.set_background:
   en: Set as Routgenie Explorer background
   zh-TW: "設為 Routgenie Explorer 背景"
   zh-CN: 设为 Routgenie Explorer 背景
-  de: Als Arke-Hintergrund festlegen
+  de: Als Routgenie-Hintergrund festlegen
   es: Establecer como fondo de Routgenie Explorer
   pt-BR: Definir como plano de fundo do Routgenie Explorer
   ja: Routgenie Explorer の背景に設定
@@ -267,7 +267,7 @@ menu.import_settings:
   en: Import as Routgenie Explorer settings
   zh-TW: 匯入 Routgenie Explorer 設定
   zh-CN: 导入 Routgenie Explorer 设置
-  de: Als Arke-Einstellungen importieren
+  de: Als Routgenie-Einstellungen importieren
   es: Importar como configuración de Routgenie Explorer
   pt-BR: Importar como configurações do Routgenie Explorer
   ja: Routgenie Explorer の設定としてインポート

@@ -1,4 +1,4 @@
-//! The one line a file operation leaves in `arke.log` when it ends, so "the copy got stuck" or
+//! The one line a file operation leaves in `routgenie.log` when it ends, so "the copy got stuck" or
 //! "some items failed" can be read from the log without asking.
 //!
 //! What it says: how many items, how many bytes, how long, which path ran it (the copy engine,
@@ -14,8 +14,8 @@ use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use arke_core::failure::FailReason;
-use arke_core::site::Site;
+use routgenie_core::failure::FailReason;
+use routgenie_core::site::Site;
 use parking_lot::Mutex;
 
 use crate::types::{Holder, ItemFailure};
@@ -349,7 +349,7 @@ pub enum PathKind {
     Mapped,
     /// A `\\server\share` path.
     Unc,
-    /// A server reached by Arke itself (SFTP, WebDAV).
+    /// A server reached by Routgenie Explorer itself (SFTP, WebDAV).
     Remote,
     /// A phone or other portable device.
     Phone,
@@ -389,7 +389,7 @@ const DRIVE_RAMDISK: u32 = 6;
 /// number for it; it is asked once, for a path with a drive letter). Text only otherwise: no
 /// network, no disc is touched.
 pub fn path_kind(path: &Path, drive_type: impl FnOnce(char) -> u32) -> PathKind {
-    match arke_core::site::site_of(path) {
+    match routgenie_core::site::site_of(path) {
         Site::Server(url) if url.scheme.is_mtp() => return PathKind::Phone,
         Site::Server(_) => return PathKind::Remote,
         Site::Archive(_) => return PathKind::Archive,

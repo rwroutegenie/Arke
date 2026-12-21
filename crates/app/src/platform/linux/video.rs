@@ -1,14 +1,14 @@
 //! Quick Look's video frames on Linux: the ring of NV12 pictures a video host
-//! (`arke-video-host`) shares, mapped here and read by GPUI's renderer as it presents
+//! (`routgenie-video-host`) shares, mapped here and read by GPUI's renderer as it presents
 //! (`gpui::SharedFrames`).
 
 use std::os::fd::BorrowedFd;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use arke_video::ring::{Matrix, Reader};
+use routgenie_video::ring::{Matrix, Reader};
 
-/// A ring of frames a video host writes into and shares with Arke, as `video.rs` holds it on
+/// A ring of frames a video host writes into and shares with Routgenie Explorer, as `video.rs` holds it on
 /// every system (Windows: `gpui::SharedTexture`).
 #[derive(Clone, Debug)]
 pub(crate) struct SharedTexture {
@@ -125,7 +125,7 @@ impl gpui::FrameSource for RingSource {
 mod tests {
     use std::os::fd::AsRawFd as _;
 
-    use arke_video::ring::{Color, Writer};
+    use routgenie_video::ring::{Color, Writer};
 
     use super::*;
 

@@ -1,10 +1,10 @@
 //! Dragging files out to other programs: the data object, Windows' drag loop, and the drop
-//! source that hands the drag back to Arke when the cursor returns to its window.
+//! source that hands the drag back to Routgenie Explorer when the cursor returns to its window.
 
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use arke_core::wide;
+use routgenie_core::wide;
 use windows::Win32::Foundation::{HGLOBAL, HWND, POINT};
 use windows::Win32::System::Ole::CF_HDROP;
 use windows::core::PCWSTR;
@@ -68,7 +68,7 @@ impl DragData {
 ///
 /// The shell's data object offers that (`IDataObjectAsyncCapability`) only on a thread with a
 /// thread reference, and without one ignores `SetAsyncMode` and still reports success. File
-/// Explorer then copies within its `Drop`, and it and Arke, waiting in the drag loop, both stand
+/// Explorer then copies within its `Drop`, and it and Routgenie Explorer, waiting in the drag loop, both stand
 /// still until the last byte. Set for the drag only, so no other shell call on this thread starts
 /// to work differently.
 struct BackgroundDrop {
@@ -342,7 +342,7 @@ pub struct DragWatch {
     /// Asked whenever the pointer is over another window, or its program answers differently.
     /// `true` ends this drag as [`DragOutcome::Again`].
     pub change: Box<dyn Fn(Over) -> bool>,
-    /// This drag goes on from one that ended so: the button is down and the pointer off Arke.
+    /// This drag goes on from one that ended so: the button is down and the pointer off Routgenie Explorer.
     pub goes_on: bool,
 }
 
@@ -371,7 +371,7 @@ fn run_drag(
     if let Some(image) = image {
         crate::windows::dragimage::attach(data, image);
     }
-    // Custom drop source: cancel when the cursor returns to the Arke window so Arke's
+    // Custom drop source: cancel when the cursor returns to the Routgenie Explorer window so Routgenie Explorer's
     // internal drag can take over.
     let home = drag_home();
     let source = drag_source::ReturnAware::new(home, after_lost_press, watch);
@@ -395,8 +395,8 @@ fn run_drag(
         return Ok(Some(DragOutcome::Again));
     }
     if returned.get() {
-        // Arke's drag goes on: it takes the mouse back, so it still sees the pointer when it
-        // goes on over another program's window on top of Arke (the one it was dragged to over
+        // Routgenie Explorer's drag goes on: it takes the mouse back, so it still sees the pointer when it
+        // goes on over another program's window on top of Routgenie Explorer (the one it was dragged to over
         // the taskbar) and hands the drag out again there, and sees the release. Without it,
         // the pointer over that window reached nobody, and the drop went nowhere (#1261).
         // SAFETY: home is a window of this thread; a button is down, so the capture holds over
@@ -427,7 +427,7 @@ enum End {
     ReleasedEarly,
     /// Dropped on a window.
     Dropped,
-    /// The pointer came back over Arke, whose own drag goes on.
+    /// The pointer came back over Routgenie Explorer, whose own drag goes on.
     HandedBack,
     /// It goes on as another drag, with other data ([`DragWatch::change`]).
     Again,
@@ -449,7 +449,7 @@ fn end_line(end: End, target: Option<&str>, effect: u32) -> String {
         End::ReleasedEarly => {
             "drag out: cancelled, the button was released before the hand-over was seen".to_owned()
         }
-        End::HandedBack => "drag out: back over Arke, its own drag goes on".to_owned(),
+        End::HandedBack => "drag out: back over Routgenie Explorer, its own drag goes on".to_owned(),
         End::Again => "drag out: goes on with other data".to_owned(),
         End::Open => format!(
             "drag out: ended by Windows with no drop (capture lost or another program took the \
@@ -516,7 +516,7 @@ fn program_at_cursor() -> Option<String> {
     exe_of_window(root_at_cursor()?)
 }
 
-/// The Arke window the drag started in: the one holding the mouse since the press. A press on a
+/// The Routgenie Explorer window the drag started in: the one holding the mouse since the press. A press on a
 /// window behind another program doesn't activate it (like Explorer, so the window doesn't cover
 /// the drop target), so the active window can be none; it is the fallback.
 fn drag_home() -> HWND {
@@ -681,7 +681,7 @@ pub fn escape_pressed() -> bool {
 }
 
 /// Whether the top-level window under the cursor is another one than `home`: another program's
-/// window on top of Arke (a launcher toolbar, an always-on-top window), or outside Arke
+/// window on top of Routgenie Explorer (a launcher toolbar, an always-on-top window), or outside Routgenie Explorer
 /// altogether. Windows that ignore the mouse (the drag image) aren't counted.
 pub fn other_window_at_cursor(home: HWND) -> bool {
     use windows::Win32::UI::WindowsAndMessaging::{
@@ -767,7 +767,7 @@ pub enum DragOutcome {
     Copied,
     /// The target moved them.
     Moved,
-    /// Dragged back onto the Arke window; the Windows drag was cancelled.
+    /// Dragged back onto the Routgenie Explorer window; the Windows drag was cancelled.
     Returned,
     /// Ended to go on as another drag, with other data ([`DragWatch::change`]).
     Again,
@@ -775,7 +775,7 @@ pub enum DragOutcome {
 
 /// Drop source for dragging out. Behaves like the system default (Esc cancels, releasing
 /// the button drops, default cursors), but also cancels once the cursor is back inside the
-/// Arke client area so Arke's own drag takes over. Otherwise GPUI reports every drop as a
+/// Routgenie Explorer client area so Routgenie Explorer's own drag takes over. Otherwise GPUI reports every drop as a
 /// copy and drop targets don't highlight. `#[implement]` output trips two pedantic lints,
 /// allowed for this module.
 #[expect(
@@ -806,7 +806,7 @@ mod drag_source {
     pub(super) enum Answer {
         Drop,
         Cancel,
-        /// Back over Arke: cancel, and Arke's own drag goes on.
+        /// Back over Routgenie Explorer: cancel, and Routgenie Explorer's own drag goes on.
         Home,
         Go,
     }
@@ -820,7 +820,7 @@ mod drag_source {
         after_lost_press: bool,
         /// Windows has reported the button down in this drag.
         seen_down: Cell<bool>,
-        /// The pointer has been seen off Arke in this drag.
+        /// The pointer has been seen off Routgenie Explorer in this drag.
         been_away: Cell<bool>,
         /// Windows has asked whether to go on at least once (for the log).
         asked: Cell<bool>,
@@ -901,10 +901,10 @@ mod drag_source {
         /// What to do with the button state Windows reports. Released: drop, unless the drag
         /// was handed over after a lost press and the button was never seen down in it (then
         /// it may have been released before the hand-over, and nothing was aimed: cancel).
-        /// Held over Arke again after being off it: hand back to Arke's own drag (not after a
-        /// lost press, which has ended it). Arke hands the drag over as the pointer leaves, and
+        /// Held over Routgenie Explorer again after being off it: hand back to Routgenie Explorer's own drag (not after a
+        /// lost press, which has ended it). Routgenie Explorer hands the drag over as the pointer leaves, and
         /// Windows may ask before the pointer is off the window (on its edge, a maximized window
-        /// above the taskbar): handing it back then would end the drag where Arke no longer sees
+        /// above the taskbar): handing it back then would end the drag where Routgenie Explorer no longer sees
         /// the pointer, and the drop would go nowhere (#1261).
         pub(super) fn answer(&self, button_down: bool, over_home: impl FnOnce() -> bool) -> Answer {
             if !button_down {
@@ -928,7 +928,7 @@ mod drag_source {
             Answer::Go
         }
 
-        /// Whether the cursor is inside the Arke client area, on Arke itself rather than on
+        /// Whether the cursor is inside the Routgenie Explorer client area, on Routgenie Explorer itself rather than on
         /// another program's window on top of it (#128).
         fn cursor_home(&self) -> bool {
             if self.home.is_invalid() || super::other_window_at_cursor(self.home) {
@@ -985,7 +985,7 @@ mod drag_source {
             let answer = self.answer(down, || self.cursor_home());
             if !away && self.been_away.get() {
                 log::info!(
-                    "drag out: off Arke ({})",
+                    "drag out: off Routgenie Explorer ({})",
                     super::cursor_window_note(self.home)
                 );
             }
@@ -1005,7 +1005,7 @@ mod drag_source {
                 }
                 Answer::Home => {
                     log::info!(
-                        "drag out: the pointer is back over Arke ({}), handing back",
+                        "drag out: the pointer is back over Routgenie Explorer ({}), handing back",
                         super::cursor_window_note(self.home)
                     );
                     self.end.set(super::End::HandedBack);
@@ -1054,7 +1054,7 @@ mod drag_tests {
             "drag out: cancelled with Esc"
         );
         assert!(end_line(End::ReleasedEarly, None, 0).contains("released before"));
-        assert!(end_line(End::HandedBack, None, 0).contains("back over Arke"));
+        assert!(end_line(End::HandedBack, None, 0).contains("back over Routgenie Explorer"));
         assert!(end_line(End::Open, None, 0).contains("capture lost"));
     }
 
@@ -1105,7 +1105,7 @@ mod drag_tests {
     #[test]
     #[ignore = "starts cmd.exe through the shell; run by hand"]
     fn files_dropped_on_a_shortcut_reach_its_program() {
-        let tmp_dir = crate::windows::long_tempdir("arke-drop-");
+        let tmp_dir = crate::windows::long_tempdir("routgenie-drop-");
         let dir = tmp_dir.path().to_path_buf();
         let file = dir.join("dropped.txt");
         std::fs::write(&file, "x").unwrap();
@@ -1144,7 +1144,7 @@ mod drag_tests {
         let data = drag_data_object(std::slice::from_ref(&file)).unwrap();
         add_hdrop(&data, std::slice::from_ref(&file)).unwrap();
         drop_on(&shortcut, &data);
-        let got = wait("Arke's drag");
+        let got = wait("Routgenie Explorer's drag");
         assert!(got.contains("dropped.txt"), "{got:?}");
     }
 
@@ -1173,7 +1173,7 @@ mod drag_tests {
     /// could wait on the network) and keep the plain object.
     #[test]
     fn drags_of_local_files_carry_shell_ids() {
-        let tmp_dir = crate::windows::long_tempdir("arke-drag-");
+        let tmp_dir = crate::windows::long_tempdir("routgenie-drag-");
         let dir = tmp_dir.path().to_path_buf();
         let a = dir.join("a.txt");
         let b = dir.join("b 報告.txt");
@@ -1201,7 +1201,7 @@ mod drag_tests {
     fn a_drop_can_go_on_in_the_background() {
         use windows::Win32::UI::Shell::IDataObjectAsyncCapability;
         use windows::core::Interface as _;
-        let tmp_dir = crate::windows::long_tempdir("arke-drag-async-");
+        let tmp_dir = crate::windows::long_tempdir("routgenie-drag-async-");
         let file = tmp_dir.path().join("a.txt");
         std::fs::write(&file, "a").unwrap();
         let _com = Com::init().unwrap();
@@ -1324,7 +1324,7 @@ mod drag_tests {
         String::from_utf16_lossy(&path[..end])
     }
 
-    /// Chat apps (WeChat) take files dragged from Explorer but not from Arke. Arke's drag of files
+    /// Chat apps (WeChat) take files dragged from Explorer but not from Routgenie Explorer. Routgenie Explorer's drag of files
     /// from one folder is now shaped like Explorer's: the same formats in the same order, the same
     /// bytes for the file list and the first file's name, and shell IDs given as the folder plus
     /// one-level items, the items byte for byte. Before, they were full IDs under the desktop, a
@@ -1333,7 +1333,7 @@ mod drag_tests {
     /// its length.
     #[test]
     fn drags_from_one_folder_match_explorers() {
-        let tmp_dir = crate::windows::long_tempdir("arke-drag-ex-");
+        let tmp_dir = crate::windows::long_tempdir("routgenie-drag-ex-");
         let dir = tmp_dir.path().to_path_buf();
         let a = dir.join("a.txt");
         let b = dir.join("b 報告.txt");
@@ -1341,10 +1341,10 @@ mod drag_tests {
         std::fs::write(&b, "b").unwrap();
         let paths = [a, b];
         let _com = Com::init().unwrap();
-        let arke = drag_data_object(&paths).unwrap();
-        add_hdrop(&arke, &paths).unwrap();
+        let routgenie = drag_data_object(&paths).unwrap();
+        add_hdrop(&routgenie, &paths).unwrap();
         let explorer = explorer_object(&paths);
-        assert_eq!(formats(&arke), formats(&explorer));
+        assert_eq!(formats(&routgenie), formats(&explorer));
         // SAFETY: registers (or looks up) a format name.
         let ids = unsafe { RegisterClipboardFormatW(w!("Shell IDList Array")) } as u16;
         // SAFETY: registers (or looks up) a format name.
@@ -1352,9 +1352,9 @@ mod drag_tests {
         for (cf, what) in [(CF_HDROP.0, "CF_HDROP"), (name, "FileNameW")] {
             let theirs = bytes(&explorer, cf);
             assert!(theirs.is_some(), "Explorer offers {what}");
-            assert_eq!(bytes(&arke, cf), theirs, "{what}");
+            assert_eq!(bytes(&routgenie, cf), theirs, "{what}");
         }
-        let (our_folder, our_items) = cida(&bytes(&arke, ids).unwrap());
+        let (our_folder, our_items) = cida(&bytes(&routgenie, ids).unwrap());
         let (their_folder, their_items) = cida(&bytes(&explorer, ids).unwrap());
         assert_eq!(our_items, their_items, "items");
         assert_eq!(path_of(&our_folder), dir.to_string_lossy());
@@ -1365,7 +1365,7 @@ mod drag_tests {
     /// Items from different folders (search results) still go in one object, all of them.
     #[test]
     fn drags_from_several_folders_carry_every_id() {
-        let tmp_dir = crate::windows::long_tempdir("arke-drag-mix-");
+        let tmp_dir = crate::windows::long_tempdir("routgenie-drag-mix-");
         let dir = tmp_dir.path().to_path_buf();
         let sub = dir.join("sub");
         std::fs::create_dir_all(&sub).unwrap();
@@ -1436,8 +1436,8 @@ mod drag_tests {
     }
 
     /// #326: a drag handed to Windows after Alt+Tab took the mouse drops only once Windows has
-    /// seen the button down in it (Arke, in the background, can't read the button), and passing
-    /// over Arke doesn't hand it back. An ordinary drag out drops on release and returns home.
+    /// seen the button down in it (Routgenie Explorer, in the background, can't read the button), and passing
+    /// over Routgenie Explorer doesn't hand it back. An ordinary drag out drops on release and returns home.
     #[test]
     fn a_drag_after_a_lost_press_drops_only_once_the_button_was_seen() {
         use super::drag_source::{Answer, ReturnAware};
@@ -1448,7 +1448,7 @@ mod drag_tests {
             Answer::Cancel,
             "never seen down"
         );
-        assert_eq!(lost.answer(true, || true), Answer::Go, "over Arke: goes on");
+        assert_eq!(lost.answer(true, || true), Answer::Go, "over Routgenie Explorer: goes on");
         assert_eq!(lost.answer(false, || false), Answer::Drop);
 
         let ordinary = ReturnAware::new(HWND::default(), false, None);
@@ -1456,12 +1456,12 @@ mod drag_tests {
         assert_eq!(ordinary.answer(true, || true), Answer::Home);
         assert_eq!(ordinary.answer(false, || false), Answer::Drop);
 
-        // #1261: handed over with the pointer still on Arke's edge, the drag stays Windows'
-        // until the pointer has been off Arke; then coming back hands it back.
+        // #1261: handed over with the pointer still on Routgenie Explorer's edge, the drag stays Windows'
+        // until the pointer has been off Routgenie Explorer; then coming back hands it back.
         let edge = ReturnAware::new(HWND::default(), false, None);
-        assert_eq!(edge.answer(true, || true), Answer::Go, "not off Arke yet");
+        assert_eq!(edge.answer(true, || true), Answer::Go, "not off Routgenie Explorer yet");
         assert_eq!(edge.answer(true, || true), Answer::Go);
-        assert_eq!(edge.answer(true, || false), Answer::Go, "off Arke");
-        assert_eq!(edge.answer(true, || true), Answer::Home, "back over Arke");
+        assert_eq!(edge.answer(true, || false), Answer::Go, "off Routgenie Explorer");
+        assert_eq!(edge.answer(true, || true), Answer::Home, "back over Routgenie Explorer");
     }
 }

@@ -25,7 +25,7 @@ jobs:
       matrix:
         arch: [x64, arm64]
     env:
-      ARKE_REQUIRE_SETUP: "1"
+      ROUTGENIE_REQUIRE_SETUP: "1"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,14 +50,14 @@ jobs:
         run: |
           set -eux
           ls -l dist-fast
-          notes=$(ls dist-fast/arke-*.md | head -1)
-          v=${notes#dist-fast/arke-}; v=${v%.md}
+          notes=$(ls dist-fast/routgenie-*.md | head -1)
+          v=${notes#dist-fast/routgenie-}; v=${v%.md}
           suffix=""; [ "${{ matrix.arch }}" = arm64 ] && suffix="-arm64"
           mkdir out
-          cp "dist-fast/arke-$v$suffix.exe" "out/Routgenie-Explorer-windows-${{ matrix.arch }}.exe"
-          cp "dist-fast/arke-$v$suffix-setup.exe" "out/Routgenie-Explorer-windows-${{ matrix.arch }}-setup.exe"
+          cp "dist-fast/routgenie-$v$suffix.exe" "out/Routgenie-Explorer-$v-windows-${{ matrix.arch }}.exe"
+          cp "dist-fast/routgenie-$v$suffix-setup.exe" "out/Routgenie-Explorer-$v-windows-${{ matrix.arch }}-setup.exe"
           echo "$v" > "out/version-${{ matrix.arch }}.txt"
-          (cd out && sha256sum *.exe > "Routgenie-Explorer-windows-${{ matrix.arch }}.sha256")
+          (cd out && sha256sum *.exe > "Routgenie-Explorer-$v-windows-${{ matrix.arch }}.sha256")
           ls -l out
       - uses: actions/upload-artifact@v4
         with:

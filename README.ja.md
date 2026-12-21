@@ -1,4 +1,4 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Routgenie Explorer ロゴ"></p>
+<p align="center"><img src="crates/app/assets/brand/routgenie.svg" width="96" alt="Routgenie Explorer ロゴ"></p>
 
 <h1 align="center">Routgenie Explorer</h1>
 
@@ -20,7 +20,7 @@ GPU レンダリング、Rust 製、小さな exe 1 つ。</p>
 
 **Windows** · **macOS** · **Linux**
 
-[Windows](https://github.com/Koimsurai/Arke/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
+[Windows](https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
 
 </div>
 
@@ -93,8 +93,8 @@ Routgenie Explorer が役に立ったら、GitHub で ⭐ を付けていただ�
 [Scoop](https://scoop.sh) を使う場合は次のとおりです。以降は Scoop が最新の状態に保ちます。
 
 ```bash
-scoop bucket add arke https://github.com/Koimsurai/scoop-bucket
-scoop install arke/arke
+scoop bucket add routgenie https://github.com/Koimsurai/scoop-bucket
+scoop install routgenie/routgenie
 ```
 
 Routgenie Explorer は新しいバージョンを GitHub で約 1 時間ごとに確認し、自身の鍵で署名されたファイルだけをインストールします。exe は Windows 向けにコード署名されていないため、初回は SmartScreen が確認を求めることがあります。
@@ -104,10 +104,10 @@ Routgenie Explorer は新しいバージョンを GitHub で約 1 時間ごと�
 Routgenie Explorer は Linux でも動きます。今のところリリース候補版（RC）と一緒に公開するプレビュー版で、X11 と Wayland、x86_64 と ARM64 に対応しています。次のコマンドは root なしでホーム フォルダーにインストールします。
 
 ```bash
-curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest/download/install.sh | sh
 ```
 
-[パッケージ、対応ディストリビューション、現在使える機能](https://github.com/Koimsurai/Arke/issues/65)（英語）
+[パッケージ、対応ディストリビューション、現在使える機能](https://github.com/rwroutegenie/Routgenie-Explorer/issues/65)（英語）
 
 ## FAQ
 
@@ -128,25 +128,25 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 <details>
 <summary><b>SmartScreen やウイルス対策ソフトが警告するのはなぜですか?</b></summary>
 
-exe はコード署名されておらず、署名のない新しい exe は SmartScreen での評価がないためです。各リリースには SHA-256 チェックサムと VirusTotal のスキャン結果が付いています。`gh attestation verify arke-<version>.exe -R Koimsurai/Arke` で、exe がこのリポジトリのリリース ワークフローでビルドされたことを確認でき、ソースから自分でビルドすることもできます。
+exe はコード署名されておらず、署名のない新しい exe は SmartScreen での評価がないためです。各リリースには SHA-256 チェックサムと VirusTotal のスキャン結果が付いています。`gh attestation verify routgenie-<version>.exe -R rwroutegenie/Routgenie-Explorer` で、exe がこのリポジトリのリリース ワークフローでビルドされたことを確認でき、ソースから自分でビルドすることもできます。
 
-ウイルス対策ソフトによっては、許可するまで新しいバージョンのたびにブロックされます。更新後に新しいバージョンが止められた場合、Routgenie Explorer は元のバージョンに戻してそのことを知らせます。`arke.exe` を許可してから、もう一度更新してください。
+ウイルス対策ソフトによっては、許可するまで新しいバージョンのたびにブロックされます。更新後に新しいバージョンが止められた場合、Routgenie Explorer は元のバージョンに戻してそのことを知らせます。`routgenie.exe` を許可してから、もう一度更新してください。
 
 </details>
 
 <details>
 <summary><b>Linux 版や macOS 版は出ますか?</b></summary>
 
-Linux は[プレビュー版](#linux-プレビュー版)があります。macOS はそのあとです。最初の調査で Mac でも動くことは確認できましたが、時期は未定です（[現在の状況](https://github.com/Koimsurai/Arke/discussions/1314)）。
+Linux は[プレビュー版](#linux-プレビュー版)があります。macOS はそのあとです。最初の調査で Mac でも動くことは確認できましたが、時期は未定です（[現在の状況](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1314)）。
 
 </details>
 
 ## Routgenie Explorer がやらないこと
 
-これらは何度も寄せられる要望で、答えはすでに決まっています。[理由と代わりに使えるもの](docs/what-arke-wont-do.md)（英語）。
+これらは何度も寄せられる要望で、答えはすでに決まっています。[理由と代わりに使えるもの](docs/what-routgenie-wont-do.md)（英語）。
 
 - **Routgenie Explorer の中で動くプラグイン。** ほかのプログラムは[連携 API](docs/integration.md)（英語）を通じて Routgenie Explorer と連携します。
-- **既定でほかのプログラムにコードを入れること。**「開く」「保存」ダイアログの置き換えにはそれが必要です（[現在の状況](https://github.com/Koimsurai/Arke/discussions/1288)）。
+- **既定でほかのプログラムにコードを入れること。**「開く」「保存」ダイアログの置き換えにはそれが必要です（[現在の状況](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1288)）。
 - **自分から管理者として実行すること。** 必要な操作のときだけ、その操作について確認します。
 - **特定のプログラムだけの特別対応。**
 - **Windows 標準のコンテキスト メニューへの切り替え。** ほかのプログラムの項目は Routgenie Explorer のメニューにもあり、すべてを最初の階層に表示することもできます。
@@ -157,7 +157,7 @@ Linux は[プレビュー版](#linux-プレビュー版)があります。macOS 
 
 ## フィードバック
 
-**設定 › バージョン情報と更新 › 問題を報告** を使うと、バージョン、主な設定、最新のログ行が入力された issue が作成されます。アカウント名、コンピューター名、サーバー名、ファイル名は取り除かれます。Routgenie Explorer のインストール方法 (フォルダー名は伏せます) とメモリ使用量、Windows セキュリティに表示されるウイルス対策製品とそのオン/オフ、ウイルス対策のファイル システム フィルター、各ドライブの種類、ファイル システム、Dev Drive かどうか、BitLocker のロック状態、空き容量 (ラベルは伏せます) も含まれます。送信前に内容をそのまま確認できます。Routgenie Explorer が起動しない場合、ログは `%LOCALAPPDATA%\Arke\arke.log` (Linux では `~/.local/state/arke/arke.log`) にあります。アイデアや表現の修正も [issue](https://github.com/Koimsurai/Arke/issues) で歓迎します。
+**設定 › バージョン情報と更新 › 問題を報告** を使うと、バージョン、主な設定、最新のログ行が入力された issue が作成されます。アカウント名、コンピューター名、サーバー名、ファイル名は取り除かれます。Routgenie Explorer のインストール方法 (フォルダー名は伏せます) とメモリ使用量、Windows セキュリティに表示されるウイルス対策製品とそのオン/オフ、ウイルス対策のファイル システム フィルター、各ドライブの種類、ファイル システム、Dev Drive かどうか、BitLocker のロック状態、空き容量 (ラベルは伏せます) も含まれます。送信前に内容をそのまま確認できます。Routgenie Explorer が起動しない場合、ログは `%LOCALAPPDATA%\Arke\routgenie.log` (Linux では `~/.local/state/routgenie/routgenie.log`) にあります。アイデアや表現の修正も [issue](https://github.com/rwroutegenie/Routgenie-Explorer/issues) で歓迎します。
 
 ## Routgenie Explorer を支援する
 
@@ -168,7 +168,7 @@ Routgenie Explorer は無料のオープンソースで、有料版はなく、�
 Windows 10 または 11、MSVC ビルド ツール、rustup が必要です。
 
 ```bash
-cargo arke                     # run
+cargo routgenie                     # run
 cargo nextest run --workspace  # tests
 ```
 
@@ -187,7 +187,7 @@ Routgenie Explorer は、あなたやあなたのファイルに関するデー�
 
 Routgenie Explorer は、Zed エディターの UI フレームワークである [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) の上に作られています。検索構文は [Everything](https://www.voidtools.com/) に倣い、見た目は [Files](https://files.community/) アプリから多くを学び、タブのサイドバーは Arc ブラウザーへのオマージュです。[LINUX DO](https://linux.do) コミュニティに感謝します。
 
-Routgenie Explorer はポッドキャスト [Windows Weekly 1013](https://twit.tv/shows/windows-weekly/episodes/1013) のおすすめアプリに選ばれ、[窓の杜](https://forest.watch.impress.co.jp/docs/review/2163895.html)、[Thurrott](https://www.thurrott.com/windows/windows-11/344630/tip-get-this-free-rust-based-file-explorer-replacement)（英語）、[Neowin](https://www.neowin.net/news/all-new-windows-11-file-explorer-shows-insane-speed-feats-vs-official-microsoft-app/)（英語）、[Wccftech](https://wccftech.com/this-free-rust-based-windows-11-file-explorer-alternative-sends-20000-files-to-the-recycle-bin-in-just-0-2-seconds-over-200x-faster-than-microsofts-own/)（英語）、[WinFuture](https://winfuture.de/news,163197.html)（ドイツ語）、[IT-Connect](https://www.it-connect.fr/arke-alternative-explorateur-fichiers-windows/)（フランス語）、[阮一峰のテック週刊 #420](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html)（中国語）で紹介されました。[awesome-rust](https://github.com/rust-unofficial/awesome-rust)、[awesome-gpui](https://github.com/zed-industries/awesome-gpui)、[AlternativeTo](https://alternativeto.net/software/arke/about/) に掲載されています。
+Routgenie Explorer はポッドキャスト [Windows Weekly 1013](https://twit.tv/shows/windows-weekly/episodes/1013) のおすすめアプリに選ばれ、[窓の杜](https://forest.watch.impress.co.jp/docs/review/2163895.html)、[Thurrott](https://www.thurrott.com/windows/windows-11/344630/tip-get-this-free-rust-based-file-explorer-replacement)（英語）、[Neowin](https://www.neowin.net/news/all-new-windows-11-file-explorer-shows-insane-speed-feats-vs-official-microsoft-app/)（英語）、[Wccftech](https://wccftech.com/this-free-rust-based-windows-11-file-explorer-alternative-sends-20000-files-to-the-recycle-bin-in-just-0-2-seconds-over-200x-faster-than-microsofts-own/)（英語）、[WinFuture](https://winfuture.de/news,163197.html)（ドイツ語）、[IT-Connect](https://www.it-connect.fr/routgenie-alternative-explorateur-fichiers-windows/)（フランス語）、[阮一峰のテック週刊 #420](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html)（中国語）で紹介されました。[awesome-rust](https://github.com/rust-unofficial/awesome-rust)、[awesome-gpui](https://github.com/zed-industries/awesome-gpui)、[AlternativeTo](https://alternativeto.net/software/routgenie/about/) に掲載されています。
 
 ## 名前の由来
 

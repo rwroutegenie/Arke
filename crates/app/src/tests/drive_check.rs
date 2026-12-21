@@ -29,7 +29,7 @@ fn set_drives(shell: &FakeShell, letters: &[char]) {
     *shell.drives.lock() = Some(drives.collect());
 }
 
-/// Comes back to Arke from another program, well after the last time, and lets a look at the
+/// Comes back to Routgenie Explorer from another program, well after the last time, and lets a look at the
 /// drives that starts then end.
 fn come_back(cx: &mut VisualTestContext, shell: &FakeShell) {
     cx.deactivate_window();
@@ -147,7 +147,7 @@ fn a_folder_deleted_on_a_drive_that_is_there_goes_up(cx: &mut TestAppContext) {
     come_back(cx, &shell);
     let read = shell.drives_read.load(Ordering::SeqCst);
     fs.remove_dir(Path::new(r"Z:\t\a"));
-    fs.emit(Path::new(r"Z:\t\a\b"), &arke_core::fs::WatchEvent::Rescan);
+    fs.emit(Path::new(r"Z:\t\a\b"), &routgenie_core::fs::WatchEvent::Rescan);
     wait_until(cx, &view, "up to Z:\\t", loaded(r"Z:\t"));
     assert!(view.update(cx, |v, _| lists(r"Z:\")(v)), "Z: stays");
     assert_eq!(
@@ -225,7 +225,7 @@ fn a_dismounted_drive_is_looked_for_once_its_letter_had_time_to_go(cx: &mut Test
     wait_until(cx, &view, "Z: no longer listed", |v| !lists(r"Z:\")(v));
 }
 
-/// Without leaving Arke: Home reads the drives as it is shown.
+/// Without leaving Routgenie Explorer: Home reads the drives as it is shown.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn a_drive_gone_without_a_notice_is_not_on_home_when_it_opens(cx: &mut TestAppContext) {

@@ -24,8 +24,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use arke_core::Gen;
-use arke_core::entry::{CloudSync, Entry, EntryKind, unsynced_by_attributes};
+use routgenie_core::Gen;
+use routgenie_core::entry::{CloudSync, Entry, EntryKind, unsynced_by_attributes};
 use gpui::{Context, Task, Window};
 
 use super::{AppEvent, Explorer, spawn_thread};
@@ -772,7 +772,7 @@ impl Explorer {
         }
         // The hint may be an upload ending: the items marked uploading are read again. Not every
         // drawn item: each read asks the sync client, and one that answers with another hint kept
-        // Arke and itself busy every few seconds, slowing the programs opening files there
+        // Routgenie Explorer and itself busy every few seconds, slowing the programs opening files there
         // (#1059). Items that came or went reload the folder, whose scan reads them all.
         self.reread_pending_items();
         cx.notify();

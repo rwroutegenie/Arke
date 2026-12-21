@@ -55,7 +55,7 @@ fn accent_hex_field_applies_complete_codes(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("enter");
     set(cx, Accent::Color(0x2e_8b3a));
     assert_eq!(input.update(cx, |i, _| i.text().to_string()), "#2E8B3A");
-    set(cx, Accent::Arke);
+    set(cx, Accent::Routgenie);
     assert_eq!(input.update(cx, |i, _| i.text().to_string()), "#C2410C");
 }
 
@@ -286,7 +286,7 @@ fn a_dropdown_narrows_with_its_row(cx: &mut TestAppContext) {
     assert!(short.width >= least - gpui::px(0.5), "{short:?}");
 }
 
-/// "Show in folder" of other programs only reaches Arke through the folder handler setting, so its
+/// "Show in folder" of other programs only reaches Routgenie Explorer through the folder handler setting, so its
 /// description says so in every language (#215).
 #[test]
 fn takeover_setting_mentions_show_in_folder() {
@@ -307,7 +307,7 @@ fn takeover_setting_mentions_show_in_folder() {
 }
 
 /// Settings backup: export to Downloads (a temp folder here); importing after changes restores
-/// the exported state and can be undone. JSON that isn't Arke settings isn't applied.
+/// the exported state and can be undone. JSON that isn't Routgenie Explorer settings isn't applied.
 #[gpui::test]
 fn settings_export_import_and_undo(cx: &mut TestAppContext) {
     use crate::settings::{Density, SettingsStore};
@@ -400,7 +400,7 @@ fn settings_export_import_and_undo(cx: &mut TestAppContext) {
     let other = sandbox.join("package.json");
     std::fs::write(&other, br#"{"name": "x"}"#).unwrap();
     browse_to_import(cx, &shell, other);
-    wait_note(cx, "rejected", &|n| n.contains(&*t!("backup.not_arke")));
+    wait_note(cx, "rejected", &|n| n.contains(&*t!("backup.not_routgenie")));
     assert_eq!(density(cx), Density::Comfortable);
 }
 
@@ -481,7 +481,7 @@ fn the_wheel_over_dimmed_settings_scrolls_the_page(cx: &mut TestAppContext) {
     );
 }
 
-/// Settings › Search: a service installed by another version of Arke offers Update next to
+/// Settings › Search: a service installed by another version of Routgenie Explorer offers Update next to
 /// Remove, and says why; an up-to-date one shows only Remove.
 #[gpui::test]
 #[cfg_attr(
@@ -496,7 +496,7 @@ fn an_outdated_search_service_offers_an_update(cx: &mut TestAppContext) {
     let (_ws, cx) = setup_workspace_with(cx, Arc::clone(&fs), Arc::clone(&shell), r"C:\o");
     cx.update(|_, cx| {
         crate::global_search::GlobalSearch::init(
-            Arc::clone(&fs) as Arc<dyn arke_core::Fs>,
+            Arc::clone(&fs) as Arc<dyn routgenie_core::Fs>,
             Arc::clone(&shell) as Arc<dyn crate::shell::Shell>,
             crate::global_search::Roots::Fixed(vec![PathBuf::from(r"C:\")]),
             None,
@@ -549,7 +549,7 @@ fn a_folder_to_exclude_is_found_by_name(cx: &mut TestAppContext) {
     cx.simulate_resize(gpui::size(gpui::px(1200.), gpui::px(2400.)));
     cx.update(|_, cx| {
         crate::global_search::GlobalSearch::init(
-            Arc::clone(&fs) as Arc<dyn arke_core::Fs>,
+            Arc::clone(&fs) as Arc<dyn routgenie_core::Fs>,
             Arc::clone(&shell) as Arc<dyn crate::shell::Shell>,
             crate::global_search::Roots::Fixed(vec![PathBuf::from(r"C:\")]),
             None,
@@ -616,9 +616,9 @@ fn a_folder_to_exclude_is_found_by_name(cx: &mut TestAppContext) {
     assert_eq!(settings(cx).search_excluded.len(), 2);
 }
 
-/// Settings › Integration: while "Open folders in Arke" is on and programs running as
+/// Settings › Integration: while "Open folders in Routgenie Explorer" is on and programs running as
 /// administrator still open File Explorer, the setting's row says so with "Fix", which asks for
-/// approval again (#451, #629). Not while the setting is off, not once they reach Arke, and "Fix"
+/// approval again (#451, #629). Not while the setting is off, not once they reach Routgenie Explorer, and "Fix"
 /// can't be pressed while a prompt is up.
 #[cfg(windows)]
 #[gpui::test]
@@ -640,7 +640,7 @@ fn admin_programs_line_offers_a_fix_while_the_setting_is_on(cx: &mut TestAppCont
     cx.run_until_parked();
     settings_category(cx, &t!("settings.page_integration"));
     cx.run_until_parked();
-    assert!(!settings(cx).open_folders_in_arke, "off by default");
+    assert!(!settings(cx).open_folders_in_routgenie, "off by default");
     assert!(
         cx.debug_bounds("takeover-admin-fix").is_none(),
         "setting off"
@@ -649,7 +649,7 @@ fn admin_programs_line_offers_a_fix_while_the_setting_is_on(cx: &mut TestAppCont
     let turn = |cx: &mut VisualTestContext, on: bool| {
         cx.update(|_, cx| {
             SettingsStore::global(cx)
-                .update(cx, |s, cx| s.update(|st| st.open_folders_in_arke = on, cx));
+                .update(cx, |s, cx| s.update(|st| st.open_folders_in_routgenie = on, cx));
         });
         cx.run_until_parked();
     };
@@ -689,7 +689,7 @@ fn admin_programs_line_offers_a_fix_while_the_setting_is_on(cx: &mut TestAppCont
 }
 
 /// Opens Settings › Integration with Windows' direct launch `forced` on or off, and says whether
-/// the taskbar icon note shows with "Open folders in Arke" off, then on.
+/// the taskbar icon note shows with "Open folders in Routgenie Explorer" off, then on.
 fn icon_note_shown(cx: &mut TestAppContext, forced: bool) -> (bool, bool) {
     use crate::platform::takeover::DirectLaunchForTest;
     use crate::settings::SettingsStore;
@@ -705,7 +705,7 @@ fn icon_note_shown(cx: &mut TestAppContext, forced: bool) -> (bool, bool) {
     let off = cx.debug_bounds("takeover-icon-note").is_some();
     cx.update(|_, cx| {
         SettingsStore::global(cx).update(cx, |s, cx| {
-            s.update(|st| st.open_folders_in_arke = true, cx);
+            s.update(|st| st.open_folders_in_routgenie = true, cx);
         });
     });
     cx.run_until_parked();
@@ -725,10 +725,10 @@ fn taskbar_icon_note_is_absent_without_direct_launch(cx: &mut TestAppContext) {
     assert_eq!(icon_note_shown(cx, false), (false, false));
 }
 
-/// Settings › About › Show settings file shows the file in Arke, selected, and leaves
-/// File Explorer alone (someone who opens folders in Arke expects Arke there too).
+/// Settings › About › Show settings file shows the file in Routgenie Explorer, selected, and leaves
+/// File Explorer alone (someone who opens folders in Routgenie Explorer expects Routgenie Explorer there too).
 #[gpui::test]
-fn the_settings_file_is_shown_in_arke(cx: &mut TestAppContext) {
+fn the_settings_file_is_shown_in_routgenie(cx: &mut TestAppContext) {
     let path = crate::settings::default_path().expect("APPDATA is set");
     let dir = path.parent().expect("settings folder").to_path_buf();
     let fs = FakeFs::new();
@@ -944,7 +944,7 @@ fn browse_buttons_apply_the_chosen_file(cx: &mut TestAppContext) {
     assert_eq!(request.patterns, "*.exe");
 }
 
-/// Settings › About › Remove Arke: the confirmation opens over the page, "Keep my settings"
+/// Settings › About › Remove Routgenie Explorer: the confirmation opens over the page, "Keep my settings"
 /// toggles, and Esc closes it without removing anything.
 #[cfg(windows)]
 #[gpui::test]
@@ -982,7 +982,7 @@ fn uninstall_asks_before_removing(cx: &mut TestAppContext) {
     );
 }
 
-/// Whether the Remove Arke confirmation is shown, as a screen reader finds it, and then whether
+/// Whether the Remove Routgenie Explorer confirmation is shown, as a screen reader finds it, and then whether
 /// its "Keep my settings" box is ticked.
 #[cfg(windows)]
 fn uninstall_asked(cx: &mut VisualTestContext) -> Option<bool> {

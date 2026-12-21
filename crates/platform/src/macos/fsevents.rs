@@ -1,13 +1,13 @@
 //! The change journal on macOS, from FSEvents.
 //!
-//! FSEvents is the kernel's own record of changes, kept per volume even while Arke is closed: a
+//! FSEvents is the kernel's own record of changes, kept per volume even while Routgenie Explorer is closed: a
 //! stream can start from an event ID it gave earlier and replay everything since (up to the
 //! point its history reaches). That is what the NTFS USN journal is on Windows, so it fills the
 //! same [`Journal`]: the position is the volume's event database ID and the last event ID seen.
 //! Nothing runs as a service or needs administrator rights; what the user can't read (folders
 //! without Full Disk Access) isn't reported.
 //!
-//! Arke walks the disks itself, so [`Journal::list`] is left to its default (unsupported).
+//! Routgenie Explorer walks the disks itself, so [`Journal::list`] is left to its default (unsupported).
 
 use std::ffi::{c_char, c_void};
 use std::io;
@@ -16,7 +16,7 @@ use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::ptr;
 
-use arke_core::journal::{Change, Cursor, Journal, JournalCallback, JournalEvent};
+use routgenie_core::journal::{Change, Cursor, Journal, JournalCallback, JournalEvent};
 
 type CFTypeRef = *const c_void;
 type CFIndex = isize;
@@ -245,7 +245,7 @@ impl Stream {
             return Err(io::Error::other("FSEvents could not watch the volume"));
         }
         // SAFETY: a NUL-terminated label; a null attribute is a serial queue.
-        let queue = unsafe { dispatch_queue_create(c"arke-fsevents".as_ptr(), ptr::null()) };
+        let queue = unsafe { dispatch_queue_create(c"routgenie-fsevents".as_ptr(), ptr::null()) };
         // SAFETY: `stream` and `queue` are live.
         unsafe { FSEventStreamSetDispatchQueue(stream, queue) };
         // SAFETY: `stream` is live and has its queue.

@@ -267,20 +267,20 @@ impl PreviewPane {
                     .map_or_default(str::to_ascii_lowercase);
                 // A picture only Windows can decode (JPEG XL: the one of these whose size is the
                 // file's, so the only one that gets here) is asked for at the zoom's size.
-                if arke_core::filetype::is_shell_image_extension(&extension) {
+                if routgenie_core::filetype::is_shell_image_extension(&extension) {
                     let picture = shell.video_thumbnail(&path, ZOOM_SIDE).ok().flatten();
                     let image = picture.and_then(crate::media::to_render_image);
                     let _ = tx.send(AppEvent::ZoomImage { generation, image });
                     return;
                 }
                 // A camera raw file shows the preview it carries (#333), as big as it is.
-                let raw = arke_core::raw::is_raw_extension(&extension);
+                let raw = routgenie_core::raw::is_raw_extension(&extension);
                 let photo = if raw {
-                    arke_core::thumbs::raw_photo(fs.as_ref(), &path, ZOOM_SIDE)
+                    routgenie_core::thumbs::raw_photo(fs.as_ref(), &path, ZOOM_SIDE)
                 } else {
-                    fs.read(&path, arke_core::filetype::MAX_THUMBNAIL_SOURCE)
+                    fs.read(&path, routgenie_core::filetype::MAX_THUMBNAIL_SOURCE)
                         .ok()
-                        .and_then(|bytes| arke_core::thumbs::decode_photo(&bytes, ZOOM_SIDE).ok())
+                        .and_then(|bytes| routgenie_core::thumbs::decode_photo(&bytes, ZOOM_SIDE).ok())
                 };
                 let image = photo.and_then(|photo| crate::media::to_render_image(photo.image));
                 let _ = tx.send(AppEvent::ZoomImage { generation, image });

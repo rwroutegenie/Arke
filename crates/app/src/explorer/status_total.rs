@@ -14,8 +14,8 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use arke_core::EntryKind;
-use arke_core::format::format_size;
+use routgenie_core::EntryKind;
+use routgenie_core::format::format_size;
 use gpui::Context;
 use rust_i18n::t;
 

@@ -4,7 +4,7 @@
 //!
 //! The two columns share one store and one reader because a video has a size and a length in the
 //! same details: a file is read once however many of the columns are showing it. A picture's
-//! size comes from its header (the photo wall's reader and cache, [`arke_core::photo_meta`]); a
+//! size comes from its header (the photo wall's reader and cache, [`routgenie_core::photo_meta`]); a
 //! video's size and length, and an audio file's length, from the system's media details the
 //! preview shows too (`explorer/preview/load.rs`). Nothing is decoded.
 //!
@@ -21,8 +21,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::SystemTime;
 
-use arke_core::filetype::{FileKind, can_read_media_length, can_read_photo_header, file_kind};
-use arke_core::{Entry, Fs, Gen, SortColumn};
+use routgenie_core::filetype::{FileKind, can_read_media_length, can_read_photo_header, file_kind};
+use routgenie_core::{Entry, Fs, Gen, SortColumn};
 use gpui::Context;
 
 use super::{AppEvent, Explorer, ViewMode, spawn_thread};
@@ -320,7 +320,7 @@ fn read_one(fs: &dyn Fs, shell: &dyn Shell, dir: &Path, entry: &Entry) -> Seen {
     let path = dir.join(&*entry.name);
     if can_read_photo_header(entry) {
         let cache = crate::media::thumb_cache();
-        let meta = arke_core::photo_meta::load(cache, fs, &path, entry.modified, entry.size);
+        let meta = routgenie_core::photo_meta::load(cache, fs, &path, entry.modified, entry.size);
         return Seen {
             size: (meta.width, meta.height),
             millis: 0,

@@ -1,4 +1,4 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Логотип Routgenie Explorer"></p>
+<p align="center"><img src="crates/app/assets/brand/routgenie.svg" width="96" alt="Логотип Routgenie Explorer"></p>
 
 <h1 align="center">Routgenie Explorer</h1>
 
@@ -20,7 +20,7 @@
 
 **Windows** · **macOS** · **Linux**
 
-[Windows](https://github.com/Koimsurai/Arke/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
+[Windows](https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest) · [macOS (.dmg)](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [Linux](README.md#linux)
 
 </div>
 
@@ -114,8 +114,8 @@ Defender разница меньше: [результаты с другого П
 Через [Scoop](https://scoop.sh), который потом сам обновляет Routgenie Explorer:
 
 ```bash
-scoop bucket add arke https://github.com/Koimsurai/scoop-bucket
-scoop install arke/arke
+scoop bucket add routgenie https://github.com/Koimsurai/scoop-bucket
+scoop install routgenie/routgenie
 ```
 
 Routgenie Explorer проверяет GitHub на наличие новой версии примерно раз в час и устанавливает только файлы,
@@ -128,10 +128,10 @@ Routgenie Explorer работает и в Linux, пока как предвар�
 (RC): X11 и Wayland, x86_64 и ARM64. Эта команда устанавливает его в домашнюю папку, без root:
 
 ```bash
-curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/rwroutegenie/Routgenie-Explorer/releases/latest/download/install.sh | sh
 ```
 
-[Пакеты, дистрибутивы и что уже работает](https://github.com/Koimsurai/Arke/issues/65) (на английском)
+[Пакеты, дистрибутивы и что уже работает](https://github.com/rwroutegenie/Routgenie-Explorer/issues/65) (на английском)
 
 ## Вопросы и ответы
 
@@ -160,12 +160,12 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 
 Для exe нет подписи кода, а у нового неподписанного exe нет репутации в SmartScreen. К каждому
 выпуску прилагаются контрольные суммы SHA-256 и результат проверки в VirusTotal, команда
-`gh attestation verify arke-<version>.exe -R Koimsurai/Arke` подтверждает, что exe собран рабочим
+`gh attestation verify routgenie-<version>.exe -R rwroutegenie/Routgenie-Explorer` подтверждает, что exe собран рабочим
 процессом выпуска этого репозитория, а собрать Routgenie Explorer можно и самостоятельно из исходного кода.
 
 Некоторые антивирусы блокируют каждую новую версию, пока вы ее не разрешите. Если антивирус
 останавливает новую версию после обновления, Routgenie Explorer возвращает прежнюю версию и сообщает об этом;
-разрешите `arke.exe` и обновитесь снова.
+разрешите `routgenie.exe` и обновитесь снова.
 
 </details>
 
@@ -174,19 +174,19 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 
 Для Linux есть [предварительная версия](#предварительная-версия-для-linux). Версия для macOS будет
 позже: первое исследование показало, что Routgenie Explorer может там работать, но сроков пока нет
-([текущее состояние](https://github.com/Koimsurai/Arke/discussions/1314)).
+([текущее состояние](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1314)).
 
 </details>
 
 ## Чего Routgenie Explorer делать не будет
 
 Эти просьбы возникают часто, и ответ на них определен; [причины и чем пользоваться
-вместо этого](docs/what-arke-wont-do.md) (на английском).
+вместо этого](docs/what-routgenie-wont-do.md) (на английском).
 
 - **Плагины, работающие внутри Routgenie Explorer.** Другие программы работают с ним через
   [API интеграции](docs/integration.md).
 - **Внедрение кода в другие программы по умолчанию.** Без него не заменить их диалоги «Открыть» и
-  «Сохранить»; [текущее состояние](https://github.com/Koimsurai/Arke/discussions/1288).
+  «Сохранить»; [текущее состояние](https://github.com/rwroutegenie/Routgenie-Explorer/discussions/1288).
 - **Самостоятельный запуск от имени администратора.** Разрешение запрашивает только та операция,
   которой оно нужно.
 - **Особая поддержка отдельной программы.**
@@ -206,8 +206,8 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 антивирусные фильтры файловой системы, а для каждого диска — тип, файловая система, Dev Drive,
 блокировка BitLocker и свободное место (метки скрыты). Перед отправкой вы видите точный текст.
 Если Routgenie Explorer не запускается, журнал находится в
-`%LOCALAPPDATA%\Arke\arke.log` (в Linux — `~/.local/state/arke/arke.log`). Идеи и правки формулировок тоже приветствуются в виде
-[задач](https://github.com/Koimsurai/Arke/issues).
+`%LOCALAPPDATA%\Routgenie Explorer\routgenie.log` (в Linux — `~/.local/state/routgenie/routgenie.log`). Идеи и правки формулировок тоже приветствуются в виде
+[задач](https://github.com/rwroutegenie/Routgenie-Explorer/issues).
 
 ## Поддержать Routgenie Explorer
 
@@ -222,7 +222,7 @@ Routgenie Explorer бесплатен, его код открыт, платно�
 Нужны Windows 10 или 11, инструменты сборки MSVC и rustup.
 
 ```bash
-cargo arke                     # run
+cargo routgenie                     # run
 cargo nextest run --workspace  # tests
 ```
 
@@ -257,11 +257,11 @@ Routgenie Explorer стал приложением недели в [Windows Week
 [Wccftech](https://wccftech.com/this-free-rust-based-windows-11-file-explorer-alternative-sends-20000-files-to-the-recycle-bin-in-just-0-2-seconds-over-200x-faster-than-microsofts-own/),
 [Mado no Mori](https://forest.watch.impress.co.jp/docs/review/2163895.html) (на японском),
 [WinFuture](https://winfuture.de/news,163197.html) (на немецком),
-[IT-Connect](https://www.it-connect.fr/arke-alternative-explorateur-fichiers-windows/) (на французском) и
+[IT-Connect](https://www.it-connect.fr/routgenie-alternative-explorateur-fichiers-windows/) (на французском) и
 [техническая рассылка Жуаня Ифэна №420](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html) (на
 китайском). Routgenie Explorer включен в [awesome-rust](https://github.com/rust-unofficial/awesome-rust),
 [awesome-gpui](https://github.com/zed-industries/awesome-gpui) и
-[AlternativeTo](https://alternativeto.net/software/arke/about/).
+[AlternativeTo](https://alternativeto.net/software/routgenie/about/).
 
 ## Название
 

@@ -5,10 +5,10 @@ use rust_i18n::t;
 use std::path::Path;
 use std::sync::Arc;
 
-use arke_core::filter::filter_by_query;
-use arke_core::index_query::{Clock, Query};
-use arke_core::service::resort;
-use arke_core::{Entry, Gen, GroupKey, SortColumn, SortSpec};
+use routgenie_core::filter::filter_by_query;
+use routgenie_core::index_query::{Clock, Query};
+use routgenie_core::service::resort;
+use routgenie_core::{Entry, Gen, GroupKey, SortColumn, SortSpec};
 use gpui::{Context, Entity, Focusable, ScrollStrategy, Window};
 
 use super::filters::Filtered;
@@ -163,7 +163,7 @@ impl Explorer {
         let want_type = self
             .sort
             .uses(SortColumn::Type)
-            .then(arke_core::format::type_names_version);
+            .then(routgenie_core::format::type_names_version);
         // Picture sizes: only once every header is read, so the rows reorder once and don't jump
         // as the sizes come in (`explorer/dimensions.rs`).
         let want_pixels = self

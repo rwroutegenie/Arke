@@ -1,4 +1,4 @@
-//! "More options" on macOS: what Finder's context menu has that Arke's own doesn't: Open With
+//! "More options" on macOS: what Finder's context menu has that Routgenie Explorer's own doesn't: Open With
 //! (the apps that can open the items), Get Info and, for a folder, Open in Terminal. Finder's
 //! Services and Quick Actions need a window to draw in and aren't offered yet.
 
@@ -35,7 +35,7 @@ static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
 /// release must not pile up.
 const KEPT: usize = 16;
 
-fn item(id: usize, label: &str, icon: Option<arke_core::thumbs::Thumbnail>, default: bool) -> ShellMenuEntry {
+fn item(id: usize, label: &str, icon: Option<routgenie_core::thumbs::Thumbnail>, default: bool) -> ShellMenuEntry {
     ShellMenuEntry::Item {
         id: u32::try_from(id).unwrap_or(u32::MAX),
         verb: None,
@@ -53,7 +53,7 @@ pub(super) fn read(paths: &[PathBuf], background: bool) -> ShellMenu {
     let mut actions: Vec<Action> = Vec::new();
     let mut entries: Vec<ShellMenuEntry> = Vec::new();
 
-    // Open With, Get Info (Properties) and Open in Terminal are in Arke's own menu; here are the
+    // Open With, Get Info (Properties) and Open in Terminal are in Routgenie Explorer's own menu; here are the
     // rest of what Finder's menu has.
     if !paths.is_empty() && !background {
         actions.push(Action::QuickLook(paths.to_vec()));

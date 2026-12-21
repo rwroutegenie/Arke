@@ -1,13 +1,13 @@
 //! The Recycle Bin page on Linux, over the trash of the freedesktop.org specification
-//! (`arke_platform::linux::trash`): the items of every trash as the page's rows, restoring them,
+//! (`routgenie_platform::linux::trash`): the items of every trash as the page's rows, restoring them,
 //! and deleting them for good with the same report of what failed as on Windows.
 
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 
-use arke_core::failure::FailReason;
-use arke_platform::linux::trash::{self, PurgeError, TrashedItem};
+use routgenie_core::failure::FailReason;
+use routgenie_platform::linux::trash::{self, PurgeError, TrashedItem};
 
 use crate::shell::{ItemFailure, OpOutcome, OpProgress, RecycledItem, ShellError};
 

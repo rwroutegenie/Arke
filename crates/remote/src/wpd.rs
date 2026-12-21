@@ -12,7 +12,7 @@ use std::collections::{HashMap, HashSet};
 use std::io::{Read, Write};
 use std::time::{Duration, Instant, SystemTime};
 
-use arke_core::wide;
+use routgenie_core::wide;
 use windows::Win32::Devices::PortableDevices::{
     E_WPD_DEVICE_NOT_OPEN, IPortableDevice, IPortableDeviceContent, IPortableDeviceKeyCollection,
     IPortableDeviceManager, IPortableDeviceProperties, IPortableDeviceValues, PortableDeviceFTM,
@@ -471,7 +471,7 @@ impl Open {
             unsafe { CoCreateInstance(&PortableDeviceValues, None, CLSCTX_INPROC_SERVER) }
                 .map_err(wpd_error)?;
         // SAFETY: a COM call on the WPD thread; the key and the string are static.
-        unsafe { client.SetStringValue(&WPD_CLIENT_NAME, windows::core::w!("Arke")) }
+        unsafe { client.SetStringValue(&WPD_CLIENT_NAME, windows::core::w!("Routgenie Explorer")) }
             .map_err(wpd_error)?;
         // SAFETY: a COM call on the WPD thread; id is NUL-terminated and outlives it.
         unsafe { device.Open(PCWSTR(id.as_ptr()), &client) }.map_err(wpd_error)?;
@@ -828,12 +828,12 @@ pub(crate) fn ole_date(days: f64) -> Option<SystemTime> {
         .ok()?;
     let ticks = (u64::from(file.dwHighDateTime) << 32) | u64::from(file.dwLowDateTime);
     // Before 1970 counts as unknown, as it always did.
-    arke_core::time::system_time_from_filetime(ticks).filter(|t| *t >= SystemTime::UNIX_EPOCH)
+    routgenie_core::time::system_time_from_filetime(ticks).filter(|t| *t >= SystemTime::UNIX_EPOCH)
 }
 
 /// A point in time as an OLE date in local time, as WPD takes dates.
 pub(crate) fn to_ole_date(time: SystemTime) -> Option<f64> {
-    let ticks = arke_core::time::filetime_from_system_time(time)?;
+    let ticks = routgenie_core::time::filetime_from_system_time(time)?;
     let file = FILETIME {
         dwLowDateTime: u32::try_from(ticks & 0xFFFF_FFFF).ok()?,
         dwHighDateTime: u32::try_from(ticks >> 32).ok()?,

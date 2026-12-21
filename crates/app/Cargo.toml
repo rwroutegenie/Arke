@@ -1,32 +1,32 @@
 [package]
-name = "arke-app"
-description = "Arke: a fast file explorer for Windows (GPUI app and Windows integration)"
+name = "routgenie-app"
+description = "Routgenie Explorer: a fast file explorer for Windows (GPUI app and Windows integration)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-# The app is a library (`arke_app`) so tests and benchmarks can use it; `arke.exe` is a thin
+# The app is a library (`routgenie_app`) so tests and benchmarks can use it; `routgenie.exe` is a thin
 # main around it. Doc comments here are prose, not examples: no doctests.
 [lib]
-name = "arke_app"
+name = "routgenie_app"
 path = "src/lib.rs"
 doctest = false
 
 [[bin]]
-name = "arke"
+name = "routgenie"
 path = "src/main.rs"
 
 [dependencies]
-arke-core.workspace = true
-arke-lang.workspace = true
-arke-notes.workspace = true
-arke-platform.workspace = true
-arke-remote.workspace = true
-arke-ui.workspace = true
+routgenie-core.workspace = true
+routgenie-lang.workspace = true
+routgenie-notes.workspace = true
+routgenie-platform.workspace = true
+routgenie-remote.workspace = true
+routgenie-ui.workspace = true
 # The video host's protocol and loop; on Linux its frames' shared memory (#37)
-arke-video.workspace = true
+routgenie-video.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
 flume.workspace = true
@@ -47,24 +47,24 @@ thiserror.workspace = true
 # The interface texts (`texts.rs`): unpacked, and looked up as rust-i18n does, which brings it
 flate2.workspace = true
 foldhash = "0.2"
-# The program out of a Linux release tarball (`update.rs`); arke-core has it already
+# The program out of a Linux release tarball (`update.rs`); routgenie-core has it already
 tar.workspace = true
 
 # GPUI's Linux platform: without a window system it runs headless and opens no window.
 [target.'cfg(target_os = "linux")'.dependencies]
 gpui_platform = { workspace = true, features = ["wayland", "x11"] }
-# The whole-computer search service (`arke --indexd`), as on Windows.
-arke-indexd.workspace = true
+# The whole-computer search service (`routgenie --indexd`), as on Windows.
+routgenie-indexd.workspace = true
 
 # GPUI's macOS platform draws no text unless its font-kit feature is on ("gpui_macos was compiled
 # without the `font-kit` feature, so no text will be rendered").
 [target.'cfg(target_os = "macos")'.dependencies]
 gpui_platform = { workspace = true, features = ["font-kit"] }
 
-# Arke is Windows-only for now; on other targets build.rs stops with a clear message instead of
+# Routgenie Explorer is Windows-only for now; on other targets build.rs stops with a clear message instead of
 # these failing to build (#57).
 [target.'cfg(windows)'.dependencies]
-arke-indexd.workspace = true
+routgenie-indexd.workspace = true
 gpui_windows.workspace = true
 windows-core.workspace = true
 
@@ -92,7 +92,7 @@ features = [
     "Win32_System_Memory",
     "Win32_System_Ole",
     "Win32_System_Pipes",
-    # The uninstaller finds Arke's other processes (EnumProcesses)
+    # The uninstaller finds Routgenie Explorer's other processes (EnumProcesses)
     "Win32_System_ProcessStatus",
     # The HKEY field in SHELLEXECUTEINFOW, and the folder handler registration (folder_handler.rs)
     "Win32_System_Registry",
@@ -107,7 +107,7 @@ features = [
 
 [features]
 # A made-up phone for screenshots and recordings (`demo_phone.rs`); never in a release build.
-demo-devices = ["arke-remote/test-support"]
+demo-devices = ["routgenie-remote/test-support"]
 
 [build-dependencies]
 embed-resource = "3"
@@ -124,10 +124,10 @@ accesskit = "0.24"
 minisign.workspace = true
 zip.workspace = true
 gpui = { workspace = true, features = ["test-support"] }
-arke-core = { workspace = true, features = ["test-support"] }
-arke-platform = { workspace = true, features = ["test-support"] }
-arke-remote = { workspace = true, features = ["test-support"] }
-arke-ui = { workspace = true, features = ["test-support"] }
+routgenie-core = { workspace = true, features = ["test-support"] }
+routgenie-platform = { workspace = true, features = ["test-support"] }
+routgenie-remote = { workspace = true, features = ["test-support"] }
+routgenie-ui = { workspace = true, features = ["test-support"] }
 # Property tests for layout decisions: fold rules checked over generated widths
 proptest = "1.12"
 

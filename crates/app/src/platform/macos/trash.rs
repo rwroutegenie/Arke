@@ -19,10 +19,10 @@ fn trash_dir() -> Option<PathBuf> {
     std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".Trash"))
 }
 
-/// Where Arke keeps what it trashed and from where: Finder's own record of that (for Put Back) can't
+/// Where Routgenie Explorer keeps what it trashed and from where: Finder's own record of that (for Put Back) can't
 /// be asked for, so the Trash page puts items back by this one. One `trashed<TAB>original` a line.
 fn origins_file() -> Option<PathBuf> {
-    let dir = PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support/Arke");
+    let dir = PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support/Routgenie Explorer");
     std::fs::create_dir_all(&dir).ok()?;
     Some(dir.join("trash-origins.txt"))
 }
@@ -75,7 +75,7 @@ fn forget(trashed: &str) {
     write_origins(&list);
 }
 
-/// Finder moves `from` into folder `to` (it may read the Trash where Arke may not).
+/// Finder moves `from` into folder `to` (it may read the Trash where Routgenie Explorer may not).
 fn finder_move(from: &Path, to: &Path) -> Result<(), ShellError> {
     let q = |p: &Path| {
         let mut out = String::from("\"");
@@ -194,7 +194,7 @@ fn move_out(item: &RecycledItem, dest: &Path, name: &str) -> Result<(), ShellErr
     Ok(())
 }
 
-/// Puts the items back where they were trashed from; those Arke didn't trash, whose place is
+/// Puts the items back where they were trashed from; those Routgenie Explorer didn't trash, whose place is
 /// unknown, go to the Desktop.
 pub(super) fn put_back(items: &[RecycledItem]) -> Result<OpOutcome, ShellError> {
     let desktop = std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Desktop"));

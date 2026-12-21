@@ -18,7 +18,7 @@ permissions:
   contents: write
 
 env:
-  ARKE_UNPORTED: "1"
+  ROUTGENIE_UNPORTED: "1"
   CARGO_PROFILE_RELEASE_FAST_DEBUG: line-tables-only
 
 jobs:
@@ -40,11 +40,11 @@ jobs:
           v=$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p;}' Cargo.toml | head -1)
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Build with release-fast (no LTO, so it finishes sooner than a release build)
-        run: cargo build --profile release-fast -p arke-app --bin arke --target aarch64-apple-darwin --locked
+        run: cargo build --profile release-fast -p routgenie-app --bin routgenie --target aarch64-apple-darwin --locked
       - name: Package
         run: |
           sh packaging/macos/bundle.sh "${{ steps.version.outputs.version }}" arm64 \
-            target/aarch64-apple-darwin/release-fast/arke dist
+            target/aarch64-apple-darwin/release-fast/routgenie dist
       - name: Check the package
         run: |
           set -eux
@@ -56,9 +56,9 @@ jobs:
           codesign --verify --deep --strict "$mnt/Routgenie Explorer.app"
           codesign -dv "$mnt/Routgenie Explorer.app" 2>&1 | head -5
           plutil -p "$mnt/Routgenie Explorer.app/Contents/Info.plist" | head -12
-          file "$mnt/Routgenie Explorer.app/Contents/MacOS/arke"
+          file "$mnt/Routgenie Explorer.app/Contents/MacOS/routgenie"
           # Starts, and says what it is, without a window.
-          "$mnt/Routgenie Explorer.app/Contents/MacOS/arke" --version
+          "$mnt/Routgenie Explorer.app/Contents/MacOS/routgenie" --version
           hdiutil detach "$mnt"
       - uses: actions/upload-artifact@v4
         with:
@@ -74,11 +74,13 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -eux
-          cp dist/*.dmg dist/Routgenie-Explorer-macos-arm64.dmg
-          cp dist/*.zip dist/Routgenie-Explorer-macos-arm64.zip
-          (cd dist && shasum -a 256 Routgenie-Explorer-macos-arm64.dmg Routgenie-Explorer-macos-arm64.zip > Routgenie-Explorer-macos-arm64.sha256)
+          # The same version style as the Windows and Linux builds: 0.14.1-nightly.YYYYMMDD
+          v="$VERSION-nightly.$(date -u +%Y%m%d)"
+          cp dist/*.dmg "dist/Routgenie-Explorer-$v-macos-arm64.dmg"
+          cp dist/*.zip "dist/Routgenie-Explorer-$v-macos-arm64.zip"
+          (cd dist && shasum -a 256 "Routgenie-Explorer-$v-macos-arm64.dmg" "Routgenie-Explorer-$v-macos-arm64.zip" > "Routgenie-Explorer-$v-macos-arm64.sha256")
           gh release delete macos-latest --cleanup-tag --yes || true
           gh release create macos-latest --prerelease --target "$GITHUB_SHA" \
             --title "$VERSION (build ${GITHUB_SHA:0:7})" \
             --notes "The newest macOS build (Apple silicon), made automatically from commit ${GITHUB_SHA:0:8} on $(date -u +%Y-%m-%d). Not notarized: see the README for how to open it." \
-            dist/Routgenie-Explorer-macos-arm64.dmg dist/Routgenie-Explorer-macos-arm64.zip dist/Routgenie-Explorer-macos-arm64.sha256
+            "dist/Routgenie-Explorer-$v-macos-arm64.dmg" "dist/Routgenie-Explorer-$v-macos-arm64.zip" "dist/Routgenie-Explorer-$v-macos-arm64.sha256"

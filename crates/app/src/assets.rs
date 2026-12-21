@@ -1,12 +1,12 @@
-//! The icons, from arke-ui, plus the colored place icon, which draws a plain folder as the file
+//! The icons, from routgenie-ui, plus the colored place icon, which draws a plain folder as the file
 //! list does (`explorer::kind_icon`).
 
 use std::path::Path;
 
-use arke_core::archive_path::ArchivePath;
-use arke_core::file_look::Look;
-use arke_core::filetype::{FileKind, kind_for_extension};
-pub(crate) use arke_ui::assets::{Assets, Icon, RING_TRACK, ring_arc};
+use routgenie_core::archive_path::ArchivePath;
+use routgenie_core::file_look::Look;
+use routgenie_core::filetype::{FileKind, kind_for_extension};
+pub(crate) use routgenie_ui::assets::{Assets, Icon, RING_TRACK, ring_arc};
 use gpui::{AnyElement, Hsla, IntoElement, ParentElement, Pixels, Styled, div, svg};
 
 use crate::theme;
@@ -60,7 +60,7 @@ pub(crate) fn drive_icon(
 /// The icon the archive opened as the folder `path` has as a file in the list (a zip's own, a
 /// 7z's...); `None` for any other folder. A look at the path's first bytes for those.
 pub(crate) fn archive_look(path: &Path) -> Option<Look> {
-    if !arke_core::archive_path::in_archive(path) {
+    if !routgenie_core::archive_path::in_archive(path) {
         return None;
     }
     let place = ArchivePath::from_path(path).filter(ArchivePath::is_root)?;
@@ -85,7 +85,7 @@ pub(crate) fn place_visual(
 
 /// What the folder `path` shows as, for [`tinted`]: an archive opened as one keeps its own icon.
 pub(crate) fn folder_glyph(path: &Path) -> Icon {
-    if arke_core::archive_path::is_archive_root(path) {
+    if routgenie_core::archive_path::is_archive_root(path) {
         Icon::Zip
     } else {
         Icon::Folder

@@ -1,6 +1,6 @@
-//! The parts of a problem report that describe the PC, so a reporter isn't asked again: how Arke
+//! The parts of a problem report that describe the PC, so a reporter isn't asked again: how Routgenie Explorer
 //! is installed and where (the path masked), its memory, the Windows version in full, the
-//! libraries in Arke's process that other companies made, the latest crash's module, the context
+//! libraries in Routgenie Explorer's process that other companies made, the latest crash's module, the context
 //! menu extensions that held a menu up, how the monitors and the window are scaled, the security
 //! software, and the drives.
 //!
@@ -11,7 +11,7 @@
 //!   thread first ([`ShownWindow`]). The crash and the menu trouble come from the log's lines, so
 //!   they are left out with the log.
 //! - Masking follows the report's: the exe's folder names are always `***` but for well-known
-//!   ones (`arke_core::scrub::mask_name`), with its root as a variable (`%ProgramFiles%`,
+//!   ones (`routgenie_core::scrub::mask_name`), with its root as a variable (`%ProgramFiles%`,
 //!   `%LOCALAPPDATA%`) or only its drive; volume labels are `***` while "Hide file and folder
 //!   names" is on. Product and driver names stay: they name software, not the user. The whole
 //!   report is scrubbed afterwards as before.
@@ -19,8 +19,8 @@
 
 use std::fmt::Write as _;
 
-use arke_core::format::format_size_base;
-use arke_core::scrub;
+use routgenie_core::format::format_size_base;
+use routgenie_core::scrub;
 
 use crate::platform::types::{
     DisplayReport, DriveKind, DriveReport, LoadedModule, ProductState, SecurityReport,
@@ -78,7 +78,7 @@ fn exe_roots() -> Vec<(ExePlace, &'static str, Option<String>)> {
     ]
 }
 
-/// The names of `rest` (`\Programs\Arke\arke.exe`), each masked by [`scrub::mask_name`].
+/// The names of `rest` (`\Programs\Routgenie Explorer\routgenie.exe`), each masked by [`scrub::mask_name`].
 fn mask_names(rest: &str) -> String {
     rest.split('\\')
         .map(scrub::mask_name)
@@ -136,7 +136,7 @@ pub(super) fn exe_place(
 }
 
 /// How this copy was installed, from what owns the exe: a package manager, the installer (for
-/// all users when it put Arke in Program Files), or nobody (a plain exe); and whether it keeps
+/// all users when it put Routgenie Explorer in Program Files), or nobody (a plain exe); and whether it keeps
 /// its files next to it (portable).
 pub(super) fn install_method(
     manager: Option<PackageManager>,
@@ -175,11 +175,11 @@ fn install_line() -> String {
     )
 }
 
-/// The line that folders are listed the old way ([`arke_core::fs::old_listing`]); nothing when
+/// The line that folders are listed the old way ([`routgenie_core::fs::old_listing`]); nothing when
 /// they aren't.
 pub(super) const fn listing_line(old: bool) -> &'static str {
     if old {
-        "- Folder listing: the one before 0.14 (ARKE_OLD_LISTING is set)\n"
+        "- Folder listing: the one before 0.14 (ROUTGENIE_OLD_LISTING is set)\n"
     } else {
         ""
     }
@@ -234,9 +234,9 @@ pub(super) fn edition_line(edition: Option<&WindowsEdition>) -> String {
 /// Libraries named in the report, at most; the rest are counted.
 const MODULES_SHOWN: usize = 40;
 
-/// The line about the libraries other companies made that Arke has loaded.
+/// The line about the libraries other companies made that Routgenie Explorer has loaded.
 pub(super) fn modules_line(modules: &[LoadedModule]) -> String {
-    const LABEL: &str = "- Libraries from other companies in Arke:";
+    const LABEL: &str = "- Libraries from other companies in Routgenie Explorer:";
     if modules.is_empty() {
         return format!("{LABEL} none\n");
     }
@@ -403,7 +403,7 @@ pub(super) fn display_lines(display: &DisplayReport, shown: Option<ShownWindow>)
     out
 }
 
-/// The Environment section's lines about the PC and Arke's run: install, whether folders are
+/// The Environment section's lines about the PC and Routgenie Explorer's run: install, whether folders are
 /// listed the old way, memory, the Windows version, libraries from other companies, the latest
 /// crash, context menu trouble, and the display. `shown` and `native` are the window as GPUI draws it and as the system knows it, read
 /// on the UI thread; `log` is the log (the previous file's lines, then the current file's), left
@@ -423,7 +423,7 @@ pub(super) fn environment_lines(
     format!(
         "{}{}{}{}{}{}{}{}",
         install_line(),
-        listing_line(arke_core::fs::old_listing()),
+        listing_line(routgenie_core::fs::old_listing()),
         memory_line(crate::platform::sys::memory_use()),
         edition_line(edition.as_ref()),
         modules,
@@ -565,33 +565,33 @@ mod tests {
     #[test]
     fn the_exe_path_shows_its_place_and_hides_names() {
         assert_eq!(
-            exe_place(r"C:\Program Files\Arke\arke.exe", &roots()),
+            exe_place(r"C:\Program Files\Routgenie Explorer\routgenie.exe", &roots()),
             (
                 ExePlace::ProgramFiles,
-                r"%ProgramFiles%\Arke\arke.exe".to_owned()
+                r"%ProgramFiles%\Routgenie Explorer\routgenie.exe".to_owned()
             )
         );
         assert_eq!(
-            exe_place(r"c:\program files (x86)\My Tools\arke.exe", &roots()),
+            exe_place(r"c:\program files (x86)\My Tools\routgenie.exe", &roots()),
             (
                 ExePlace::ProgramFiles,
-                r"%ProgramFiles(x86)%\***\arke.exe".to_owned()
+                r"%ProgramFiles(x86)%\***\routgenie.exe".to_owned()
             )
         );
         assert_eq!(
             exe_place(
-                r"C:\Users\alice\AppData\Local\Programs\Arke\arke.exe",
+                r"C:\Users\alice\AppData\Local\Programs\Routgenie Explorer\routgenie.exe",
                 &roots()
             ),
             (
                 ExePlace::LocalAppData,
-                r"%LOCALAPPDATA%\Programs\Arke\arke.exe".to_owned()
+                r"%LOCALAPPDATA%\Programs\Routgenie Explorer\routgenie.exe".to_owned()
             )
         );
         // A verbatim prefix and forward slashes change nothing.
         assert_eq!(
             exe_place(
-                r"\\?\C:/Users/alice/AppData/Local/Programs/Arke/arke.exe",
+                r"\\?\C:/Users/alice/AppData/Local/Programs/Routgenie Explorer/routgenie.exe",
                 &roots()
             )
             .0,
@@ -603,28 +603,28 @@ mod tests {
     #[test]
     fn an_exe_elsewhere_keeps_only_its_drive() {
         assert_eq!(
-            exe_place(r"d:\Tools\alice\arke-0.13.0.exe", &roots()),
+            exe_place(r"d:\Tools\alice\routgenie-0.13.0.exe", &roots()),
             (ExePlace::Other, r"D:\***\***\***.exe".to_owned())
         );
         assert_eq!(
-            exe_place(r"C:\Users\alice\scoop\apps\arke\current\arke.exe", &roots()),
+            exe_place(r"C:\Users\alice\scoop\apps\routgenie\current\routgenie.exe", &roots()),
             (
                 ExePlace::Other,
-                r"C:\Users\***\scoop\apps\arke\current\arke.exe".to_owned()
+                r"C:\Users\***\scoop\apps\routgenie\current\routgenie.exe".to_owned()
             )
         );
         assert_eq!(
-            exe_place(r"\\nas\tools\arke.exe", &roots()),
-            (ExePlace::Other, r"\\<server>\***\arke.exe".to_owned())
+            exe_place(r"\\nas\tools\routgenie.exe", &roots()),
+            (ExePlace::Other, r"\\<server>\***\routgenie.exe".to_owned())
         );
         assert_eq!(
-            exe_place(r"\\?\UNC\nas\tools\arke.exe", &roots()).1,
-            r"\\<server>\***\arke.exe"
+            exe_place(r"\\?\UNC\nas\tools\routgenie.exe", &roots()).1,
+            r"\\<server>\***\routgenie.exe"
         );
         // A root that merely starts the same isn't the root.
         assert_eq!(
-            exe_place(r"C:\Program Files2\arke.exe", &roots()),
-            (ExePlace::Other, r"C:\***\arke.exe".to_owned())
+            exe_place(r"C:\Program Files2\routgenie.exe", &roots()),
+            (ExePlace::Other, r"C:\***\routgenie.exe".to_owned())
         );
     }
 
@@ -654,7 +654,7 @@ mod tests {
     /// Only a PC with the old listing asked for says so.
     #[test]
     fn the_old_listing_is_told_when_it_is_asked_for() {
-        assert!(listing_line(true).contains("ARKE_OLD_LISTING"));
+        assert!(listing_line(true).contains("ROUTGENIE_OLD_LISTING"));
         assert!(listing_line(true).ends_with('\n'));
         assert_eq!(listing_line(false), "");
     }
@@ -751,22 +751,22 @@ mod tests {
         ];
         assert_eq!(
             modules_line(&modules),
-            "- Libraries from other companies in Arke: graphics.dll (Example Graphics Ltd), \
+            "- Libraries from other companies in Routgenie Explorer: graphics.dll (Example Graphics Ltd), \
              hook.dll (publisher unknown)\n"
         );
         assert_eq!(
             modules_line(&[]),
-            "- Libraries from other companies in Arke: none\n"
+            "- Libraries from other companies in Routgenie Explorer: none\n"
         );
     }
 
     /// The latest crash's module, by file name alone: no folder of the user's is named.
     #[test]
     fn the_last_crash_names_its_module_without_folders() {
-        let log = "[t INFO  arke] a\n\
-            [crash] exception 0xC0000005 at 0x1 in module C:\\Users\\bob\\arke.exe+0x10 (thread main)\n\
-            [crash] called from arke.exe+0x2\n\
-            [t INFO  arke] b\n\
+        let log = "[t INFO  routgenie] a\n\
+            [crash] exception 0xC0000005 at 0x1 in module C:\\Users\\bob\\routgenie.exe+0x10 (thread main)\n\
+            [crash] called from routgenie.exe+0x2\n\
+            [t INFO  routgenie] b\n\
             [crash] exception 0xC0000409 at 0x2 in module C:\\Program Files\\Foo\\hook.dll+0x1A2 \
             (thread ui), read of 0x0\n";
         assert_eq!(
@@ -774,7 +774,7 @@ mod tests {
             "- Last crash: hook.dll+0x1A2 (exception 0xC0000409, thread ui)\n"
         );
         assert_eq!(
-            crash_line("[t INFO  arke] nothing\n"),
+            crash_line("[t INFO  routgenie] nothing\n"),
             "- Last crash: none in the log\n"
         );
     }
@@ -782,20 +782,20 @@ mod tests {
     /// Menu reads that were held up, hosts stopped for it and hosts that ended during a command.
     #[test]
     fn context_menu_trouble_is_counted_from_the_log() {
-        let log = "[t INFO  arke] menu host: a menu still not read after 5 s, at filling \"Open with\"; \
+        let log = "[t INFO  routgenie] menu host: a menu still not read after 5 s, at filling \"Open with\"; \
             on its stack: a.dll, b.dll\n\
-            [t INFO  arke] menu host: a menu still not read after 6 s, at the extensions adding \
+            [t INFO  routgenie] menu host: a menu still not read after 6 s, at the extensions adding \
             their items; on its stack: a.dll\n\
-            [t WARN  arke] menu host: no menu 5 s after it got to it; stopped\n\
-            [t WARN  arke] menu host: ended during a command, exit code: 0xc0000005\n\
-            [t INFO  arke] menu host: 120 ms for the menu\n";
+            [t WARN  routgenie] menu host: no menu 5 s after it got to it; stopped\n\
+            [t WARN  routgenie] menu host: ended during a command, exit code: 0xc0000005\n\
+            [t INFO  routgenie] menu host: 120 ms for the menu\n";
         assert_eq!(
             menu_trouble_line(log),
             "- Context menu extensions: 2 stuck reads (on the stack: a.dll 2x, b.dll 1x), \
              1 host stopped after a timeout, 1 host ended during a command\n"
         );
         assert_eq!(
-            menu_trouble_line("[t INFO  arke] x\n"),
+            menu_trouble_line("[t INFO  routgenie] x\n"),
             "- Context menu extensions: no stuck or crashed reads in the log\n"
         );
     }

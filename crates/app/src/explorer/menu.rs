@@ -11,7 +11,7 @@
 //! (`explorer/menu/parts.rs`). Windows submenus that are filled only when opened are filled then
 //! (`explorer/menu/lazy.rs`).
 //!
-//! Extraction runs on a background thread (`arke_core::archive`) with cancellable progress in the
+//! Extraction runs on a background thread (`routgenie_core::archive`) with cancellable progress in the
 //! status bar. The extracted folder is selected when done.
 //!
 //! The parts, in `explorer/menu/`:
@@ -206,9 +206,9 @@ pub(crate) enum MenuCommand {
     CopyToPeer,
     /// Split view: move the selection to the other pane's folder (Alt+M).
     MoveToPeer,
-    /// Use this image as the Arke background.
+    /// Use this image as the Routgenie Explorer background.
     SetBackground,
-    /// Import this `.json` as an Arke settings backup.
+    /// Import this `.json` as an Routgenie Explorer settings backup.
     ImportSettings,
     /// Path bar: copy the address as plain text, without quotes.
     CopyAddress,
@@ -226,7 +226,7 @@ pub(crate) enum MenuCommand {
     /// The photo wall (#289).
     ViewPhotos,
     /// Background menu "Sort by": sort by this column, as the Sort button's flyout does.
-    SortBy(arke_core::SortColumn),
+    SortBy(routgenie_core::SortColumn),
     /// Background menu "Sort by": ascending (`true`) or descending.
     SortDirection(bool),
     /// "Sort by": where folders go in this folder (#309).
@@ -234,7 +234,7 @@ pub(crate) enum MenuCommand {
     /// "Group by": not grouped.
     GroupOff,
     /// "Group by": grouped by this column, or by the sort's (`None`, #402).
-    GroupBy(Option<arke_core::SortColumn>),
+    GroupBy(Option<routgenie_core::SortColumn>),
     /// "Group by": folders as a group of their own, on or off (#995).
     FoldersOwnGroup,
     /// A group's header: collapse every group (#489).
@@ -249,7 +249,7 @@ pub(crate) enum MenuCommand {
     /// Open this folder in a new window.
     OpenInNewWindow,
     /// Windows Properties dialog, opened in the menu process so third-party property sheets stay
-    /// out of Arke.
+    /// out of Routgenie Explorer.
     Properties,
     /// Open with the nth app the user added (see [`open_with_list`]).
     OpenWith(usize),
@@ -336,7 +336,7 @@ pub(crate) fn app_name(exe: &std::path::Path) -> String {
     )
 }
 
-/// Icons for Arke's own commands (every item has one, like the Windows 11 menu), in the menus
+/// Icons for Routgenie Explorer's own commands (every item has one, like the Windows 11 menu), in the menus
 /// outside the file list too.
 pub(crate) const fn glyph_for(command: MenuCommand) -> Option<Icon> {
     use MenuCommand as C;
@@ -384,7 +384,7 @@ pub(crate) const fn glyph_for(command: MenuCommand) -> Option<Icon> {
     })
 }
 
-/// Adds icons to Arke's own items; items read from Windows bring their own.
+/// Adds icons to Routgenie Explorer's own items; items read from Windows bring their own.
 /// A top-row button whose letter an enabled row of the same menu has keeps no letter: the key only
 /// highlights the row (`access_hit`), so underlining it on the button would promise too much.
 fn drop_shadowed_button_keys(entries: &mut [MenuEntry]) {
@@ -500,7 +500,7 @@ pub(crate) struct MenuItem {
     pub(crate) command: MenuCommand,
     pub(crate) enabled: bool,
     icon: Option<MenuIcon>,
-    /// Arke's own icon (`icon` is the one carried by Windows menu items).
+    /// Routgenie Explorer's own icon (`icon` is the one carried by Windows menu items).
     glyph: Option<Icon>,
     checked: bool,
     /// Default command, drawn bold.
@@ -522,15 +522,15 @@ pub(crate) enum MenuEntry {
         access: Option<Access>,
         enabled: bool,
         icon: Option<MenuIcon>,
-        /// Arke's own icon for its own submenus (`icon` is the one Windows gives its submenus).
+        /// Routgenie Explorer's own icon for its own submenus (`icon` is the one Windows gives its submenus).
         glyph: Option<Icon>,
         children: Vec<Self>,
-        /// "Show more options" and the submenus read from Windows inside it; `false` for Arke's
+        /// "Show more options" and the submenus read from Windows inside it; `false` for Routgenie Explorer's
         /// own View and New submenus.
         shell: bool,
         /// A Windows submenu filled only when it is opened (`explorer/menu/lazy.rs`).
         lazy: Option<lazy::LazySubmenu>,
-        /// Arke's own submenus: which entry of Settings › Context menu it is (`view`, `new`).
+        /// Routgenie Explorer's own submenus: which entry of Settings › Context menu it is (`view`, `new`).
         key: Option<&'static str>,
         /// Windows submenus: key used to pin the whole submenu to the main menu (see
         /// [`pin_key`]), as for an item (#88).
@@ -566,7 +566,7 @@ impl MenuEntry {
     /// `session` is set for an item from one extension's menu (read on its own), which runs in
     /// that menu rather than the whole Windows menu.
     fn from_shell_in(entry: ShellMenuEntry, parent: &[&str], session: Option<u64>) -> Self {
-        let icon = |t: Option<arke_core::thumbs::Thumbnail>| {
+        let icon = |t: Option<routgenie_core::thumbs::Thumbnail>| {
             t.and_then(crate::media::to_render_image).map(MenuIcon::new)
         };
         match entry {
@@ -639,7 +639,7 @@ impl MenuEntry {
     }
 }
 
-/// The text of one of Arke's own menu rows, and which `access.*` letter it takes (none for text that
+/// The text of one of Routgenie Explorer's own menu rows, and which `access.*` letter it takes (none for text that
 /// isn't ours to key, like "Loading…" or an app's name).
 pub(crate) struct Label {
     text: SharedString,
@@ -875,7 +875,7 @@ pub(crate) struct ContextMenu {
     /// "More options" ends with the one-time line about its pins; set once it has been shown.
     pin_hint: bool,
     pin_hint_shown: std::cell::Cell<bool>,
-    /// Where the pinned Windows commands are drawn among Arke's rows, before "Show more options"
+    /// Where the pinned Windows commands are drawn among Routgenie Explorer's rows, before "Show more options"
     /// (`windows_menu::PinSpot`): one spot right above it unless the layout places them.
     pin_spots: Vec<windows_menu::PinSpot>,
     /// Single extensions' menus read for pinned commands, by session, while they are held.
@@ -940,7 +940,7 @@ pub(crate) struct ContextMenu {
     pointer_moved: bool,
     /// A submenu of one of the window's own menus, whose first level is drawn there (`side.rs`).
     side: Option<SideMenu>,
-    /// Arke commands whose rows of Windows' are left out although the menu may not have them
+    /// Routgenie Explorer commands whose rows of Windows' are left out although the menu may not have them
     /// itself, as for the ones in `entries` (`side.rs`).
     covers: Vec<MenuCommand>,
     /// A menu of a place outside the file list (`side.rs`): the window runs its rows and keeps its

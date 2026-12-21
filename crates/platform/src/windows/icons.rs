@@ -1,5 +1,5 @@
 //! System icons (for `.exe`, `.lnk`, `.ico` only), icons from icon files and program resources
-//! (folders' custom icons, the default apps' icons on Arke's type icons), and local-disk
+//! (folders' custom icons, the default apps' icons on Routgenie Explorer's type icons), and local-disk
 //! detection.
 //!
 //! Icons come from `IShellItemImageFactory::GetImage(SIIGBF_ICONONLY)`, which skips
@@ -8,7 +8,7 @@
 
 use std::path::{Component, Path, Prefix};
 
-use arke_core::thumbs::{Thumbnail, decode_thumbnail};
+use routgenie_core::thumbs::{Thumbnail, decode_thumbnail};
 use windows::Win32::Foundation::SIZE;
 use windows::Win32::Graphics::Gdi::{
     BI_RGB, BITMAP, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, GetDC, GetDIBits, GetDeviceCaps,
@@ -25,7 +25,7 @@ use windows::core::{Owned, PCWSTR};
 
 use crate::types::CloudThumb;
 use crate::windows::fileops::Com;
-use arke_core::wide;
+use routgenie_core::wide;
 
 /// `GetDriveTypeW` results (WinBase.h).
 const DRIVE_REMOVABLE: u32 = 2;
@@ -102,7 +102,7 @@ pub(crate) fn add_link_arrow(icon: &mut Thumbnail, px: u32) {
     let whole = icon.width.max(icon.height);
     let drawn = if px == 0 { whole } else { px } as f32;
     let scale = system_scale();
-    let share = arke_core::thumbs::link_overlay_side(drawn / scale) * scale / drawn;
+    let share = routgenie_core::thumbs::link_overlay_side(drawn / scale) * scale / drawn;
     let side = (whole as f32 * share).round() as u32;
     if let Some(arrow) = crate::windows::dragimage::link_overlay(side) {
         icon.draw_overlay(&arrow, side);
@@ -165,7 +165,7 @@ pub fn resource_icon(path: &Path, index: i32, px: u32) -> Option<Thumbnail> {
 const APP_LOGO_MAX: u64 = 1024 * 1024;
 
 /// The icon of the app that opens files of type `ext` (lowercase, no dot) by default, about `px`
-/// pixels wide, for the badge on Arke's own type icons (#280). Windows' associations name it
+/// pixels wide, for the badge on Routgenie Explorer's own type icons (#280). Windows' associations name it
 /// (`ASSOCSTR_APPICONREFERENCE`, as Default apps shows the app): a program's icon is read from
 /// its file as data, as [`resource_icon`] does, and a packaged app's from the logo its package
 /// names (`@{…}`). Nothing of the app runs and no file of the type is read. `None` when no app is
@@ -247,7 +247,7 @@ fn association_string(ext: &str, what: windows::Win32::UI::Shell::ASSOCSTR) -> O
 
 /// Windows' thumbnail of a file (for videos: a frame), fitted within `size`. `None` if Windows
 /// has none (no thumbnail provider or codec for it). Loads thumbnail providers, which Windows runs
-/// in its own surrogate process; Arke calls this only in its thumbnail host (`thumb_host.rs`).
+/// in its own surrogate process; Routgenie Explorer calls this only in its thumbnail host (`thumb_host.rs`).
 pub fn video_thumbnail(path: &Path, size: u32) -> Option<Thumbnail> {
     video_thumbnail_why(path, size).ok()
 }
@@ -356,7 +356,7 @@ fn cache_first(
 fn cached_side_wanted(path: &Path, size: u32) -> u32 {
     let video = path.extension().is_some_and(|ext| {
         let ext = ext.to_string_lossy().to_lowercase();
-        arke_core::filetype::kind_for_extension(&ext) == arke_core::filetype::FileKind::Video
+        routgenie_core::filetype::kind_for_extension(&ext) == routgenie_core::filetype::FileKind::Video
     });
     if video { 0 } else { size / 4 * 3 }
 }
@@ -617,7 +617,7 @@ mod tests {
         let dir = std::env::temp_dir();
         // As made for the size, and scaled down and up by Windows.
         for (png, px) in [(false, 48), (true, 48), (false, 32), (true, 96)] {
-            let name = format!("arke-test-icon-{}-{png}-{px}.ico", std::process::id());
+            let name = format!("routgenie-test-icon-{}-{png}-{px}.ico", std::process::id());
             let path = dir.join(name);
             std::fs::write(&path, ico(48, [100, 60, 20, 128], png)).unwrap();
             let icon = resource_icon(&path, 0, px);
@@ -808,7 +808,7 @@ mod tests {
     /// dialog.
     #[test]
     fn an_unregistered_type_has_no_badge() {
-        assert!(super::default_app_icon("arke-test-no-such-type", 16).is_none());
+        assert!(super::default_app_icon("routgenie-test-no-such-type", 16).is_none());
     }
 
     /// On this machine, whatever opens .zip: when it is File Explorer (Windows' own), no badge.

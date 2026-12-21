@@ -7,7 +7,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use arke_core::{SearchHit, SearchResults, SearchService, SearchSort};
+use routgenie_core::{SearchHit, SearchResults, SearchService, SearchSort};
 use gpui::{Context, ScrollStrategy, UniformListScrollHandle};
 
 use super::{Explorer, similar};
@@ -155,9 +155,9 @@ impl Explorer {
     /// when those settings are on) is not in the first level either. While another listing is
     /// on its way (a setting just changed what it holds) there is none, and the index or the
     /// walk gives the first level as before.
-    fn root_listing(&self, root: &Path) -> Option<arke_core::RootListing> {
+    fn root_listing(&self, root: &Path) -> Option<routgenie_core::RootListing> {
         if self.pending.is_some()
-            || self.display.hidden_rules != arke_core::entry::hidden_rules_version()
+            || self.display.hidden_rules != routgenie_core::entry::hidden_rules_version()
         {
             return None;
         }
@@ -203,10 +203,10 @@ impl Explorer {
     /// cursor stays on its hit.
     pub(crate) fn click_search_header(
         &mut self,
-        column: arke_core::SearchColumn,
+        column: routgenie_core::SearchColumn,
         cx: &mut Context<Self>,
     ) {
-        self.search.sort = arke_core::SearchSort::after_click(self.search.sort, column);
+        self.search.sort = routgenie_core::SearchSort::after_click(self.search.sort, column);
         let Some(results) = self.search.results.as_mut() else {
             cx.notify();
             return;
@@ -242,12 +242,12 @@ impl Explorer {
     }
 
     /// Whether the hit (below `root`) was deleted or moved away.
-    fn hit_gone(&self, root: &Path, hit: &arke_core::SearchHit) -> bool {
+    fn hit_gone(&self, root: &Path, hit: &routgenie_core::SearchHit) -> bool {
         let path = root.join(&*hit.rel);
         self.search
             .gone
             .iter()
-            .any(|g| arke_core::path::is_within(&path, g))
+            .any(|g| routgenie_core::path::is_within(&path, g))
     }
 
     /// `results` without hits that were deleted or moved away (see `Search::gone`).
@@ -255,7 +255,7 @@ impl Explorer {
         if self.search.gone.is_empty() {
             return results;
         }
-        let gone = |hit: &arke_core::SearchHit| self.hit_gone(&results.root, hit);
+        let gone = |hit: &routgenie_core::SearchHit| self.hit_gone(&results.root, hit);
         if results.hits.iter().any(|hit| gone(hit)) {
             // The similar ones stay last and counted apart.
             let split = results.hits.len().saturating_sub(results.similar);

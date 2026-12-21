@@ -29,7 +29,7 @@ fn background_menu_new_text_file_and_more_options(cx: &mut TestAppContext) {
             .open
             .as_ref()
             .map(|m| m.labels_at(1))),
-        // No file types registered for "New" in the fake: Folder and Arke's own text document.
+        // No file types registered for "New" in the fake: Folder and Routgenie Explorer's own text document.
         Some(vec![
             t!("menu.new_sub_folder").into_owned(),
             "—".to_owned(),
@@ -68,11 +68,11 @@ fn background_menu_new_text_file_and_more_options(cx: &mut TestAppContext) {
     );
 }
 
-/// Shortcuts to folders open inside Arke; shortcuts to files go to the default app. The menu has
+/// Shortcuts to folders open inside Routgenie Explorer; shortcuts to files go to the default app. The menu has
 /// "Open file location" (select the target in its folder) and "Open with...".
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows shortcuts")]
-fn shortcuts_to_folders_open_inside_arke(cx: &mut TestAppContext) {
+fn shortcuts_to_folders_open_inside_routgenie(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
     fs.insert_dir(r"C:\s", vec![file("app.lnk", 1), file("Work.lnk", 1)]);
     fs.insert_dir(r"C:\target", vec![file("doc.txt", 1)]);
@@ -488,7 +488,7 @@ fn context_menu_items_selection_and_keyboard(cx: &mut TestAppContext) {
     let wanted = vec![PathBuf::from(r"C:\c\a.txt"), PathBuf::from(r"C:\c\b.txt")];
     assert!(shell.system_menus.lock().contains(&wanted));
     let session = view.update(cx, |v, _| shell_state(v)).unwrap().1.unwrap();
-    // The Windows menu is drawn as an Arke menu: arrow keys enter and leave submenus, and the
+    // The Windows menu is drawn as an Routgenie Explorer menu: arrow keys enter and leave submenus, and the
     // choice
     // is sent back to the background.
     let at = |v: &Explorer, level| {

@@ -748,11 +748,11 @@ fn listed(ws: &Entity<Workspace>, cx: &mut VisualTestContext, dir: &str) -> Opti
     })
 }
 
-/// #914: a folder deleted with Arke, with things in it, leaves the tree at once, with what the
+/// #914: a folder deleted with Routgenie Explorer, with things in it, leaves the tree at once, with what the
 /// tree had open under it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
-fn a_folder_deleted_in_arke_leaves_the_tree(cx: &mut TestAppContext) {
+fn a_folder_deleted_in_routgenie_leaves_the_tree(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
     let view = ws.update(cx, |ws, _| ws.active_view().clone());
     open_work_and_reports(&ws, cx);
@@ -775,7 +775,7 @@ fn a_folder_deleted_in_arke_leaves_the_tree(cx: &mut TestAppContext) {
 /// reports it, the new one in its place in the order.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
-fn folders_made_and_deleted_outside_arke_follow_in_the_tree(cx: &mut TestAppContext) {
+fn folders_made_and_deleted_outside_routgenie_follow_in_the_tree(cx: &mut TestAppContext) {
     let fs = fs();
     let (ws, cx) = window_at(cx, Arc::clone(&fs), r"C:\work");
     open_work_and_reports(&ws, cx);
@@ -811,7 +811,7 @@ fn a_rescan_reads_the_folder_in_the_tree_again(cx: &mut TestAppContext) {
     open_work_and_reports(&ws, cx);
 
     fs.remove_dir(Path::new(r"C:\work\reports"));
-    fs.emit(Path::new(r"C:\work"), &arke_core::fs::WatchEvent::Rescan);
+    fs.emit(Path::new(r"C:\work"), &routgenie_core::fs::WatchEvent::Rescan);
     settle(cx, "reports leaves the tree", |cx| !shows(cx, "reports"));
     assert_eq!(listed(&ws, cx, r"C:\work"), Some(Vec::new()));
 }

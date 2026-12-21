@@ -15,9 +15,9 @@ use std::sync::LazyLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use arke_core::loader::Loader;
-use arke_core::once::Seen;
-use arke_core::thumb_cache::ThumbKey;
+use routgenie_core::loader::Loader;
+use routgenie_core::once::Seen;
+use routgenie_core::thumb_cache::ThumbKey;
 use parking_lot::Mutex;
 
 use super::{MediaEvent, MediaKey, thumb_cache};
@@ -80,7 +80,7 @@ pub(super) fn loader(services: &Services, tx: &flume::Sender<MediaEvent>) -> Loa
             whole
         });
         let answer = match asked {
-            // It was in Arke's own cache.
+            // It was in Routgenie Explorer's own cache.
             None => CloudThumb::from(cached),
             Some(Ok(answer)) => answer,
             Some(Err(_)) => {

@@ -1,8 +1,8 @@
-//! Arke's optional background service `arke-indexd`, plus the parts Arke itself uses (protocol,
+//! Routgenie Explorer's optional background service `routgenie-indexd`, plus the parts Routgenie Explorer itself uses (protocol,
 //! client).
 //!
 //! The service also lives here, entered through [`cli::run`]: release builds run it as
-//! `arke --indexd <command>`, and development can use the standalone `arke-indexd`.
+//! `routgenie --indexd <command>`, and development can use the standalone `routgenie-indexd`.
 //!
 //! - Windows: reads the NTFS USN journal and MFT; a demand-started system service, reached over
 //!   a named pipe.

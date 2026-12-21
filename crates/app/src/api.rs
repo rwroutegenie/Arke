@@ -1,12 +1,12 @@
 //! The integration API: one JSON interface for launchers and scripts (ALTRun, Listary, AutoHotkey,
-//! PowerShell) to read what Arke shows and ask it to open a folder or run a command. The format is
-//! documented in `docs/integration.md`; Arke has no code for any single tool.
+//! PowerShell) to read what Routgenie Explorer shows and ask it to open a folder or run a command. The format is
+//! documented in `docs/integration.md`; Routgenie Explorer has no code for any single tool.
 //!
 //! Two channels carry the same JSON:
-//! - A message sent to one of Arke's windows (Windows: `WM_COPYDATA` to an `ArkeWindow`, see
+//! - A message sent to one of Routgenie Explorer's windows (Windows: `WM_COPYDATA` to an `RoutgenieWindow`, see
 //!   `platform::sys::serve_window_requests`). It is answered inside the window procedure, where
 //!   GPUI may be in the middle of anything.
-//! - `arke.exe --api <json>`, through the single instance pipe (`instance.rs`), answered on the
+//! - `routgenie.exe --api <json>`, through the single instance pipe (`instance.rs`), answered on the
 //!   pipe thread.
 //!
 //! Neither may touch GPUI, so both answer from a snapshot each window keeps fresh as it renders
@@ -21,18 +21,18 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use arke_core::archive_path::in_archive;
-use arke_core::site::{Site, off_disk, site_of};
+use routgenie_core::archive_path::in_archive;
+use routgenie_core::site::{Site, off_disk, site_of};
 use parking_lot::Mutex;
 use serde_json::{Map, Value, json};
 
 use crate::explorer::Explorer;
 use crate::explorer::scope::Scope;
 
-/// `arke.exe --api <json>`.
+/// `routgenie.exe --api <json>`.
 pub(crate) const ARG: &str = "--api";
 
-/// The request given as `arke.exe --api <json>`: the parsed argument `arg`, or, when that isn't
+/// The request given as `routgenie.exe --api <json>`: the parsed argument `arg`, or, when that isn't
 /// JSON, what follows `--api` on the raw command line `raw` (`GetCommandLineW`).
 pub(crate) fn command_line_request(arg: &str, raw: &str) -> String {
     if serde_json::from_str::<serde_json::Value>(arg).is_ok() {
@@ -61,7 +61,7 @@ pub(crate) fn command_line_request(arg: &str, raw: &str) -> String {
     }
 }
 
-/// A request piped to `arke.exe --api -` as text: UTF-8 with or without a byte order mark, or
+/// A request piped to `routgenie.exe --api -` as text: UTF-8 with or without a byte order mark, or
 /// UTF-16 with one (PowerShell pipes what its `$OutputEncoding` says, which varies).
 pub(crate) fn stdin_text(bytes: &[u8]) -> String {
     let utf16 = |bytes: &[u8], little: bool| {
@@ -116,12 +116,12 @@ pub(crate) enum Request {
     },
     /// A search of the whole computer's index, as the This PC search runs it
     Search {
-        /// Arke's own search syntax (`report ext:pdf`)
+        /// Routgenie Explorer's own search syntax (`report ext:pdf`)
         query: String,
         /// Most hits to return, 1 to [`MAX_SEARCH_LIMIT`]
         limit: usize,
     },
-    /// Tests only, and only with `ARKE_TEST_COMMANDS` set: every window draws again from nothing
+    /// Tests only, and only with `ROUTGENIE_TEST_COMMANDS` set: every window draws again from nothing
     /// (`fresh_redraw.rs`). Not in `docs/integration.md`.
     FreshRedraw,
 }
@@ -131,7 +131,7 @@ const DEFAULT_SEARCH_LIMIT: usize = 50;
 /// The most hits one `search` returns; a larger `limit` is cut to this.
 const MAX_SEARCH_LIMIT: usize = 1_000;
 /// How long a `search` may take before it is answered as `unavailable`. Shorter than the
-/// command line's wait for Arke's reply ([`crate::instance::CLIENT_TIMEOUT`]).
+/// command line's wait for Routgenie Explorer's reply ([`crate::instance::CLIENT_TIMEOUT`]).
 const SEARCH_TIMEOUT: Duration = Duration::from_millis(2_000);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -146,7 +146,7 @@ pub(crate) enum ErrorCode {
     NotAllowed,
     /// `open` of a path that doesn't exist
     NotFound,
-    /// `arke.exe --api`: Arke is running but didn't answer in time, or isn't running for a
+    /// `routgenie.exe --api`: Routgenie Explorer is running but didn't answer in time, or isn't running for a
     /// request that needs it (`search`); `search`: the computer index is off or not built yet
     Unavailable,
 }
@@ -304,7 +304,7 @@ fn parse_open(object: &Map<String, Value>) -> Result<Request, ApiError> {
     })
 }
 
-/// A request as JSON again, to pass on to the resident Arke.
+/// A request as JSON again, to pass on to the resident Routgenie Explorer.
 pub(crate) fn encode_request(request: &Request) -> String {
     let value = match request {
         Request::State { selection: true } => json!({ "v": VERSION, "cmd": "state" }),
@@ -337,7 +337,7 @@ pub(crate) fn encode_request(request: &Request) -> String {
 }
 
 /// A request from the command line with its relative path made absolute: it means the folder the
-/// command runs in, not the resident Arke's.
+/// command runs in, not the resident Routgenie Explorer's.
 pub(crate) fn absolute(request: Request) -> Request {
     match request {
         Request::Open {
@@ -370,7 +370,7 @@ fn ok_json() -> Value {
     json!({ "v": VERSION, "ok": true })
 }
 
-/// Whether a reply is an error reply (`arke.exe --api` exits with 1 then).
+/// Whether a reply is an error reply (`routgenie.exe --api` exits with 1 then).
 pub(crate) fn is_error(reply: &[u8]) -> bool {
     serde_json::from_slice::<Value>(reply)
         .ok()
@@ -556,11 +556,11 @@ fn respond(
         Request::FreshRedraw => Ok((ok_json(), Some(Action::FreshRedraw))),
         Request::Search { query, limit } => {
             // A `WM_COPYDATA` is answered in the window procedure, on the UI thread, which a
-            // query must never hold: only the pipe (`arke.exe --api`) searches.
+            // query must never hold: only the pipe (`routgenie.exe --api`) searches.
             if matches!(target, Target::Window(_)) {
                 return Err(ApiError::new(
                     ErrorCode::Unavailable,
-                    "search is not answered over WM_COPYDATA, use arke.exe --api or its pipe",
+                    "search is not answered over WM_COPYDATA, use routgenie.exe --api or its pipe",
                 ));
             }
             Ok((search_json(&env.search(&query, limit)?), None))
@@ -676,7 +676,7 @@ impl Env for Live {
     }
 }
 
-/// No Arke is running (`arke.exe --api` answering by itself): no windows.
+/// No Routgenie Explorer is running (`routgenie.exe --api` answering by itself): no windows.
 pub(crate) struct NotRunning;
 
 impl Env for NotRunning {
@@ -689,8 +689,8 @@ impl Env for NotRunning {
     }
 
     fn search(&self, _: &str, _: usize) -> Result<Vec<Hit>, ApiError> {
-        // The computer index lives in a running Arke (and `arke.exe --api` never reads it).
-        Err(ApiError::new(ErrorCode::Unavailable, "Arke is not running"))
+        // The computer index lives in a running Routgenie Explorer (and `routgenie.exe --api` never reads it).
+        Err(ApiError::new(ErrorCode::Unavailable, "Routgenie Explorer is not running"))
     }
 }
 
@@ -700,7 +700,7 @@ pub(crate) fn serve(request: &[u8], target: Target, queue: &flume::Sender<Action
     if let Some(action) = answer.action
         && queue.send(action).is_err()
     {
-        return error_reply(&ApiError::new(ErrorCode::Unavailable, "Arke is quitting"));
+        return error_reply(&ApiError::new(ErrorCode::Unavailable, "Routgenie Explorer is quitting"));
     }
     answer.reply
 }
@@ -717,7 +717,7 @@ pub(crate) fn probe(path: &Path) -> Probe {
         .name("api-probe".into())
         .spawn(move || {
             // `C:\docs\pack.zip\`: the archive as a folder, where `C:\docs\pack.zip` is the file.
-            let as_folder = arke_core::path::ends_with_separator(&owned);
+            let as_folder = routgenie_core::path::ends_with_separator(&owned);
             let place = || crate::explorer::enter::place_through(&owned).map(Probe::Archive);
             let found = match std::fs::metadata(&owned) {
                 Ok(meta) if meta.is_dir() => Probe::Folder,
@@ -1171,18 +1171,18 @@ mod tests {
         let json = r#"{"v":1,"cmd":"state"}"#;
         assert_eq!(command_line_request(json, "ignored"), json);
         // Windows PowerShell 5.1: the quotes are gone from the argument, not from the line.
-        let raw = r#""C:\Program Files\Arke\arke.exe" --api {"v":1,"cmd":"state"}"#;
+        let raw = r#""C:\Program Files\Routgenie Explorer\routgenie.exe" --api {"v":1,"cmd":"state"}"#;
         assert_eq!(command_line_request("{v:1,cmd:state}", raw), json);
         // ... and with a space in it, the whole request is wrapped in one more pair.
         let open = r#"{"v":1,"cmd":"open","path":"S:\\Studio\\Client work","new_tab":true}"#;
-        let raw = format!(r#"arke.exe --api "{open}""#);
+        let raw = format!(r#"routgenie.exe --api "{open}""#);
         assert_eq!(command_line_request("{v:1,cmd:open,path:S:", &raw), open);
         // Not JSON either way: the argument as given, for the bad_request reply.
         assert_eq!(
-            command_line_request("state", "arke.exe --api state"),
+            command_line_request("state", "routgenie.exe --api state"),
             "state"
         );
-        assert_eq!(command_line_request("", "arke.exe --api"), "");
+        assert_eq!(command_line_request("", "routgenie.exe --api"), "");
     }
 
     #[test]
@@ -1477,7 +1477,7 @@ mod tests {
     }
 
     #[test]
-    fn no_arke_running_has_no_windows() {
+    fn no_routgenie_running_has_no_windows() {
         let answer = answer(br#"{"v":1,"cmd":"state"}"#, Target::LastUsed, &NotRunning);
         assert_eq!(
             serde_json::from_slice::<Value>(&answer.reply).unwrap(),
@@ -1753,7 +1753,7 @@ mod tests {
             assert_eq!(value["error"]["code"], "unavailable");
             assert_eq!(value["error"]["message"], why);
         }
-        // `arke.exe --api` with no Arke running: there is no index to ask.
+        // `routgenie.exe --api` with no Routgenie Explorer running: there is no index to ask.
         let answer = answer(
             br#"{"v":1,"cmd":"search","query":"x"}"#,
             Target::LastUsed,
@@ -1768,7 +1768,7 @@ mod tests {
     fn existing_and_missing_paths_probe() {
         let here = std::env::current_dir().unwrap();
         assert_eq!(probe(&here), Probe::Folder);
-        assert_eq!(probe(&here.join("arke-api-no-such-thing")), Probe::Missing);
+        assert_eq!(probe(&here.join("routgenie-api-no-such-thing")), Probe::Missing);
         assert_eq!(probe(Path::new("sftp://host/x")), Probe::Unknown);
     }
 
@@ -1781,7 +1781,7 @@ mod tests {
         std::fs::write(&file, b"PK").unwrap();
         assert_eq!(probe(&file), Probe::File);
         let place = |inner| {
-            let place = arke_core::archive_path::ArchivePath::new(&file, inner);
+            let place = routgenie_core::archive_path::ArchivePath::new(&file, inner);
             Probe::Archive(place.unwrap().to_path())
         };
         assert_eq!(probe(&file.join("in").join("b")), place("in/b"));

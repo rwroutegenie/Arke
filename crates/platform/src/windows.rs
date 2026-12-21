@@ -67,7 +67,7 @@ use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use arke_core::wide;
+use routgenie_core::wide;
 use windows::Win32::Globalization::{
     GetUserDefaultLocaleName, GetUserDefaultUILanguage, LCIDToLocaleName,
 };
@@ -180,7 +180,7 @@ pub fn run_elevated(exe: &Path, args: &str) -> Result<u32, ElevateError> {
     use windows::Win32::UI::Shell::SEE_MASK_NOCLOSEPROCESS;
     use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;
     use windows::core::Owned;
-    debug_assert!(!arke_core::fs::is_ui_thread());
+    debug_assert!(!routgenie_core::fs::is_ui_thread());
     let verb = wide("runas");
     let file = wide(exe.as_os_str());
     let params = wide(args);
@@ -239,7 +239,7 @@ pub fn animations_enabled() -> bool {
 /// Whether Windows moves the pointer to a dialog's default button as it opens (Control Panel >
 /// Mouse > Pointer Options > "Automatically move pointer to the default button in a dialog box";
 /// `SPI_GETSNAPTODEFBUTTON`). Off if the query fails. Reads one system parameter, fine on the UI
-/// thread; ask it each time, the user can change it while Arke runs.
+/// thread; ask it each time, the user can change it while Routgenie Explorer runs.
 pub fn snap_to_default_button() -> bool {
     use windows::Win32::UI::WindowsAndMessaging::{
         SPI_GETSNAPTODEFBUTTON, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SystemParametersInfoW,
@@ -335,7 +335,7 @@ pub fn set_dark_frame(window: WindowRef, dark: bool) {
     use windows::Win32::Graphics::Dwm::{DWMWA_USE_IMMERSIVE_DARK_MODE, DwmSetWindowAttribute};
     let hwnd = window.raw();
     let value = windows::core::BOOL::from(dark);
-    // SAFETY: hwnd is Arke's own live window; value is valid and correctly sized for the call.
+    // SAFETY: hwnd is Routgenie Explorer's own live window; value is valid and correctly sized for the call.
     let set = unsafe {
         DwmSetWindowAttribute(
             HWND(hwnd as *mut _),
@@ -367,8 +367,8 @@ pub fn windows_version() -> Option<(u32, u32, u32)> {
 
 /// The HTTP transport WebDAV uses: WinHTTP. `None` when it can't be had (logged): without
 /// winhttp.dll (a stripped Windows) opening it would be a failed delayed load.
-pub fn webdav_transport() -> Option<Arc<dyn arke_remote::dav::Transport>> {
-    match dll::system_dll("winhttp.dll").then(arke_remote::http::WinHttp::new) {
+pub fn webdav_transport() -> Option<Arc<dyn routgenie_remote::dav::Transport>> {
+    match dll::system_dll("winhttp.dll").then(routgenie_remote::http::WinHttp::new) {
         Some(Ok(http)) => Some(Arc::new(http)),
         Some(Err(err)) => {
             log::error!("WinHTTP unavailable, WebDAV disabled: {err}");
@@ -431,10 +431,10 @@ pub fn raw_command_line() -> String {
     unsafe { line.to_string() }.unwrap_or_default()
 }
 
-/// The class of Arke's normal windows (`third_party/gpui-pre-windows`).
-const WINDOW_CLASS: &str = "ArkeWindow";
+/// The class of Routgenie Explorer's normal windows (`third_party/gpui-pre-windows`).
+const WINDOW_CLASS: &str = "RoutgenieWindow";
 
-/// This process's `ArkeWindow`s (their HWNDs), front to back.
+/// This process's `RoutgenieWindow`s (their HWNDs), front to back.
 pub fn windows_front_to_back() -> Vec<isize> {
     use windows::Win32::Foundation::{HWND, LPARAM};
     use windows::Win32::UI::WindowsAndMessaging::{
@@ -496,17 +496,17 @@ pub fn supports_mica() -> bool {
     status.is_ok() && info.dwMajorVersion >= 10 && info.dwBuildNumber >= 22000
 }
 
-/// UI language: `ARKE_LANG` wins, otherwise Windows' display language, as one of the languages of
-/// `arke_lang` (`locale::display_locale_for`), English for any other.
+/// UI language: `ROUTGENIE_LANG` wins, otherwise Windows' display language, as one of the languages of
+/// `routgenie_lang` (`locale::display_locale_for`), English for any other.
 pub fn ui_locale() -> String {
-    if let Ok(lang) = std::env::var("ARKE_LANG") {
+    if let Ok(lang) = std::env::var("ROUTGENIE_LANG") {
         return lang;
     }
     system_locale().to_owned()
 }
 
-/// The language Windows itself is shown in, or English when Arke has no translation for it,
-/// ignoring `ARKE_LANG` and the Language setting. Not the regional format: an English Windows with
+/// The language Windows itself is shown in, or English when Routgenie Explorer has no translation for it,
+/// ignoring `ROUTGENIE_LANG` and the Language setting. Not the regional format: an English Windows with
 /// German dates is English (#1076).
 pub(crate) fn system_locale() -> &'static str {
     system_display_locale().unwrap_or("en")
@@ -523,8 +523,8 @@ pub fn user_locale_name() -> String {
         .map_or_default(|n| String::from_utf16_lossy(&buf[..n - 1]))
 }
 
-/// The language Windows shows its own texts in (File Explorer's type names), as one of Arke's
-/// locales; `None` when Arke has no translation for it. Not the regional format
+/// The language Windows shows its own texts in (File Explorer's type names), as one of Routgenie Explorer's
+/// locales; `None` when Routgenie Explorer has no translation for it. Not the regional format
 /// ([`user_locale_name`]).
 pub fn system_display_locale() -> Option<&'static str> {
     let mut buf = [0u16; 85];
@@ -640,7 +640,7 @@ pub fn network_drive_roots() -> Vec<PathBuf> {
 /// Whether a path is on the network (`\\server\share\…` or a mapped drive). Uses the path and the
 /// drive type Windows records, no network access.
 pub fn is_network_path(path: &Path) -> bool {
-    arke_core::path::is_network_with(path, |letter| {
+    routgenie_core::path::is_network_with(path, |letter| {
         let root = format!("{letter}:\\");
         let w = wide(&root);
         // SAFETY: w is a NUL-terminated "X:\" wide string; reads the recorded drive type only.

@@ -1,10 +1,10 @@
-//! Arke's side on Linux: connects to the service's socket and implements
-//! [`arke_core::journal::Journal`].
+//! Routgenie Explorer's side on Linux: connects to the service's socket and implements
+//! [`routgenie_core::journal::Journal`].
 //!
-//! - Not installed, or not running: no position, so Arke watches folders itself.
+//! - Not installed, or not running: no position, so Routgenie Explorer watches folders itself.
 //! - Checks that root is at the other end: only root can make the socket where it is, but a
 //!   service that isn't running leaves its folder for systemd to remove.
-//! - Every step has a timeout: a stuck service only stops live updates, it never hangs Arke.
+//! - Every step has a timeout: a stuck service only stops live updates, it never hangs Routgenie Explorer.
 
 use std::io;
 use std::os::unix::net::UnixStream;
@@ -13,7 +13,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use arke_core::journal::{Cursor, Journal, JournalCallback, JournalEvent};
+use routgenie_core::journal::{Cursor, Journal, JournalCallback, JournalEvent};
 
 use super::privacy;
 use crate::proto::{self, Reply, Request, SOCKET_PATH, VERSION};
@@ -27,13 +27,13 @@ pub fn installed() -> bool {
     Path::new(super::install::UNIT_PATH).exists()
 }
 
-/// Whether the system's configuration, not Arke, says whether the service runs: on NixOS, whose
-/// `/etc` is built from that configuration, `programs.arke.searchService` of Arke's flake.
+/// Whether the system's configuration, not Routgenie Explorer, says whether the service runs: on NixOS, whose
+/// `/etc` is built from that configuration, `programs.routgenie.searchService` of Routgenie Explorer's flake.
 pub fn from_config() -> bool {
     super::install::nixos()
 }
 
-/// The running service's version, which it writes down as it starts: Arke compares it with its
+/// The running service's version, which it writes down as it starts: Routgenie Explorer compares it with its
 /// own. `None` when it never ran.
 pub fn installed_version() -> Option<String> {
     let text = std::fs::read_to_string(Path::new(super::STATE_DIR).join("version")).ok()?;
@@ -41,9 +41,9 @@ pub fn installed_version() -> Option<String> {
     (!version.is_empty()).then(|| version.to_string())
 }
 
-/// Whose home folders the service lists without contents: none, as it lists nothing (Arke walks
+/// Whose home folders the service lists without contents: none, as it lists nothing (Routgenie Explorer walks
 /// the disks itself), and it hides changes in folders the user can't list.
-pub fn profiles() -> Option<arke_core::dirsize::Profiles> {
+pub fn profiles() -> Option<routgenie_core::dirsize::Profiles> {
     None
 }
 
@@ -60,10 +60,10 @@ impl Default for ServiceJournal {
 }
 
 impl ServiceJournal {
-    /// The installed service's (in development, `ARKE_INDEXD_SOCKET`'s).
+    /// The installed service's (in development, `ROUTGENIE_INDEXD_SOCKET`'s).
     pub fn new() -> Self {
         let custom = cfg!(debug_assertions)
-            .then(|| std::env::var_os("ARKE_INDEXD_SOCKET"))
+            .then(|| std::env::var_os("ROUTGENIE_INDEXD_SOCKET"))
             .flatten();
         Self {
             socket: custom.map_or_else(|| PathBuf::from(SOCKET_PATH), PathBuf::from),
@@ -155,7 +155,7 @@ impl Journal for ServiceJournal {
             stopped: Arc::clone(&stopped),
         };
         std::thread::Builder::new()
-            .name("arke-indexd-follow".into())
+            .name("routgenie-indexd-follow".into())
             .spawn(move || {
                 loop {
                     let reply = receive(&mut stream);

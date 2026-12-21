@@ -20,7 +20,7 @@ use std::collections::HashMap;
 use std::mem::ManuallyDrop;
 use std::time::Duration;
 
-use arke_core::wide;
+use routgenie_core::wide;
 use windows::Win32::Devices::PortableDevices::{
     IPortableDeviceKeyCollection,
     IPortableDevicePropVariantCollection as IPortableDeviceCollection, IPortableDeviceProperties,

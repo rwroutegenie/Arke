@@ -3,10 +3,10 @@
 //!
 //! - Channels: stable sees stable only; RC sees RC and stable; nightly sees everything. Versions
 //!   compare by SemVer (`0.2.0-nightly.20261110` < `0.2.0-rc.1` < `0.2.0`).
-//! - Downloads go to `%LOCALAPPDATA%\Arke\updates` and are installed only with a valid signature
-//!   from Arke's update key (`update_sig.rs`); the notes shown about an update are signed too.
-//! - Swap: a running exe can be renamed on Windows, so `arke.exe` -> `arke.exe.old` and the new one
-//!   becomes `arke.exe`, rolled back on failure. Then start the new one
+//! - Downloads go to `%LOCALAPPDATA%\Routgenie Explorer\updates` and are installed only with a valid signature
+//!   from Routgenie Explorer's update key (`update_sig.rs`); the notes shown about an update are signed too.
+//! - Swap: a running exe can be renamed on Windows, so `routgenie.exe` -> `routgenie.exe.old` and the new one
+//!   becomes `routgenie.exe`, rolled back on failure. Then start the new one
 //!   (`--after-update <old pid>`, which waits for this process to exit before taking over
 //!   residency) and exit; `.old` is deleted on next start.
 //! - Linux: the release has a tarball per architecture (`packaging/linux/bundle.sh`); the program
@@ -125,7 +125,7 @@ pub(crate) enum UpdateError {
     /// The download does not match its published SHA-256.
     #[error("{}", t!("update.bad_hash"))]
     BadHash,
-    /// The download has no signature from Arke's update key, or one for another file or version
+    /// The download has no signature from Routgenie Explorer's update key, or one for another file or version
     /// (`update_sig.rs`): not installed.
     #[error("{}", t!("update.bad_signature"))]
     BadSignature,
@@ -154,7 +154,7 @@ pub(crate) struct Release {
     pub(crate) page: String,
 }
 
-/// Suffix of this build's release asset: `arke-<version>.exe` is x64, `arke-<version>-arm64.exe`
+/// Suffix of this build's release asset: `routgenie-<version>.exe` is x64, `routgenie-<version>-arm64.exe`
 /// is ARM64 (the names `cargo xtask build` gives them).
 pub(crate) const ARCH_SUFFIX: &str = if cfg!(target_arch = "aarch64") {
     "-arm64"
@@ -163,19 +163,19 @@ pub(crate) const ARCH_SUFFIX: &str = if cfg!(target_arch = "aarch64") {
 };
 
 /// Whether `name` is the release asset for `version` that ends in `suffix` (what follows
-/// `arke-<version>`: `.exe`, `-arm64-setup.exe`, `-linux-x86_64.tar.gz`, see [`asset_suffix`]).
+/// `routgenie-<version>`: `.exe`, `-arm64-setup.exe`, `-linux-x86_64.tar.gz`, see [`asset_suffix`]).
 fn is_exe_for(name: &str, version: &str, suffix: &str) -> bool {
-    name.eq_ignore_ascii_case(&format!("arke-{version}{suffix}"))
+    name.eq_ignore_ascii_case(&format!("routgenie-{version}{suffix}"))
 }
 
 /// The end of a Linux release tarball's name; the program in it is [`TARBALL_PROGRAM`].
 const TARBALL_EXTENSION: &str = ".tar.gz";
 
 /// The program inside a release tarball (`packaging/linux/bundle.sh` lays it out).
-const TARBALL_PROGRAM: &str = "arke.app/bin/arke";
+const TARBALL_PROGRAM: &str = "routgenie.app/bin/routgenie";
 
 /// The video host inside a release tarball, which goes beside the program (`video_host.rs`).
-const TARBALL_VIDEO_HOST: &str = "arke.app/bin/arke-video-host";
+const TARBALL_VIDEO_HOST: &str = "routgenie.app/bin/routgenie-video-host";
 
 /// Whether a downloaded update is a release tarball rather than the program itself.
 pub(crate) fn is_tarball(path: &Path) -> bool {
@@ -183,8 +183,8 @@ pub(crate) fn is_tarball(path: &Path) -> bool {
         .is_some_and(|name| name.to_string_lossy().ends_with(TARBALL_EXTENSION))
 }
 
-/// Added to the asset name for the installer (`installer/arke.iss`): `arke-<version>-setup.exe`,
-/// `arke-<version>-arm64-setup.exe`.
+/// Added to the asset name for the installer (`installer/routgenie.iss`): `routgenie-<version>-setup.exe`,
+/// `routgenie-<version>-arm64-setup.exe`.
 const SETUP_SUFFIX: &str = "-setup";
 
 /// Pick from the GitHub releases list the newest one visible on this channel, newer than `current`,
@@ -296,9 +296,9 @@ pub(crate) fn check(channel: Channel) -> Result<Option<Release>, UpdateError> {
     Ok(found.map(|release| with_signed_notes(release, repo)))
 }
 
-/// Release asset name of the notes Arke shows about `version` (`cargo xtask publish` signs it).
+/// Release asset name of the notes Routgenie Explorer shows about `version` (`cargo xtask publish` signs it).
 fn notes_asset(version: &str) -> String {
-    format!("arke-{version}-notes.md")
+    format!("routgenie-{version}-notes.md")
 }
 
 /// `release` with the notes from the signed notes file instead of the release's text, which
@@ -391,7 +391,7 @@ fn pick_from_feed_for(
             continue;
         }
         let number = tag.strip_prefix('v').unwrap_or(tag);
-        let exe_name = format!("arke-{number}{suffix}");
+        let exe_name = format!("routgenie-{number}{suffix}");
         let exe_url = format!("https://github.com/{repo}/releases/download/{tag}/{exe_name}");
         let content = entry
             .split_once("<content type=\"html\">")
@@ -486,8 +486,8 @@ fn asset_extension(name: &str) -> &'static str {
     }
 }
 
-/// Where `target` downloads to until it is complete: `arke-0.5.0.part` for `arke-0.5.0.exe`,
-/// `arke-0.5.0-linux-x86_64.part` for `arke-0.5.0-linux-x86_64.tar.gz`.
+/// Where `target` downloads to until it is complete: `routgenie-0.5.0.part` for `routgenie-0.5.0.exe`,
+/// `routgenie-0.5.0-linux-x86_64.part` for `routgenie-0.5.0-linux-x86_64.tar.gz`.
 fn part_path(target: &Path) -> PathBuf {
     let name = target
         .file_name()
@@ -548,7 +548,7 @@ pub(crate) fn download_to(
                 })?;
             }
         }
-        // Nothing is installed without Arke's signature for this very file and version.
+        // Nothing is installed without Routgenie Explorer's signature for this very file and version.
         let signature = if direct {
             signature_direct(&release.sig_url)?
         } else {
@@ -577,7 +577,7 @@ pub(crate) fn download_to(
             .next()
             .unwrap_or_default()
             .to_lowercase();
-        let actual = arke_core::format::hex(&Sha256::digest(&bytes));
+        let actual = routgenie_core::format::hex(&Sha256::digest(&bytes));
         if actual != expected {
             let _ = std::fs::remove_file(&part);
             return Err(UpdateError::BadHash);
@@ -611,7 +611,7 @@ pub(crate) struct Checked {
 }
 
 /// Checks the download `file` against the signature kept with it, right before it goes in or runs
-/// (and at startup, for one kept from before), as when it was downloaded: Arke's own, for the
+/// (and at startup, for one kept from before), as when it was downloaded: Routgenie Explorer's own, for the
 /// version its name says. A file that doesn't pass is deleted. Reads the whole file: background
 /// thread.
 pub(crate) fn check_download(file: &Path) -> Result<Checked, UpdateError> {
@@ -663,8 +663,8 @@ fn open_held(file: &Path) -> std::io::Result<std::fs::File> {
     options.open(file)
 }
 
-/// Replace the running exe (background thread): `arke.exe` -> `arke.exe.old`, the new one becomes
-/// `arke.exe`. Returns the new exe's path.
+/// Replace the running exe (background thread): `routgenie.exe` -> `routgenie.exe.old`, the new one becomes
+/// `routgenie.exe`. Returns the new exe's path.
 pub(crate) fn install(new_exe: &Path) -> Result<PathBuf, UpdateError> {
     // The installer replaces the exe itself when it runs (`restart`), checked then.
     if is_setup(new_exe) {
@@ -687,7 +687,7 @@ pub(crate) fn put_in(new_exe: &Path) -> Result<PathBuf, UpdateError> {
 
 /// Puts `new_exe` where `exe` is, keeping the old one as `.old`. The slow copy goes to a file next
 /// to it first, so what's left between the two renames is a moment, not the copy: this also runs
-/// while Windows shuts down, which may end Arke at any point. A release tarball gives its program
+/// while Windows shuts down, which may end Routgenie Explorer at any point. A release tarball gives its program
 /// ([`TARBALL_PROGRAM`]) and the video host beside it ([`TARBALL_VIDEO_HOST`]); the rest of it
 /// (icons, menu entry, license texts) is install.sh's.
 fn swap_in(new_exe: &Path, exe: &Path) -> Result<(), UpdateError> {
@@ -725,8 +725,8 @@ fn swap_in(new_exe: &Path, exe: &Path) -> Result<(), UpdateError> {
 /// the same protocol. A host running meanwhile keeps the file it started from. A tarball without
 /// one leaves things as they are, and a failure costs only videos (logged).
 fn swap_in_video_host(tarball: &Path, exe: &Path) {
-    let host = exe.with_file_name("arke-video-host");
-    let staged = exe.with_file_name("arke-video-host.new");
+    let host = exe.with_file_name("routgenie-video-host");
+    let staged = exe.with_file_name("routgenie-video-host.new");
     let placed = extract_program(tarball, TARBALL_VIDEO_HOST, &staged)
         .and_then(|()| std::fs::rename(&staged, &host));
     match placed {
@@ -743,7 +743,7 @@ fn extract_program(tarball: &Path, member: &str, to: &Path) -> std::io::Result<(
     let mut archive = tar::Archive::new(flate2::read::GzDecoder::new(file));
     for entry in archive.entries()? {
         let mut entry = entry?;
-        // `tar` run as `tar -C dir -czf x .` names it `./arke.app/bin/arke`.
+        // `tar` run as `tar -C dir -czf x .` names it `./routgenie.app/bin/routgenie`.
         let is_program = entry.header().entry_type().is_file()
             && entry
                 .path()?
@@ -793,7 +793,7 @@ fn free_old(old: &Path) {
 }
 
 /// Deletes what earlier updates left of the program `exe`: `.old` and what [`free_old`] moved
-/// aside, and `.kept` by the installer (`installer/arke.iss`). What still runs stays until the
+/// aside, and `.kept` by the installer (`installer/routgenie.iss`). What still runs stays until the
 /// next start.
 fn delete_old(exe: &Path) {
     let (Some(dir), Some(name)) = (exe.parent(), exe.file_name().and_then(|n| n.to_str())) else {
@@ -833,13 +833,13 @@ pub(crate) fn clean_up_old() -> Option<PathBuf> {
 /// The versions newer than this one whose installer failed here, as found at startup.
 static FAILED_SETUPS: parking_lot::Mutex<Vec<String>> = parking_lot::Mutex::new(Vec::new());
 
-/// Whether the installer of `version` failed before this Arke started.
+/// Whether the installer of `version` failed before this Routgenie Explorer started.
 pub(crate) fn setup_failed_on(version: &str) -> bool {
     FAILED_SETUPS.lock().iter().any(|v| v == version)
 }
 
 /// The version a mark in the updates folder says the installer failed on: the download's name and
-/// `.failed` (`installer/arke.iss`, `AfterFailure`).
+/// `.failed` (`installer/routgenie.iss`, `AfterFailure`).
 fn failed_number<'a>(name: &'a str, suffix: &str) -> Option<&'a str> {
     downloaded_number(name.strip_suffix(".failed")?, suffix)
 }
@@ -859,7 +859,7 @@ fn failed_setups(dir: &Path, current: &Version, suffix: &str) -> Vec<String> {
     versions
 }
 
-/// What follows `arke-<version>` in the name of the asset this copy updates from: on Windows the
+/// What follows `routgenie-<version>` in the name of the asset this copy updates from: on Windows the
 /// exe (`.exe`, `-arm64.exe`), or the installer's (`-setup.exe`) when the installer put it here;
 /// elsewhere the tarball for this system and processor (`-linux-x86_64.tar.gz`).
 pub(crate) fn asset_suffix() -> String {
@@ -874,15 +874,15 @@ pub(crate) fn asset_suffix() -> String {
 }
 
 /// The version a finished download in the updates folder is for, if it is one for this copy
-/// (`arke-<version><suffix>`).
+/// (`routgenie-<version><suffix>`).
 pub(crate) fn downloaded_version(name: &str, suffix: &str) -> Option<Version> {
     downloaded_number(name, suffix).and_then(Version::parse)
 }
 
 /// [`downloaded_version`] as written in the name (`0.4.0-rc.2`).
 pub(crate) fn downloaded_number<'a>(name: &'a str, suffix: &str) -> Option<&'a str> {
-    let version = name.strip_prefix("arke-")?.strip_suffix(suffix)?;
-    // `arke-0.4.0-setup.exe` is no single exe of a version `0.4.0-setup`.
+    let version = name.strip_prefix("routgenie-")?.strip_suffix(suffix)?;
+    // `routgenie-0.4.0-setup.exe` is no single exe of a version `0.4.0-setup`.
     if version.ends_with(SETUP_SUFFIX) || version.ends_with("-arm64") {
         return None;
     }
@@ -971,7 +971,7 @@ pub(crate) fn wait_for_previous(args: &[String]) {
 
 // ───────────────────────── Package managers ─────────────────────────
 
-/// Package manager that installed this copy. It owns the exe, so Arke must not replace it.
+/// Package manager that installed this copy. It owns the exe, so Routgenie Explorer must not replace it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum PackageManager {
     Scoop,
@@ -982,14 +982,14 @@ pub(crate) enum PackageManager {
     Dnf,
     /// An `.rpm` on openSUSE
     Zypper,
-    /// An Arch Linux package (`.pkg.tar.zst`, or the AUR's `arke-bin`)
+    /// An Arch Linux package (`.pkg.tar.zst`, or the AUR's `routgenie-bin`)
     Pacman,
     /// A Nix package in a user's profile (`nix profile`, NixOS or Nix elsewhere): its program is
     /// in the read-only Nix store
     Nix,
     /// A Nix package of NixOS's system configuration
     NixOs,
-    /// The AUR's `arke-bin`, which an AUR helper updates
+    /// The AUR's `routgenie-bin`, which an AUR helper updates
     Aur,
 }
 
@@ -1008,38 +1008,38 @@ impl PackageManager {
         }
     }
 
-    /// Command that updates Arke through this package manager.
+    /// Command that updates Routgenie Explorer through this package manager.
     pub(crate) const fn update_command(self) -> &'static str {
         match self {
-            Self::Scoop => "scoop update arke",
-            Self::Winget => "winget upgrade Koimsurai.Arke",
-            Self::Apt => "sudo apt install --only-upgrade arke",
-            Self::Dnf => "sudo dnf upgrade arke",
-            Self::Zypper => "sudo zypper update arke",
+            Self::Scoop => "scoop update routgenie",
+            Self::Winget => "winget upgrade Rwroutegenie.Routgenie",
+            Self::Apt => "sudo apt install --only-upgrade routgenie",
+            Self::Dnf => "sudo dnf upgrade routgenie",
+            Self::Zypper => "sudo zypper update routgenie",
             Self::Pacman => "sudo pacman -Syu",
-            Self::Nix => "nix profile upgrade arke",
+            Self::Nix => "nix profile upgrade routgenie",
             Self::NixOs => "sudo nixos-rebuild switch --upgrade",
             // The usual AUR helpers (yay, paru) take pacman's options.
             Self::Aur => "yay -Syu",
         }
     }
 
-    /// Command that removes Arke through this package manager.
+    /// Command that removes Routgenie Explorer through this package manager.
     #[cfg_attr(
         not(windows),
         expect(dead_code, reason = "only Windows' uninstall page shows it")
     )]
     pub(crate) const fn uninstall_command(self) -> &'static str {
         match self {
-            Self::Scoop => "scoop uninstall arke",
-            Self::Winget => "winget uninstall Koimsurai.Arke",
-            Self::Apt => "sudo apt remove arke",
-            Self::Dnf => "sudo dnf remove arke",
-            Self::Zypper => "sudo zypper remove arke",
-            Self::Pacman => "sudo pacman -R arke",
-            Self::Nix => "nix profile remove arke",
+            Self::Scoop => "scoop uninstall routgenie",
+            Self::Winget => "winget uninstall Rwroutegenie.Routgenie",
+            Self::Apt => "sudo apt remove routgenie",
+            Self::Dnf => "sudo dnf remove routgenie",
+            Self::Zypper => "sudo zypper remove routgenie",
+            Self::Pacman => "sudo pacman -R routgenie",
+            Self::Nix => "nix profile remove routgenie",
             Self::NixOs => "sudo nixos-rebuild switch",
-            Self::Aur => "sudo pacman -R arke-bin",
+            Self::Aur => "sudo pacman -R routgenie-bin",
         }
     }
 }
@@ -1071,12 +1071,12 @@ pub(crate) fn package_manager() -> Option<PackageManager> {
     })
 }
 
-/// Arke's own package repositories (github.com/Koimsurai/arke-packages): how to add them.
-pub(crate) const REPOSITORY_URL: &str = "https://github.com/Koimsurai/arke-packages#readme";
+/// Routgenie Explorer's own package repositories (github.com/rwroutegenie/Routgenie-Explorer): how to add them.
+pub(crate) const REPOSITORY_URL: &str = "https://github.com/rwroutegenie/Routgenie-Explorer#readme";
 
-/// Whether this Arke is one of its releases' own packages, installed with no Arke package
+/// Whether this Routgenie Explorer is one of its releases' own packages, installed with no Routgenie Explorer package
 /// repository set up: its package manager then never sees a new version. A distribution's own
-/// package (built with `ARKE_PACKAGED_BY`) comes from that distribution's repository. Cached.
+/// package (built with `ROUTGENIE_PACKAGED_BY`) comes from that distribution's repository. Cached.
 pub(crate) fn repository_missing() -> bool {
     static MISSING: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *MISSING.get_or_init(|| {
@@ -1085,11 +1085,11 @@ pub(crate) fn repository_missing() -> bool {
     })
 }
 
-/// Whether `manager`'s configuration under `root` names Arke's package repositories, as their
+/// Whether `manager`'s configuration under `root` names Routgenie Explorer's package repositories, as their
 /// instructions add them. `true` for a manager they don't serve.
 fn has_repository(manager: PackageManager, root: &Path) -> bool {
     let names = |file: &Path| {
-        std::fs::read_to_string(file).is_ok_and(|text| text.contains("arke-packages"))
+        std::fs::read_to_string(file).is_ok_and(|text| text.contains("routgenie-packages"))
     };
     let any_in = |dir: &str| {
         std::fs::read_dir(root.join(dir))
@@ -1124,12 +1124,12 @@ fn nix_profiles(home: Option<&Path>) -> Vec<PathBuf> {
     ]
 }
 
-/// Who updates an Arke from the Nix store: NixOS's configuration, unless the program is the one
+/// Who updates an Routgenie Explorer from the Nix store: NixOS's configuration, unless the program is the one
 /// a user's profile (`profiles`) runs, or the system isn't NixOS (`nixos`).
 fn nix_install(exe: &Path, nixos: bool, profiles: &[PathBuf]) -> PackageManager {
     let exe = std::fs::canonicalize(exe).unwrap_or_else(|_| exe.to_path_buf());
     let in_profile = profiles.iter().any(|profile| {
-        std::fs::canonicalize(profile.join("bin/arke")).is_ok_and(|program| program == exe)
+        std::fs::canonicalize(profile.join("bin/routgenie")).is_ok_and(|program| program == exe)
     });
     if nixos && !in_profile {
         PackageManager::NixOs
@@ -1138,18 +1138,18 @@ fn nix_install(exe: &Path, nixos: bool, profiles: &[PathBuf]) -> PackageManager 
     }
 }
 
-/// Set when Arke is compiled for a distribution's own package (`ARKE_PACKAGED_BY=rpm cargo build
-/// ...`): its updates come from that package manager, never from Arke. The packages Arke's
+/// Set when Routgenie Explorer is compiled for a distribution's own package (`ROUTGENIE_PACKAGED_BY=rpm cargo build
+/// ...`): its updates come from that package manager, never from Routgenie Explorer. The packages Routgenie Explorer's
 /// releases have carry the same program as the tarball and say so with [`PACKAGED_BY_FILE`]
 /// instead. One of the words [`package_manager_named`] reads.
-const PACKAGED_BY: Option<&str> = option_env!("ARKE_PACKAGED_BY");
+const PACKAGED_BY: Option<&str> = option_env!("ROUTGENIE_PACKAGED_BY");
 
 /// The file a package puts next to its program's `share` folder to name its kind
-/// (`/usr/share/arke/packaged-by` for `/usr/bin/arke`; `packaging/linux/nfpm.yaml` writes it).
+/// (`/usr/share/routgenie/packaged-by` for `/usr/bin/routgenie`; `packaging/linux/nfpm.yaml` writes it).
 /// A tarball install has none and updates itself.
-const PACKAGED_BY_FILE: &str = "share/arke/packaged-by";
+const PACKAGED_BY_FILE: &str = "share/routgenie/packaged-by";
 
-/// The package manager for `exe` on Linux: the one Arke was compiled for (`built`), else the one
+/// The package manager for `exe` on Linux: the one Routgenie Explorer was compiled for (`built`), else the one
 /// named in the [`PACKAGED_BY_FILE`] of its prefix. `zypper` tells openSUSE's `.rpm` from
 /// Fedora's.
 fn packaged_by(exe: &Path, built: Option<&str>, zypper: bool) -> Option<PackageManager> {
@@ -1376,7 +1376,7 @@ fn restart_into(exe: &Path, cx: &mut App) {
         .spawn();
     match spawned {
         Ok(_) => crate::update_quiet::quit(crate::update_quiet::QuitReason::Update, cx),
-        // The exe was already swapped: put the old one back, or Arke's next start (or the next
+        // The exe was already swapped: put the old one back, or Routgenie Explorer's next start (or the next
         // folder opened) would run what can't start.
         Err(e) => {
             let message = match roll_back(exe) {
@@ -1403,11 +1403,11 @@ pub(crate) fn release_setup() {
     SETUP_RUNNING.store(false, std::sync::atomic::Ordering::SeqCst);
 }
 
-/// Run the installer without its wizard. Arke stays open: the installer closes it once it starts
-/// installing (`arke --quit`, then Windows) and starts the new version when done. Windows first
-/// asks for approval when Arke is installed for all users; if that's declined the installer exits
-/// without changing anything, and Arke, still open, says the update didn't happen. Quitting right
-/// away would leave the user with no Arke and nothing to say why.
+/// Run the installer without its wizard. Routgenie Explorer stays open: the installer closes it once it starts
+/// installing (`routgenie --quit`, then Windows) and starts the new version when done. Windows first
+/// asks for approval when Routgenie Explorer is installed for all users; if that's declined the installer exits
+/// without changing anything, and Routgenie Explorer, still open, says the update didn't happen. Quitting right
+/// away would leave the user with no Routgenie Explorer and nothing to say why.
 fn run_setup(exe: &Path, cx: &mut App) {
     use crate::update_quiet::Host as _;
     use std::sync::atomic::Ordering;
@@ -1443,17 +1443,17 @@ fn run_setup(exe: &Path, cx: &mut App) {
     .detach();
 }
 
-/// The installer's flags for an update: no wizard, no questions (`installer/arke.iss`).
+/// The installer's flags for an update: no wizard, no questions (`installer/routgenie.iss`).
 pub(crate) const SETUP_SILENT: [&str; 3] = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"];
 /// With [`SETUP_SILENT`] for a per-user install: no RedirectionGuard. Inno Setup would pass it on
-/// to the Arke it starts, which then couldn't open junctions a standard user made (#406), and a
+/// to the Routgenie Explorer it starts, which then couldn't open junctions a standard user made (#406), and a
 /// Setup that runs as the user without approval has nothing for it to guard. An all-users install's
-/// Setup runs elevated and keeps it (Inno Setup 6.7.4 doesn't pass it on to the Arke it starts as
+/// Setup runs elevated and keeps it (Inno Setup 6.7.4 doesn't pass it on to the Routgenie Explorer it starts as
 /// the user).
 pub(crate) const SETUP_NO_REDIRECTION_GUARD: &str = "/NOREDIRECTIONGUARD";
 
 /// What [`run_setup`] and a background update pass the installer: [`SETUP_SILENT`], and
-/// [`SETUP_NO_REDIRECTION_GUARD`] when Arke is installed for this user (`per_user`).
+/// [`SETUP_NO_REDIRECTION_GUARD`] when Routgenie Explorer is installed for this user (`per_user`).
 pub(crate) fn setup_flags(per_user: bool) -> Vec<&'static str> {
     let mut flags = SETUP_SILENT.to_vec();
     if per_user {
@@ -1461,7 +1461,7 @@ pub(crate) fn setup_flags(per_user: bool) -> Vec<&'static str> {
     }
     flags
 }
-/// The installer starts Arke again when it is done, with the tabs that were open.
+/// The installer starts Routgenie Explorer again when it is done, with the tabs that were open.
 pub(crate) const SETUP_LAUNCH: &str = "/LAUNCH";
 /// With [`SETUP_LAUNCH`]: in the background instead, no window (`--background`).
 pub(crate) const SETUP_BACKGROUND: &str = "/BACKGROUND";
@@ -1597,7 +1597,7 @@ pub(crate) fn auto_changed(cx: &mut App) {
 
 /// The version a pre-release will become (`0.12.0` for `0.12.0-rc.2`), when `current` is a
 /// pre-release and `channel` is Stable: a stable check found nothing newer, so this test version
-/// is ahead of the stable releases, and Arke has no downgrade to offer (it follows the stable
+/// is ahead of the stable releases, and Routgenie Explorer has no downgrade to offer (it follows the stable
 /// channel again once that release is out).
 pub(crate) fn ahead_of_stable(channel: Channel, current: &str) -> Option<String> {
     let version = Version::parse(current)?;
@@ -1609,7 +1609,7 @@ pub(crate) fn ahead_of_stable(channel: Channel, current: &str) -> Option<String>
 }
 
 /// Least time between two automatic checks. A release can follow another within hours (0.10.0
-/// and 0.10.1 came out the same day), so Arke looks about once an hour, as VS Code does; just
+/// and 0.10.1 came out the same day), so Routgenie Explorer looks about once an hour, as VS Code does; just
 /// under the hour, so the hourly timer in `lib.rs` isn't skipped by a few seconds' drift. When
 /// many people share one address the API limit falls back to the releases feed (`check`).
 const CHECK_EVERY_SECS: u64 = 50 * 60;
@@ -1692,22 +1692,22 @@ mod tests {
             package_manager_for(Path::new(p), &roots)
         };
         assert_eq!(
-            pm(r"C:\Users\me\scoop\apps\arke\current\arke.exe", &[]),
+            pm(r"C:\Users\me\scoop\apps\routgenie\current\routgenie.exe", &[]),
             Some(PackageManager::Scoop)
         );
         assert_eq!(
-            pm(r"D:\Tools\apps\arke\0.2.0\arke.exe", &[r"D:\Tools\"]),
+            pm(r"D:\Tools\apps\routgenie\0.2.0\routgenie.exe", &[r"D:\Tools\"]),
             Some(PackageManager::Scoop)
         );
         assert_eq!(
             pm(
-                r"C:\Users\me\AppData\Local\Microsoft\WinGet\Packages\Koimsurai.Arke_x\arke.exe",
+                r"C:\Users\me\AppData\Local\Microsoft\WinGet\Packages\Rwroutegenie.Routgenie_x\routgenie.exe",
                 &[]
             ),
             Some(PackageManager::Winget)
         );
-        assert_eq!(pm(r"C:\Users\me\Downloads\arke.exe", &[r"D:\Tools"]), None);
-        assert_eq!(pm(r"D:\Tools-old\apps\arke.exe", &[r"D:\Tools"]), None);
+        assert_eq!(pm(r"C:\Users\me\Downloads\routgenie.exe", &[r"D:\Tools"]), None);
+        assert_eq!(pm(r"D:\Tools-old\apps\routgenie.exe", &[r"D:\Tools"]), None);
     }
 
     fn v(s: &str) -> Version {
@@ -1750,14 +1750,14 @@ mod tests {
     fn picks_the_newest_release_the_channel_can_see() {
         let json = r#"[
           {"tag_name":"v0.3.0-nightly.20261112","draft":false,"body":"n","html_url":"p3",
-           "assets":[{"name":"arke-0.3.0-nightly.20261112.exe","browser_download_url":"u3","size":3},
-                     {"name":"arke-0.3.0-nightly.20261112.exe.sha256","browser_download_url":"s3"}]},
+           "assets":[{"name":"routgenie-0.3.0-nightly.20261112.exe","browser_download_url":"u3","size":3},
+                     {"name":"routgenie-0.3.0-nightly.20261112.exe.sha256","browser_download_url":"s3"}]},
           {"tag_name":"v0.2.0-rc.1","draft":false,"body":"r","html_url":"p2",
-           "assets":[{"name":"arke-0.2.0-rc.1.exe","browser_download_url":"u2","size":2}]},
+           "assets":[{"name":"routgenie-0.2.0-rc.1.exe","browser_download_url":"u2","size":2}]},
           {"tag_name":"v0.2.0","draft":true,"body":"","html_url":"",
-           "assets":[{"name":"arke-0.2.0.exe","browser_download_url":"x","size":1}]},
+           "assets":[{"name":"routgenie-0.2.0.exe","browser_download_url":"x","size":1}]},
           {"tag_name":"v0.1.5","draft":false,"body":"s","html_url":"p1",
-           "assets":[{"name":"arke-0.1.5.exe","browser_download_url":"u1","size":1}]}
+           "assets":[{"name":"routgenie-0.1.5.exe","browser_download_url":"u1","size":1}]}
         ]"#;
         // The x64 exe's assets, whatever system the test runs on.
         let pick =
@@ -1790,7 +1790,7 @@ mod tests {
             format!(
                 "<entry>\n<id>tag:github.com,2008:Repository/1/{tag}</id>\n\
                  <link rel=\"alternate\" type=\"text/html\" \
-                 href=\"https://github.com/o/r/releases/tag/{tag}\"/>\n<title>Arke {tag}</title>\n\
+                 href=\"https://github.com/o/r/releases/tag/{tag}\"/>\n<title>Routgenie Explorer {tag}</title>\n\
                  <content type=\"html\">{content}</content>\n</entry>\n"
             )
         };
@@ -1809,14 +1809,14 @@ mod tests {
 
         let stable = pick_from_feed_for(&feed, "o/r", Channel::Stable, &current, ".exe").unwrap();
         assert_eq!(stable.version, "0.6.1");
-        assert_eq!(stable.exe_name, "arke-0.6.1.exe");
+        assert_eq!(stable.exe_name, "routgenie-0.6.1.exe");
         assert_eq!(
             stable.exe_url,
-            "https://github.com/o/r/releases/download/v0.6.1/arke-0.6.1.exe"
+            "https://github.com/o/r/releases/download/v0.6.1/routgenie-0.6.1.exe"
         );
         assert_eq!(
             stable.sha_url.as_deref(),
-            Some("https://github.com/o/r/releases/download/v0.6.1/arke-0.6.1.exe.sha256")
+            Some("https://github.com/o/r/releases/download/v0.6.1/routgenie-0.6.1.exe.sha256")
         );
         assert_eq!(stable.page, "https://github.com/o/r/releases/tag/v0.6.1");
         assert_eq!(
@@ -1829,7 +1829,7 @@ mod tests {
         assert_eq!(rc.version, "0.6.2-rc.1");
         assert_eq!(
             rc.exe_url,
-            "https://github.com/o/r/releases/download/v0.6.2-rc.1/arke-0.6.2-rc.1-arm64-setup.exe"
+            "https://github.com/o/r/releases/download/v0.6.2-rc.1/routgenie-0.6.2-rc.1-arm64-setup.exe"
         );
         // A tarball only where the page's download table links it: 0.6.1 shipped for Windows
         // alone, 0.6.2-rc.1 for Linux too.
@@ -1839,7 +1839,7 @@ mod tests {
             entry(
                 "v0.6.2-rc.1",
                 "&lt;a href=&quot;https://github.com/o/r/releases/download/v0.6.2-rc.1/\
-                 arke-0.6.2-rc.1-linux-x86_64.tar.gz&quot;&gt;tar.gz&lt;/a&gt;"
+                 routgenie-0.6.2-rc.1-linux-x86_64.tar.gz&quot;&gt;tar.gz&lt;/a&gt;"
             ),
             entry("v0.6.1", notes),
         );
@@ -1848,8 +1848,8 @@ mod tests {
         assert_eq!(
             (tarball.exe_name.as_str(), tarball.sig_url.as_str()),
             (
-                "arke-0.6.2-rc.1-linux-x86_64.tar.gz",
-                "https://github.com/o/r/releases/download/v0.6.2-rc.1/arke-0.6.2-rc.1-linux-x86_64.tar.gz.minisig"
+                "routgenie-0.6.2-rc.1-linux-x86_64.tar.gz",
+                "https://github.com/o/r/releases/download/v0.6.2-rc.1/routgenie-0.6.2-rc.1-linux-x86_64.tar.gz.minisig"
             )
         );
         assert!(pick_from_feed_for(&feed, "o/r", Channel::Stable, &v("0.6.1"), ".exe").is_none());
@@ -1910,18 +1910,18 @@ mod tests {
         );
     }
 
-    /// Against the real releases: `cargo nextest run -p arke-app --run-ignored only live_`.
+    /// Against the real releases: `cargo nextest run -p routgenie-app --run-ignored only live_`.
     /// The feed picks what the API picks, with the same files.
     #[test]
     #[ignore = "network"]
     fn live_channels() {
         let json = crate::platform::http::get_text(
-            "https://api.github.com/repos/Koimsurai/Arke/releases?per_page=30",
+            "https://api.github.com/repos/rwroutegenie/Routgenie-Explorer/releases?per_page=30",
             &["Accept: application/vnd.github+json"],
         )
         .unwrap();
         let feed =
-            crate::platform::http::get_text("https://github.com/Koimsurai/Arke/releases.atom", &[])
+            crate::platform::http::get_text("https://github.com/rwroutegenie/Routgenie-Explorer/releases.atom", &[])
                 .unwrap();
         for (current, channel) in [
             (v("0.3.0"), Channel::Stable),
@@ -1930,7 +1930,7 @@ mod tests {
         ] {
             let api = pick_for(&json, channel, &current, "-setup.exe").unwrap();
             let from_feed =
-                pick_from_feed_for(&feed, "Koimsurai/Arke", channel, &current, "-setup.exe")
+                pick_from_feed_for(&feed, "rwroutegenie/Routgenie-Explorer", channel, &current, "-setup.exe")
                     .unwrap();
             assert_eq!(
                 (&from_feed.version, &from_feed.exe_url, &from_feed.sha_url),
@@ -1942,7 +1942,7 @@ mod tests {
         assert!(pick(&json, Channel::Stable, &v("0.3.0")).is_none_or(|r| !r.version.contains('-')));
         let latest = pick_from_feed_for(
             &feed,
-            "Koimsurai/Arke",
+            "rwroutegenie/Routgenie-Explorer",
             Channel::Stable,
             &v("0.5.2"),
             ".exe",
@@ -1954,16 +1954,16 @@ mod tests {
     }
 
     /// #249 against the real releases, through an HTTP proxy as the download route
-    /// (`ARKE_TEST_PROXY=127.0.0.1:18080`): the 0.8.1 installer comes through the route whole.
+    /// (`ROUTGENIE_TEST_PROXY=127.0.0.1:18080`): the 0.8.1 installer comes through the route whole.
     /// 0.8.1 predates update signatures, so its `.sha256` stands in for them here.
     #[test]
     #[ignore = "network"]
     fn live_download_through_a_proxy() {
-        let proxy = std::env::var("ARKE_TEST_PROXY").expect("ARKE_TEST_PROXY=host:port");
+        let proxy = std::env::var("ROUTGENIE_TEST_PROXY").expect("ROUTGENIE_TEST_PROXY=host:port");
         crate::update_route::set(&proxy);
-        let url = "https://github.com/Koimsurai/Arke/releases/download/v0.8.1/arke-0.8.1-setup.exe";
+        let url = "https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/v0.8.1/routgenie-0.8.1-setup.exe";
         let tmp_dir = tempfile::tempdir().unwrap();
-        let path = tmp_dir.path().join("arke-live-route.exe");
+        let path = tmp_dir.path().join("routgenie-live-route.exe");
         let mut file = std::fs::OpenOptions::new()
             .create(true)
             .truncate(true)
@@ -1987,7 +1987,7 @@ mod tests {
         .unwrap();
         let bytes = std::fs::read(&path).unwrap();
         crate::update_route::set("");
-        let actual = arke_core::format::hex(&Sha256::digest(&bytes));
+        let actual = routgenie_core::format::hex(&Sha256::digest(&bytes));
         assert_eq!(
             sha.split_whitespace().next().map(str::to_ascii_lowercase),
             Some(actual),
@@ -2000,12 +2000,12 @@ mod tests {
     fn picks_the_exe_for_this_architecture() {
         let json = r#"[
           {"tag_name":"v0.3.0","draft":false,"body":"","html_url":"p",
-           "assets":[{"name":"arke-0.3.0-arm64.exe","browser_download_url":"a","size":2},
-                     {"name":"arke-0.3.0-arm64.exe.sha256","browser_download_url":"as"},
-                     {"name":"arke-0.3.0.exe","browser_download_url":"x","size":1},
-                     {"name":"arke-0.3.0.exe.sha256","browser_download_url":"xs"}]},
+           "assets":[{"name":"routgenie-0.3.0-arm64.exe","browser_download_url":"a","size":2},
+                     {"name":"routgenie-0.3.0-arm64.exe.sha256","browser_download_url":"as"},
+                     {"name":"routgenie-0.3.0.exe","browser_download_url":"x","size":1},
+                     {"name":"routgenie-0.3.0.exe.sha256","browser_download_url":"xs"}]},
           {"tag_name":"v0.2.0","draft":false,"body":"","html_url":"p",
-           "assets":[{"name":"arke-0.2.0.exe","browser_download_url":"old","size":1}]}
+           "assets":[{"name":"routgenie-0.2.0.exe","browser_download_url":"old","size":1}]}
         ]"#;
         let current = v("0.1.0");
         let x64 = pick_for(json, Channel::Stable, &current, ".exe").unwrap();
@@ -2022,7 +2022,7 @@ mod tests {
         assert!(pick_for(json, Channel::Stable, &v("0.3.0"), "-arm64.exe").is_none());
         assert_eq!(
             pick_for(
-                &json.replace("arke-0.3.0-arm64", "gone"),
+                &json.replace("routgenie-0.3.0-arm64", "gone"),
                 Channel::Stable,
                 &current,
                 "-arm64.exe"
@@ -2036,12 +2036,12 @@ mod tests {
     fn an_installed_copy_updates_through_the_installer() {
         let json = r#"[
           {"tag_name":"v0.4.0","draft":false,"body":"","html_url":"p",
-           "assets":[{"name":"arke-0.4.0.exe","browser_download_url":"x","size":1},
-                     {"name":"arke-0.4.0-setup.exe","browser_download_url":"s","size":3},
-                     {"name":"arke-0.4.0-setup.exe.sha256","browser_download_url":"ss"},
-                     {"name":"arke-0.4.0-arm64-setup.exe","browser_download_url":"as","size":4}]},
+           "assets":[{"name":"routgenie-0.4.0.exe","browser_download_url":"x","size":1},
+                     {"name":"routgenie-0.4.0-setup.exe","browser_download_url":"s","size":3},
+                     {"name":"routgenie-0.4.0-setup.exe.sha256","browser_download_url":"ss"},
+                     {"name":"routgenie-0.4.0-arm64-setup.exe","browser_download_url":"as","size":4}]},
           {"tag_name":"v0.3.0","draft":false,"body":"","html_url":"p",
-           "assets":[{"name":"arke-0.3.0.exe","browser_download_url":"old","size":1}]}
+           "assets":[{"name":"routgenie-0.3.0.exe","browser_download_url":"old","size":1}]}
         ]"#;
         let current = v("0.2.0");
         let setup = pick_for(json, Channel::Stable, &current, "-setup.exe").unwrap();
@@ -2051,22 +2051,22 @@ mod tests {
                 setup.sha_url.as_deref(),
                 setup.exe_name.as_str()
             ),
-            ("s", Some("ss"), "arke-0.4.0-setup.exe")
+            ("s", Some("ss"), "routgenie-0.4.0-setup.exe")
         );
         let arm = pick_for(json, Channel::Stable, &current, "-arm64-setup.exe").unwrap();
         assert_eq!(arm.exe_url, "as");
         // Releases from before the installer have none: an installed copy waits for one.
         assert!(pick_for(json, Channel::Stable, &v("0.4.0"), "-setup.exe").is_none());
-        assert!(is_setup(Path::new(r"C:\u\arke-0.4.0-setup.exe")));
-        assert!(is_setup(Path::new(r"C:\u\arke-0.4.0-arm64-setup.exe")));
-        assert!(!is_setup(Path::new(r"C:\u\arke-0.4.0.exe")));
+        assert!(is_setup(Path::new(r"C:\u\routgenie-0.4.0-setup.exe")));
+        assert!(is_setup(Path::new(r"C:\u\routgenie-0.4.0-arm64-setup.exe")));
+        assert!(!is_setup(Path::new(r"C:\u\routgenie-0.4.0.exe")));
     }
 
     #[test]
     fn a_new_exe_that_cant_start_is_rolled_back() {
         let tmp_dir = tempfile::tempdir().unwrap();
         let dir = tmp_dir.path().to_path_buf();
-        let exe = dir.join("arke.exe");
+        let exe = dir.join("routgenie.exe");
         // What `install` leaves: the new exe in place, the running one beside it as .old.
         std::fs::write(&exe, b"new").unwrap();
         std::fs::write(old_path(&exe), b"old").unwrap();
@@ -2082,28 +2082,28 @@ mod tests {
     #[test]
     fn reads_the_version_of_a_finished_download() {
         let at = |name: &str, suffix: &str| downloaded_version(name, suffix).map(|v| v.core);
-        assert_eq!(at("arke-0.4.0.exe", ".exe"), Some((0, 4, 0)));
+        assert_eq!(at("routgenie-0.4.0.exe", ".exe"), Some((0, 4, 0)));
         assert_eq!(
-            at("arke-0.4.0-rc.2-arm64-setup.exe", "-arm64-setup.exe"),
+            at("routgenie-0.4.0-rc.2-arm64-setup.exe", "-arm64-setup.exe"),
             Some((0, 4, 0))
         );
         assert_eq!(
-            downloaded_version("arke-0.4.0-rc.2.exe", ".exe").map(|v| v.channel()),
+            downloaded_version("routgenie-0.4.0-rc.2.exe", ".exe").map(|v| v.channel()),
             Some(Channel::Rc)
         );
         let linux = "-linux-x86_64.tar.gz";
         assert_eq!(
-            at("arke-0.4.0-rc.2-linux-x86_64.tar.gz", linux),
+            at("routgenie-0.4.0-rc.2-linux-x86_64.tar.gz", linux),
             Some((0, 4, 0))
         );
         // Another copy's kind of download isn't this one's.
-        assert_eq!(at("arke-0.4.0-setup.exe", ".exe"), None);
-        assert_eq!(at("arke-0.4.0-arm64.exe", ".exe"), None);
-        assert_eq!(at("arke-0.4.0.exe", "-setup.exe"), None);
-        assert_eq!(at("arke-0.4.0.part", ".exe"), None);
+        assert_eq!(at("routgenie-0.4.0-setup.exe", ".exe"), None);
+        assert_eq!(at("routgenie-0.4.0-arm64.exe", ".exe"), None);
+        assert_eq!(at("routgenie-0.4.0.exe", "-setup.exe"), None);
+        assert_eq!(at("routgenie-0.4.0.part", ".exe"), None);
         assert_eq!(at("notes.txt", ".exe"), None);
-        assert_eq!(at("arke-0.4.0-linux-aarch64.tar.gz", linux), None);
-        assert_eq!(at("arke-0.4.0-linux-x86_64.tar.gz", ".exe"), None);
+        assert_eq!(at("routgenie-0.4.0-linux-aarch64.tar.gz", linux), None);
+        assert_eq!(at("routgenie-0.4.0-linux-x86_64.tar.gz", ".exe"), None);
     }
 
     /// Each system updates from its own kind of file: Linux from the tarball for its processor.
@@ -2114,7 +2114,7 @@ mod tests {
             // As a whole name: the x64 exe's suffix is `.exe` alone, which Path reads as a hidden
             // name without an extension.
             assert_eq!(
-                Path::new(&format!("arke-0.14.0{suffix}")).extension(),
+                Path::new(&format!("routgenie-0.14.0{suffix}")).extension(),
                 Some("exe".as_ref()),
                 "{suffix}"
             );
@@ -2130,11 +2130,11 @@ mod tests {
         }
         let json = r#"[
           {"tag_name":"v0.14.0","draft":false,"body":"","html_url":"p",
-           "assets":[{"name":"arke-0.14.0.exe","browser_download_url":"x","size":1},
-                     {"name":"arke-0.14.0-linux-aarch64.tar.gz","browser_download_url":"a","size":2},
-                     {"name":"arke-0.14.0-linux-x86_64.tar.gz","browser_download_url":"t","size":3},
-                     {"name":"arke-0.14.0-linux-x86_64.tar.gz.sha256","browser_download_url":"ts"},
-                     {"name":"arke-0.14.0-linux-x86_64.deb","browser_download_url":"d","size":4}]}
+           "assets":[{"name":"routgenie-0.14.0.exe","browser_download_url":"x","size":1},
+                     {"name":"routgenie-0.14.0-linux-aarch64.tar.gz","browser_download_url":"a","size":2},
+                     {"name":"routgenie-0.14.0-linux-x86_64.tar.gz","browser_download_url":"t","size":3},
+                     {"name":"routgenie-0.14.0-linux-x86_64.tar.gz.sha256","browser_download_url":"ts"},
+                     {"name":"routgenie-0.14.0-linux-x86_64.deb","browser_download_url":"d","size":4}]}
         ]"#;
         let tarball =
             pick_for(json, Channel::Stable, &v("0.13.0"), "-linux-x86_64.tar.gz").unwrap();
@@ -2148,7 +2148,7 @@ mod tests {
         );
         // A release from before the Linux tarballs has nothing for a Linux copy.
         let windows_only = r#"[{"tag_name":"v0.14.0","draft":false,"body":"","html_url":"p",
-           "assets":[{"name":"arke-0.14.0.exe","browser_download_url":"x","size":1}]}]"#;
+           "assets":[{"name":"routgenie-0.14.0.exe","browser_download_url":"x","size":1}]}]"#;
         assert!(
             pick_for(
                 windows_only,
@@ -2158,9 +2158,9 @@ mod tests {
             )
             .is_none()
         );
-        assert!(is_tarball(Path::new("/u/arke-0.14.0-linux-x86_64.tar.gz")));
-        assert!(!is_tarball(Path::new(r"C:\u\arke-0.14.0.exe")));
-        assert!(!is_setup(Path::new("/u/arke-0.14.0-linux-x86_64.tar.gz")));
+        assert!(is_tarball(Path::new("/u/routgenie-0.14.0-linux-x86_64.tar.gz")));
+        assert!(!is_tarball(Path::new(r"C:\u\routgenie-0.14.0.exe")));
+        assert!(!is_setup(Path::new("/u/routgenie-0.14.0-linux-x86_64.tar.gz")));
     }
 
     /// A Linux copy that a distribution package put in place leaves updates to the package
@@ -2169,7 +2169,7 @@ mod tests {
     fn packages_name_their_package_manager() {
         let tmp_dir = tempfile::tempdir().unwrap();
         let usr = tmp_dir.path().join("usr");
-        let exe = usr.join("bin").join("arke");
+        let exe = usr.join("bin").join("routgenie");
         std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
         std::fs::write(&exe, b"").unwrap();
         // A tarball install has no such file: it updates itself.
@@ -2189,7 +2189,7 @@ mod tests {
         std::fs::write(&marker, "something else").unwrap();
         assert_eq!(packaged_by(&exe, None, false), None);
         // Compiled for a distribution's package: no file needed.
-        let elsewhere = tmp_dir.path().join("opt").join("bin").join("arke");
+        let elsewhere = tmp_dir.path().join("opt").join("bin").join("routgenie");
         assert_eq!(
             packaged_by(&elsewhere, Some("pacman"), false),
             Some(PackageManager::Pacman)
@@ -2201,7 +2201,7 @@ mod tests {
         // In the Nix store: read-only, so Nix's even with no file saying so.
         assert_eq!(
             packaged_by(
-                Path::new("/nix/store/0abc-arke-0.13.0/bin/arke"),
+                Path::new("/nix/store/0abc-routgenie-0.13.0/bin/routgenie"),
                 None,
                 false
             ),
@@ -2213,7 +2213,7 @@ mod tests {
         );
     }
 
-    /// Arke's repositories are found where their instructions put them, for each package manager.
+    /// Routgenie Explorer's repositories are found where their instructions put them, for each package manager.
     #[test]
     fn a_set_up_repository_is_found() {
         let tmp_dir = tempfile::tempdir().unwrap();
@@ -2245,22 +2245,22 @@ mod tests {
         );
         assert!(!has_repository(PackageManager::Pacman, root));
         assert!(!has_repository(PackageManager::Apt, root));
-        let site = "https://koimsurai.github.io/arke-packages";
+        let site = "https://koimsurai.github.io/routgenie-packages";
         write(
-            "etc/apt/sources.list.d/arke.sources",
+            "etc/apt/sources.list.d/routgenie.sources",
             &format!("URIs: {site}/deb\n"),
         );
         write(
-            "etc/yum.repos.d/arke-rc.repo",
+            "etc/yum.repos.d/routgenie-rc.repo",
             &format!("baseurl={site}/rpm/rc\n"),
         );
         write(
-            "etc/zypp/repos.d/arke-rc.repo",
+            "etc/zypp/repos.d/routgenie-rc.repo",
             &format!("baseurl={site}/rpm/rc\n"),
         );
         write(
             "etc/pacman.conf",
-            &format!("[arke]\nServer = {site}/arch/rc/$arch\n"),
+            &format!("[routgenie]\nServer = {site}/arch/rc/$arch\n"),
         );
         for manager in managers {
             assert!(has_repository(manager, root), "{manager:?} set up");
@@ -2268,22 +2268,22 @@ mod tests {
         assert!(has_repository(PackageManager::Nix, root));
     }
 
-    /// On NixOS an Arke from the store is the system configuration's, unless a user's profile
+    /// On NixOS an Routgenie Explorer from the store is the system configuration's, unless a user's profile
     /// runs it; elsewhere Nix installs only into profiles.
     #[cfg(unix)]
     #[test]
     fn nixos_tells_a_profile_from_the_system() {
         let tmp_dir = tempfile::tempdir().unwrap();
-        let store = tmp_dir.path().join("store").join("0abc-arke").join("bin");
+        let store = tmp_dir.path().join("store").join("0abc-routgenie").join("bin");
         std::fs::create_dir_all(&store).unwrap();
-        let exe = store.join("arke");
+        let exe = store.join("routgenie");
         std::fs::write(&exe, b"").unwrap();
         let profile = tmp_dir.path().join("profile");
         let profiles = [profile.clone()];
         assert_eq!(nix_install(&exe, true, &profiles), PackageManager::NixOs);
         assert_eq!(nix_install(&exe, false, &profiles), PackageManager::Nix);
         std::fs::create_dir_all(profile.join("bin")).unwrap();
-        std::os::unix::fs::symlink(&exe, profile.join("bin/arke")).unwrap();
+        std::os::unix::fs::symlink(&exe, profile.join("bin/routgenie")).unwrap();
         assert_eq!(nix_install(&exe, true, &profiles), PackageManager::Nix);
         assert_eq!(nix_profiles(None), Vec::<PathBuf>::new());
     }
@@ -2294,15 +2294,15 @@ mod tests {
     fn swaps_in_the_program_of_a_release_tarball() {
         let tmp_dir = tempfile::tempdir().unwrap();
         let dir = tmp_dir.path().to_path_buf();
-        let tarball = dir.join("arke-0.14.0-linux-x86_64.tar.gz");
+        let tarball = dir.join("routgenie-0.14.0-linux-x86_64.tar.gz");
         {
             let file = std::fs::File::create(&tarball).unwrap();
             let gz = flate2::write::GzEncoder::new(file, flate2::Compression::fast());
             let mut builder = tar::Builder::new(gz);
             for (path, data) in [
-                ("./arke.app/share/doc/arke/LICENSE", &b"license"[..]),
-                ("./arke.app/bin/arke", &b"new program"[..]),
-                ("./arke.app/bin/arke-video-host", &b"new host"[..]),
+                ("./routgenie.app/share/doc/routgenie/LICENSE", &b"license"[..]),
+                ("./routgenie.app/bin/routgenie", &b"new program"[..]),
+                ("./routgenie.app/bin/routgenie-video-host", &b"new host"[..]),
             ] {
                 let mut header = tar::Header::new_gnu();
                 header.set_size(data.len() as u64);
@@ -2312,15 +2312,15 @@ mod tests {
             }
             builder.into_inner().unwrap().finish().unwrap();
         }
-        let exe = dir.join("arke");
-        let host = dir.join("arke-video-host");
+        let exe = dir.join("routgenie");
+        let host = dir.join("routgenie-video-host");
         std::fs::write(&exe, b"old program").unwrap();
         std::fs::write(&host, b"old host").unwrap();
         swap_in(&tarball, &exe).unwrap();
         assert_eq!(std::fs::read(&exe).unwrap(), b"new program");
         assert_eq!(std::fs::read(old_path(&exe)).unwrap(), b"old program");
         assert_eq!(std::fs::read(&host).unwrap(), b"new host");
-        assert!(!dir.join("arke-video-host.new").exists());
+        assert!(!dir.join("routgenie-video-host.new").exists());
         // The download goes once it is in (`install`), not here.
         assert!(tarball.exists());
         #[cfg(unix)]
@@ -2332,7 +2332,7 @@ mod tests {
             }
         }
         // A tarball without the program changes nothing.
-        let empty = dir.join("arke-0.15.0-linux-x86_64.tar.gz");
+        let empty = dir.join("routgenie-0.15.0-linux-x86_64.tar.gz");
         {
             let file = std::fs::File::create(&empty).unwrap();
             let gz = flate2::write::GzEncoder::new(file, flate2::Compression::fast());
@@ -2347,19 +2347,19 @@ mod tests {
             Err(UpdateError::Replace(_))
         ));
         assert_eq!(std::fs::read(&exe).unwrap(), b"new program");
-        assert!(!dir.join("arke.new").exists());
+        assert!(!dir.join("routgenie.new").exists());
     }
 
     #[test]
     fn a_download_continues_from_a_part_file_named_after_it() {
         let dir = Path::new("/u");
         assert_eq!(
-            part_path(&dir.join("arke-0.5.0.exe")),
-            dir.join("arke-0.5.0.part")
+            part_path(&dir.join("routgenie-0.5.0.exe")),
+            dir.join("routgenie-0.5.0.part")
         );
         assert_eq!(
-            part_path(&dir.join("arke-0.5.0-linux-x86_64.tar.gz")),
-            dir.join("arke-0.5.0-linux-x86_64.part")
+            part_path(&dir.join("routgenie-0.5.0-linux-x86_64.tar.gz")),
+            dir.join("routgenie-0.5.0-linux-x86_64.part")
         );
     }
 
@@ -2370,24 +2370,24 @@ mod tests {
         let tmp_dir = tempfile::tempdir().unwrap();
         let dir = tmp_dir.path().to_path_buf();
         for name in [
-            "arke-0.3.0.exe",
-            "arke-0.4.0.exe",
-            "arke-0.5.0.exe",
-            "arke-0.6.0.exe",
-            "arke-0.6.0.exe.minisig",
-            "arke-0.5.0.exe.minisig",
-            "arke-0.7.0.part",
-            "arke-0.2.0.part",
-            "arke-0.6.0-setup.exe",
+            "routgenie-0.3.0.exe",
+            "routgenie-0.4.0.exe",
+            "routgenie-0.5.0.exe",
+            "routgenie-0.6.0.exe",
+            "routgenie-0.6.0.exe.minisig",
+            "routgenie-0.5.0.exe.minisig",
+            "routgenie-0.7.0.part",
+            "routgenie-0.2.0.part",
+            "routgenie-0.6.0-setup.exe",
             // The installer failed on these (a mark is only for a version still to come).
-            "arke-0.6.0.exe.failed",
-            "arke-0.3.0.exe.failed",
+            "routgenie-0.6.0.exe.failed",
+            "routgenie-0.3.0.exe.failed",
         ] {
             std::fs::write(dir.join(name), b"x").unwrap();
         }
         assert_eq!(failed_setups(&dir, &v("0.4.0"), ".exe"), ["0.6.0"]);
         let kept = keep_pending(&dir, &v("0.4.0"), ".exe");
-        assert_eq!(kept, Some(dir.join("arke-0.6.0.exe")));
+        assert_eq!(kept, Some(dir.join("routgenie-0.6.0.exe")));
         let mut left: Vec<String> = std::fs::read_dir(&dir)
             .unwrap()
             .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
@@ -2396,10 +2396,10 @@ mod tests {
         assert_eq!(
             left,
             [
-                "arke-0.6.0.exe",
-                "arke-0.6.0.exe.failed",
-                "arke-0.6.0.exe.minisig",
-                "arke-0.7.0.part"
+                "routgenie-0.6.0.exe",
+                "routgenie-0.6.0.exe.failed",
+                "routgenie-0.6.0.exe.minisig",
+                "routgenie-0.7.0.part"
             ]
         );
         assert_eq!(keep_pending(&dir, &v("0.7.0"), ".exe"), None, "all went in");
@@ -2407,17 +2407,17 @@ mod tests {
         // The same for Linux's tarballs.
         let linux = "-linux-x86_64.tar.gz";
         for name in [
-            "arke-0.5.0-linux-x86_64.tar.gz",
-            "arke-0.5.0-linux-x86_64.tar.gz.minisig",
-            "arke-0.3.0-linux-x86_64.tar.gz.minisig",
-            "arke-0.6.0-linux-x86_64.part",
-            "arke-0.3.0-linux-x86_64.part",
+            "routgenie-0.5.0-linux-x86_64.tar.gz",
+            "routgenie-0.5.0-linux-x86_64.tar.gz.minisig",
+            "routgenie-0.3.0-linux-x86_64.tar.gz.minisig",
+            "routgenie-0.6.0-linux-x86_64.part",
+            "routgenie-0.3.0-linux-x86_64.part",
         ] {
             std::fs::write(dir.join(name), b"x").unwrap();
         }
         assert_eq!(
             keep_pending(&dir, &v("0.4.0"), linux),
-            Some(dir.join("arke-0.5.0-linux-x86_64.tar.gz"))
+            Some(dir.join("routgenie-0.5.0-linux-x86_64.tar.gz"))
         );
         let mut left: Vec<String> = std::fs::read_dir(&dir)
             .unwrap()
@@ -2427,9 +2427,9 @@ mod tests {
         assert_eq!(
             left,
             [
-                "arke-0.5.0-linux-x86_64.tar.gz",
-                "arke-0.5.0-linux-x86_64.tar.gz.minisig",
-                "arke-0.6.0-linux-x86_64.part"
+                "routgenie-0.5.0-linux-x86_64.tar.gz",
+                "routgenie-0.5.0-linux-x86_64.tar.gz.minisig",
+                "routgenie-0.6.0-linux-x86_64.part"
             ]
         );
     }
@@ -2439,14 +2439,14 @@ mod tests {
     fn swaps_the_exe_keeping_the_old_one() {
         let tmp_dir = tempfile::tempdir().unwrap();
         let dir = tmp_dir.path().to_path_buf();
-        let exe = dir.join("arke.exe");
-        let new = dir.join("arke-0.5.0.exe");
+        let exe = dir.join("routgenie.exe");
+        let new = dir.join("routgenie-0.5.0.exe");
         std::fs::write(&exe, b"old").unwrap();
         std::fs::write(&new, b"new").unwrap();
         swap_in(&new, &exe).unwrap();
         assert_eq!(std::fs::read(&exe).unwrap(), b"new");
         assert_eq!(std::fs::read(old_path(&exe)).unwrap(), b"old");
-        assert!(!dir.join("arke.exe.new").exists());
+        assert!(!dir.join("routgenie.exe.new").exists());
     }
 
     /// Something still runs from the program of the update before (a menu command's window): the
@@ -2456,11 +2456,11 @@ mod tests {
     fn an_old_exe_still_running_doesnt_stop_the_next_update() {
         let tmp_dir = tempfile::tempdir().unwrap();
         let dir = tmp_dir.path().to_path_buf();
-        let exe = dir.join("arke.exe");
-        let new = dir.join("arke-0.6.0.exe");
+        let exe = dir.join("routgenie.exe");
+        let new = dir.join("routgenie-0.6.0.exe");
         std::fs::write(&exe, b"0.5.0").unwrap();
         std::fs::write(&new, b"0.6.0").unwrap();
-        // A program that runs for a while on its own, as arke.exe.old.
+        // A program that runs for a while on its own, as routgenie.exe.old.
         let system = std::env::var_os("SystemRoot").unwrap();
         let ping = Path::new(&system).join(r"System32\PING.EXE");
         std::fs::copy(ping, old_path(&exe)).unwrap();
@@ -2479,9 +2479,9 @@ mod tests {
         swapped.unwrap();
         assert!(still_runs);
         assert_eq!(std::fs::read(&exe).unwrap(), b"0.6.0");
-        assert_eq!(while_running, 3, "arke.exe, the download, what still runs");
+        assert_eq!(while_running, 3, "routgenie.exe, the download, what still runs");
         // The installer's name for it goes too.
-        std::fs::write(dir.join("arke.exe.kept"), b"x").unwrap();
+        std::fs::write(dir.join("routgenie.exe.kept"), b"x").unwrap();
         delete_old(&exe);
         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2);
     }
@@ -2510,7 +2510,7 @@ mod tests {
         };
         let gone = |file: &Path| !file.exists() && !signature_path(file).exists();
 
-        let good = signed("arke-0.9.0.exe", b"new arke", ("arke-0.9.0.exe", "0.9.0"));
+        let good = signed("routgenie-0.9.0.exe", b"new routgenie", ("routgenie-0.9.0.exe", "0.9.0"));
         let held = check_download_with(&good, ".exe", &verify).unwrap();
         #[cfg(windows)]
         {
@@ -2519,23 +2519,23 @@ mod tests {
             assert!(std::fs::remove_file(&good).is_err());
         }
         // Others may still read it, as Windows does to run it.
-        assert_eq!(std::fs::read(&good).unwrap(), b"new arke");
+        assert_eq!(std::fs::read(&good).unwrap(), b"new routgenie");
         drop(held);
         let setup = signed(
-            "arke-0.9.0-setup.exe",
+            "routgenie-0.9.0-setup.exe",
             b"installer",
-            ("arke-0.9.0-setup.exe", "0.9.0"),
+            ("routgenie-0.9.0-setup.exe", "0.9.0"),
         );
         assert!(check_download_with(&setup, "-setup.exe", &verify).is_ok());
         let tarball = signed(
-            "arke-0.9.0-linux-x86_64.tar.gz",
+            "routgenie-0.9.0-linux-x86_64.tar.gz",
             b"tarball",
-            ("arke-0.9.0-linux-x86_64.tar.gz", "0.9.0"),
+            ("routgenie-0.9.0-linux-x86_64.tar.gz", "0.9.0"),
         );
         assert!(check_download_with(&tarball, "-linux-x86_64.tar.gz", &verify).is_ok());
 
         // Without its signature.
-        let bare = dir.join("arke-1.0.0.exe");
+        let bare = dir.join("routgenie-1.0.0.exe");
         std::fs::write(&bare, b"x").unwrap();
         assert!(matches!(
             check_download_with(&bare, ".exe", &verify),
@@ -2547,14 +2547,14 @@ mod tests {
         assert!(check_download_with(&good, ".exe", &verify).is_err());
         assert!(gone(&good));
         // Signed, but for another version than its name says.
-        let renamed = signed("arke-2.0.0.exe", b"new arke", ("arke-0.9.0.exe", "0.9.0"));
+        let renamed = signed("routgenie-2.0.0.exe", b"new routgenie", ("routgenie-0.9.0.exe", "0.9.0"));
         assert!(check_download_with(&renamed, ".exe", &verify).is_err());
         assert!(gone(&renamed));
         // Not a download of this copy's kind.
         let other = signed(
-            "arke-0.9.0-arm64.exe",
+            "routgenie-0.9.0-arm64.exe",
             b"arm",
-            ("arke-0.9.0-arm64.exe", "0.9.0"),
+            ("routgenie-0.9.0-arm64.exe", "0.9.0"),
         );
         assert!(check_download_with(&other, ".exe", &verify).is_err());
     }
@@ -2563,7 +2563,7 @@ mod tests {
     fn tells_installed_copies_by_the_uninstaller_next_to_them() {
         let tmp_dir = tempfile::tempdir().unwrap();
         let dir = tmp_dir.path().to_path_buf();
-        let exe = dir.join("arke.exe");
+        let exe = dir.join("routgenie.exe");
         std::fs::write(&exe, b"").unwrap();
         assert!(!setup_install_at(&exe));
         std::fs::write(dir.join(SETUP_UNINSTALLER), b"").unwrap();

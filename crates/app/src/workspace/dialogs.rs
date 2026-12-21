@@ -1,4 +1,4 @@
-//! The dialogs the window opens over its tabs: Arke's own network sign-in and connect dialog, and
+//! The dialogs the window opens over its tabs: Routgenie Explorer's own network sign-in and connect dialog, and
 //! the password of an archive being extracted (#346) or looked into (#515), asked for one archive
 //! after another when several want one (#407).
 
@@ -96,7 +96,7 @@ struct NetDialogSlot {
 }
 
 impl Workspace {
-    /// Opens Arke's network login/connect dialog.
+    /// Opens Routgenie Explorer's network login/connect dialog.
     pub(crate) fn open_net_dialog(
         &mut self,
         kind: NetDialogKind,
@@ -288,7 +288,7 @@ impl Workspace {
                     .map_or_else(|| self.active_view().clone(), |(view, _)| view.clone());
                 if let Some((view, path)) = slot.after {
                     view.update(cx, |v, cx| {
-                        v.navigate(path, arke_core::NavKind::New, cx);
+                        v.navigate(path, routgenie_core::NavKind::New, cx);
                     });
                 }
                 // Connected all the same; the error line says what didn't work (after the
@@ -329,7 +329,7 @@ impl Workspace {
                     Some((view, path)) => (view, reopen_path_after_sign_in(path, &place.url)),
                     None => (self.active_view().clone(), url),
                 };
-                view.update(cx, |v, cx| v.navigate(path, arke_core::NavKind::New, cx));
+                view.update(cx, |v, cx| v.navigate(path, routgenie_core::NavKind::New, cx));
             }
         }
         cx.notify();

@@ -16,11 +16,6 @@ Fast, never freezes, GPU-rendered and written in Rust.</p>
 
 <p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.fr.md">Français</a> · <a href="README.ko.md">한국어</a></p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.webp">
-  <img src=".github/assets/hero.webp" alt="Routgenie Explorer showing a folder with the preview pane and its context menu">
-</picture>
-
 > [!NOTE]
 > **Routgenie Explorer is a fork of [Arke](https://github.com/Koimsurai/Arke) by Koimsurai** (AGPL-3.0),
 > renamed and extended to run on Windows, macOS and Linux. The file explorer is the original author's
@@ -52,6 +47,8 @@ Most Windows PCs are x64.
 > sites aren't run by the authors; `arke-explorer.com` and `github.com/arke-file-explorer`
 > [serve malware](https://github.com/Koimsurai/Arke/issues/1034).
 
+<p align="center"><sub>Figures below were measured on Windows 11 by the original project.</sub></p>
+
 <table align="center">
   <tr>
     <td align="center" width="25%"><h3>22 s</h3>to copy 20,000 small files<br><sub>File Explorer: 3½ min</sub></td>
@@ -67,12 +64,12 @@ Most Windows PCs are x64.
   thread. An offline network share or a folder with 100,000 files doesn't stop you from scrolling,
   typing or switching tabs.
 - **It's quick with files too.** Copies run several files at once, and a whole folder goes to the
-  Recycle Bin in one step, however many files it holds.
+  Recycle Bin or Trash in one step, however many files it holds.
 - **It finds anything, instantly.** Routgenie Explorer keeps a file name index of your local drives, current the
   moment you open it.
 - **It's built for many folders at once.** Tabs in a vertical sidebar, workspaces, and two panes that
   browse in sync or compare their contents.
-- **It's safe with your system.** Nothing in Windows changes unless you ask for it ([what can change,
+- **It's safe with your system.** Nothing on your system changes unless you ask for it ([what can change,
   and how it is undone](docs/system-changes.md)). Shell extensions from other programs run in a
   separate process, so a buggy one can't take Routgenie Explorer down.
 
@@ -80,31 +77,16 @@ If Routgenie Explorer is useful to you, a ⭐ on GitHub helps other people find 
 
 ## Features
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/layout-editor-dark.webp"><img src=".github/assets/layout-editor.webp" alt="Dragging the Delete button from the toolbar into the layout editor's bin"></picture><br><b>Layout editor</b><br>Drag the toolbar's buttons and the sidebar's sections right on the window, and hide what you don't use.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/photos-dark.webp"><img src=".github/assets/photos.webp" alt="Scrolling through the Photos view, the months and years beside it"></picture><br><b>Photos view</b><br>Pictures at their own shapes, none cropped, with the months and years beside them.</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/split-view-dark.webp"><img src=".github/assets/split-view.webp" alt="A tab split into two panes, details on the left and icons on the right"></picture><br><b>Split view</b><br>Two panes in a tab that browse in sync or compare their contents.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/quick-look-dark.webp"><img src=".github/assets/quick-look.webp" alt="Quick Look showing a Markdown file"></picture><br><b>Quick Look</b><br>Space previews images, camera raw files, PDF, Office, Markdown, code, archives, videos and audio.</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/context-menu-dark.webp"><img src=".github/assets/context-menu.webp" alt="Routgenie Explorer's context menu"></picture><br><b>A fast context menu</b><br>Routgenie Explorer's own, with the full Windows menu one click away.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/themes-dark.webp"><img src=".github/assets/themes.webp" alt="Theme and accent color settings, light and dark"></picture><br><b>Your colors</b><br>Light, dark and dark gray themes, accent colors, and a background tint or image.</td>
-  </tr>
-</table>
-
 - **Search**: as you type, in a folder or the whole computer, with filters for type, size and date, and
   inside files ([search syntax](docs/search.md)).
 - **Views**: Details, List, icons, columns and Photos. Each folder remembers its view, sorting, grouping
   and columns.
 - **Files**: jobs you can pause one by one, undo and redo, batch rename, and a shelf for collecting
   files.
-- **Places**: network shares that fail fast when offline and take many small files at once, OneDrive
+- **Places**: network shares that fail fast when offline and take many small files at once, OneDrive and Dropbox
   status, phones, SFTP, WebDAV and FTP (experimental), and zip, 7z, tar and RAR archives.
-- **Windows**: optionally opens folders instead of File Explorer, and scripts and launchers can talk to
-  it ([integration](docs/integration.md)).
+- **Integration**: optionally opens folders instead of File Explorer on Windows, or instead of Finder
+  on a Mac, and scripts and launchers can talk to it ([integration](docs/integration.md)).
 - **Keyboard and screen readers**: everything can be reached from the keyboard, every shortcut can be
   changed ([keyboard guide](docs/keyboard.md)), and it works with screen readers (checked with NVDA).
 
@@ -112,16 +94,8 @@ If Routgenie Explorer is useful to you, a ⭐ on GitHub helps other people find 
 
 ## Performance
 
-<p align="center"><img src=".github/assets/responsive.gif" alt="Routgenie Explorer on a folder of 100,000 files: scrolling, reversing the sort and opening search while it lists them, then reporting an offline server while browsing goes on (real time)"></p>
-
-Side by side on the same PC and the same files, each timed from the key press (the timers show real
-seconds):
-
-<p align="center"><img src=".github/assets/copy-compare.gif" alt="Copying a folder of 20,011 files (154 MB) into another folder: Routgenie Explorer in 22.2 s, File Explorer in 208.1 s (8× speed; the timers show real seconds)"><br><sub>Copying 20,011 files (154 MB) into another folder · 8× speed</sub></p>
-
-<p align="center"><img src=".github/assets/delete-compare.gif" alt="Sending a folder of 20,011 files to the Recycle Bin: Routgenie Explorer in 0.2 s, File Explorer in 22.0 s (2× speed; the timers show real seconds)"><br><sub>Sending that folder to the Recycle Bin · 2× speed</sub></p>
-
-<p align="center"><img src=".github/assets/search-compare.gif" alt="Searching all of C: for mintty.exe, outside the folders Windows Search indexes: Routgenie Explorer finds it in 3.4 s, File Explorer has no result after 90 s (6× speed; the timers show real seconds)"><br><sub>Finding one file anywhere on C: · 6× speed</sub></p>
+Measured by the original Arke project on Windows 11, against Windows File Explorer: the same PC and the
+same files, each timed from the key press. Mac and Linux numbers haven't been measured yet.
 
 | | Routgenie Explorer 0.14 | For comparison |
 | --- | --- | --- |
@@ -359,15 +333,6 @@ I first wanted to call it Iris: fast, beautiful, and always carrying things from
 But everyone already knows Iris. Routgenie Explorer had shimmering wings too, until she sided with the Titans and
 Zeus took them away. Some say she is the second, fainter rainbow beside her sister's, so look for her
 next time you see a double one. The name is also a nod to the Arc browser.
-
-## Star history
-
-<a href="https://www.star-history.com/#Koimsurai/Arke&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date" alt="Routgenie Explorer's GitHub stars over time">
-  </picture>
-</a>
 
 ## License
 

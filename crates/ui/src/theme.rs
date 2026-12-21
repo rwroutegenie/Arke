@@ -1349,18 +1349,6 @@ fn rgb(color: u32) -> Rgba {
     hex(color & 0x00ff_ffff)
 }
 
-/// Relative luminance (0 black, 1 white) of a color.
-fn luminance(color: Rgba) -> f32 {
-    let lin = |c: f32| {
-        if c <= 0.039_28 {
-            c / 12.92
-        } else {
-            ((c + 0.055) / 1.055).powf(2.4)
-        }
-    };
-    0.2126 * lin(color.r) + 0.7152 * lin(color.g) + 0.0722 * lin(color.b)
-}
-
 /// Whether a theme with these colours is a dark one: its window background is.
 pub fn colors_are_dark(colors: &crate::themes::Colors) -> bool {
     luminance(rgb(colors[crate::themes::WINDOW])) < 0.4

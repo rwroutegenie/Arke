@@ -62,7 +62,7 @@
 #endif
 
 [Setup]
-AppId={{3593FF9D-559F-4CAF-98F5-21A310C846D4}
+AppId={{E4F87D8E-989A-48D3-BCBC-FD5E31DACC46}
 AppName=Routgenie Explorer
 AppVersion={#AppVersion}
 AppVerName=Routgenie Explorer {#AppVersion}
@@ -186,7 +186,7 @@ Filename: "{app}\routgenie.exe"; Parameters: "--from-setup --background"; Check:
 
 [Code]
 const
-  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{3593FF9D-559F-4CAF-98F5-21A310C846D4}_is1';
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{E4F87D8E-989A-48D3-BCBC-FD5E31DACC46}_is1';
   { Setup's exit code when the old version is back although the files went in. }
   ExitPutBack = 100;
 

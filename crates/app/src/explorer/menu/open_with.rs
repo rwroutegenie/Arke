@@ -51,6 +51,12 @@ pub(super) fn open_with_submenu(apps: &[OpenWithApp]) -> MenuEntry {
         None,
         C::ChooseApp,
     ));
+    // The app that opens this type from now on, chosen from the list the system offers.
+    children.push(item(
+        t!("menu.change_default_app").into_owned(),
+        None,
+        C::ChangeDefaultApp,
+    ));
     decorate(&mut children);
     let label = t!("menu.open_with_menu");
     // The letter "Open with…" had (H in English, as File Explorer's).

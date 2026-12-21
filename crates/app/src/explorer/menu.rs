@@ -273,6 +273,8 @@ pub(crate) enum MenuCommand {
     KeepOnDevice,
     /// Windows "Open with" dialog.
     ChooseApp,
+    /// Choose the app that opens this file type from now on.
+    ChangeDefaultApp,
     /// Shortcut: go to its target and select it.
     OpenFileLocation,
     /// Search result: go to the folder it is in and select it (#487, #695).
@@ -368,7 +370,7 @@ pub(crate) const fn glyph_for(command: MenuCommand) -> Option<Icon> {
         C::TogglePin => Icon::Pin,
         C::NewTextFile | C::NewFileIn => Icon::Plus,
         C::Properties => Icon::Info,
-        C::OpenWith(_) | C::OpenWithType(_) | C::ChooseApp => Icon::OpenWith,
+        C::OpenWith(_) | C::OpenWithType(_) | C::ChooseApp | C::ChangeDefaultApp => Icon::OpenWith,
         C::ImportSettings => Icon::Settings,
         C::SetBackground => Icon::Image,
         C::KeepOnDevice => Icon::Drive,

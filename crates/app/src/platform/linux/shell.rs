@@ -593,6 +593,62 @@ impl Shell for SystemShell {
             .collect()
     }
 
+    /// "Change default app": a list of the apps that open this type (zenity or kdialog shows
+    /// it); the pick is written to the user's `mimeapps.list` with `xdg-mime`.
+    fn set_default_app(&self, path: &Path, _owner: Option<WindowRef>) -> Result<(), ShellError> {
+        let fail = |text: String| ShellError::from(std::io::Error::other(text));
+        let db = MimeDb::system();
+        let mime = db.type_of(path);
+        let entries = apps::all_for(db, &mime);
+        if entries.is_empty() {
+            return Err(fail(format!("no app is known for {mime}")));
+        }
+        let ask = |program: &str, args: Vec<String>| {
+            std::process::Command::new(program).args(args).output().ok()
+        };
+        let title = t!("menu.change_default_app").into_owned();
+        let output = if apps::find_program("zenity").is_some() {
+            let mut args = vec![
+                "--list".to_owned(),
+                format!("--title={title}"),
+                "--column=id".to_owned(),
+                "--column=App".to_owned(),
+                "--hide-column=1".to_owned(),
+                "--print-column=1".to_owned(),
+            ];
+            for e in &entries {
+                args.push(e.id.clone());
+                args.push(e.name.clone());
+            }
+            ask("zenity", args)
+        } else if apps::find_program("kdialog").is_some() {
+            let mut args = vec!["--title".to_owned(), title, "--menu".to_owned(), mime.clone()];
+            for e in &entries {
+                args.push(e.id.clone());
+                args.push(e.name.clone());
+            }
+            ask("kdialog", args)
+        } else {
+            return Err(fail("zenity or kdialog is needed to show the list of apps".to_owned()));
+        };
+        let Some(output) = output.filter(|o| o.status.success()) else {
+            // Cancelled.
+            return Ok(());
+        };
+        let id = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+        if id.is_empty() || !entries.iter().any(|e| e.id == id) {
+            return Ok(());
+        }
+        let done = std::process::Command::new("xdg-mime")
+            .args(["default", &id, &mime])
+            .status()?;
+        if done.success() {
+            Ok(())
+        } else {
+            Err(fail("xdg-mime could not set the default app".to_owned()))
+        }
+    }
+
     fn open_with_type_app(&self, path: &Path, id: &str) -> Result<bool, ShellError> {
         let Some(entry) = apps::find(id) else {
             return Ok(false);

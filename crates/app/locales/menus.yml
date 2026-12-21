@@ -1211,6 +1211,22 @@ menu.choose_another_app:
   it: "Scegli un'altra applicazione"
   pl: Wybierz inną aplikację
   uk: Виберіть інший застосунок
+menu.change_default_app:
+  en: "Change default app"
+  zh-TW: "變更預設應用程式"
+  zh-CN: "更改默认应用"
+  de: "Standard-App ändern"
+  es: "Cambiar la aplicación predeterminada"
+  pt-BR: "Alterar aplicativo padrão"
+  ja: "既定のアプリを変更"
+  ru: "Изменить приложение по умолчанию"
+  fr: "Changer l'application par défaut"
+  ko: "기본 앱 변경"
+  th: "เปลี่ยนแอปเริ่มต้น"
+  vi: "Đổi ứng dụng mặc định"
+  it: "Cambia l'applicazione predefinita"
+  pl: "Zmień aplikację domyślną"
+  uk: "Змінити типовий застосунок"
 menu.open_file_location:
   en: Open file location
   zh-TW: 開啟檔案位置

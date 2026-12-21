@@ -1268,7 +1268,7 @@ fn pref_key(entry: &MenuEntry) -> Option<&'static str> {
             | C::OpenFileLocation
             | C::OpenHitLocation
             | C::OpenHitLocationInNewTab => Some("target"),
-            C::OpenWith(_) | C::OpenWithType(_) | C::ChooseApp => Some("open_with"),
+            C::OpenWith(_) | C::OpenWithType(_) | C::ChooseApp | C::ChangeDefaultApp => Some("open_with"),
             C::CopyPath => Some("copy_path"),
             C::CopyRelativePath => Some("relative_path"),
             C::SearchInFolder => Some("search_folder"),
@@ -1390,6 +1390,7 @@ const fn local_only(command: &MenuCommand) -> bool {
             | C::KeepOnDevice
             | C::FreeUpSpace
             | C::ChooseApp
+            | C::ChangeDefaultApp
             | C::NewShortcut
             | C::NewOfType(_)
             | C::OpenFileLocation

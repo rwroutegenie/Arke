@@ -622,6 +622,49 @@ impl Shell for SystemShell {
         Ok(())
     }
 
+    /// "Change default app": Finder's application chooser; the pick becomes the app that opens
+    /// this type of file, through Launch Services.
+    fn set_default_app(&self, path: &Path, _owner: Option<WindowRef>) -> Result<(), ShellError> {
+        let output = Command::new("osascript")
+            .arg("-e")
+            .arg("POSIX path of (choose application with prompt \"Open files of this type with:\" as alias)")
+            .output()?;
+        if !output.status.success() {
+            // Cancelled.
+            return Ok(());
+        }
+        let app = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+        if app.is_empty() {
+            return Ok(());
+        }
+        let read = |name: &str, target: &str| -> String {
+            Command::new("mdls")
+                .args(["-raw", "-name", name, target])
+                .output()
+                .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+                .unwrap_or_default()
+        };
+        let uti = read("kMDItemContentType", &path.to_string_lossy());
+        let bundle = read("kMDItemCFBundleIdentifier", &app);
+        let missing = |s: &str| s.is_empty() || s == "(null)";
+        if missing(&uti) || missing(&bundle) {
+            return Err(std::io::Error::other("the type of this file or the app could not be read").into());
+        }
+        let script = format!(
+            "ObjC.import('CoreServices'); $.LSSetDefaultRoleHandlerForContentType($('{}'), 0xFFFFFFFF, $('{}'))",
+            uti.replace('\'', ""),
+            bundle.replace('\'', "")
+        );
+        let done = Command::new("osascript").args(["-l", "JavaScript", "-e", &script]).output()?;
+        if !done.status.success() {
+            return Err(std::io::Error::other(
+                String::from_utf8_lossy(&done.stderr).trim().to_owned(),
+            )
+            .into());
+        }
+        Ok(())
+    }
+
     fn type_apps(&self, path: &Path, icon_px: u32) -> Vec<crate::shell::TypeApp> {
         routgenie_platform::macos::apps::apps_for(path)
             .into_iter()

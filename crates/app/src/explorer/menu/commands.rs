@@ -280,6 +280,11 @@ impl Explorer {
                     self.choose_app(path, window, cx);
                 }
             }
+            C::ChangeDefaultApp => {
+                if let Some((path, false)) = targets.first().cloned() {
+                    self.change_default_app(path, window, cx);
+                }
+            }
             C::ToggleSearchNetwork => {
                 if let Some((path, true)) = targets.first().cloned() {
                     if crate::global_search::is_network_path(&path) {
@@ -555,6 +560,19 @@ impl Explorer {
     }
 
     /// Windows' own "Open with" dialog for `path`, owned by this window.
+    /// "Change default app": the system's list of apps for the file type; the pick opens every
+    /// file of this type from now on, and nothing is opened.
+    pub(crate) fn change_default_app(&self, path: PathBuf, window: &Window, _cx: &mut gpui::App) {
+        let owner = Self::owner_from(window);
+        let shell = Arc::clone(&self.services.shell);
+        let tx = self.events_tx.clone();
+        crate::explorer::spawn_thread("change-default-app", move || {
+            if let Err(err) = shell.set_default_app(&path, owner) {
+                let _ = tx.send(crate::explorer::AppEvent::Notice(Err(err.to_string())));
+            }
+        });
+    }
+
     pub(crate) fn choose_app(&self, path: PathBuf, window: &Window, cx: &mut gpui::App) {
         let owner = Self::owner_from(window);
         if in_archive(&path) {

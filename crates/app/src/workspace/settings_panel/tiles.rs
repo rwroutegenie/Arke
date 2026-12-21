@@ -382,13 +382,17 @@ fn themes(
         .into_iter()
         .enumerate()
         .map(|(ix, (mode, shade, label, preview))| {
-            let selected = s.theme == mode && shade.is_none_or(|shade| s.dark_shade == shade);
+            let selected = s.color_theme.is_empty()
+                && s.theme == mode
+                && shade.is_none_or(|shade| s.dark_shade == shade);
             if selected {
                 at = Some(ix);
             }
             let pick = pick(
                 move |st| {
                     st.theme = mode;
+                    // Light, Dark and System are the plain themes: a colour theme is left.
+                    st.color_theme.clear();
                     if let Some(shade) = shade {
                         st.dark_shade = shade;
                     }
@@ -408,6 +412,61 @@ fn themes(
         })
         .collect();
     radio_group("theme-tiles", t!("settings.theme"), focus, picks, at, tiles).into_any_element()
+}
+
+/// The tiles of the colour themes (the built-in ones, then the user's own), one radio group: each
+/// a mini window in the theme's colours, the theme's name under it.
+pub(super) fn color_theme_tiles(s: &Settings, focus: &FocusHandle, held: Held) -> AnyElement {
+    use crate::settings::CUSTOM_PREFIX;
+    let (width, height) = THEME_TILE;
+    let mut entries: Vec<(String, String, routgenie_ui::themes::Colors)> =
+        routgenie_ui::themes::PRESETS
+            .iter()
+            .map(|p| (p.id.to_owned(), p.name.to_owned(), p.colors))
+            .collect();
+    entries.extend(s.custom_themes.iter().map(|c| {
+        (
+            format!("{CUSTOM_PREFIX}{}", c.name),
+            c.name.clone(),
+            c.resolve(),
+        )
+    }));
+    let mut picks = Vec::new();
+    let mut at = None;
+    let tiles = entries
+        .into_iter()
+        .enumerate()
+        .map(|(ix, (value, label, colors))| {
+            let selected = s.color_theme == value;
+            if selected {
+                at = Some(ix);
+            }
+            let (frame, paper, ink, faint, accent) = theme::color_theme_preview(&colors);
+            let preview = mini_window(
+                TileLook {
+                    frame,
+                    paper,
+                    ink,
+                    faint,
+                    accent,
+                },
+                width,
+            )
+            .into_any_element();
+            let pick = pick(move |st| st.color_theme.clone_from(&value), held, selected);
+            picks.push(Rc::clone(&pick.0));
+            tile(("ctheme", ix), label, selected, (width, height), preview, &pick)
+        })
+        .collect();
+    radio_group(
+        "ctheme-tiles",
+        t!("settings.color_theme"),
+        focus,
+        picks,
+        at,
+        tiles,
+    )
+    .into_any_element()
 }
 
 /// A swatch's width and height.

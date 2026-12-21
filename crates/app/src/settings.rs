@@ -283,6 +283,71 @@ pub(crate) enum ThemeMode {
     Dark,
 }
 
+/// A colour theme of the user's own: a name and the theme's colours by name (`#rrggbb`, the keys of
+/// `routgenie_ui::themes::COLOR_KEYS`). A colour left out is the light theme's.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct CustomTheme {
+    pub(crate) name: String,
+    #[serde(default)]
+    pub(crate) colors: std::collections::BTreeMap<String, String>,
+}
+
+/// What `Settings::color_theme` holds for a custom theme, before its name.
+pub(crate) const CUSTOM_PREFIX: &str = "custom:";
+
+impl CustomTheme {
+    /// A custom theme named `name` with these colours.
+    pub(crate) fn new(name: String, colors: &routgenie_ui::themes::Colors) -> Self {
+        Self {
+            name,
+            colors: routgenie_ui::themes::COLOR_KEYS
+                .iter()
+                .zip(colors)
+                .map(|(key, &color)| ((*key).to_owned(), Accent::hex(color).to_ascii_lowercase()))
+                .collect(),
+        }
+    }
+
+    /// The 17 colours, with the light theme's for any it doesn't have.
+    pub(crate) fn resolve(&self) -> routgenie_ui::themes::Colors {
+        let mut colors = routgenie_ui::themes::preset("light").map_or([0; 17], |p| p.colors);
+        for (slot, key) in colors.iter_mut().zip(routgenie_ui::themes::COLOR_KEYS) {
+            if let Some(color) = self.colors.get(key).and_then(|c| Accent::parse_hex(c)) {
+                *slot = color;
+            }
+        }
+        colors
+    }
+
+    /// Sets the colour at `index` (of `COLOR_KEYS`).
+    pub(crate) fn set(&mut self, index: usize, color: u32) {
+        if let Some(key) = routgenie_ui::themes::COLOR_KEYS.get(index) {
+            self.colors
+                .insert((*key).to_owned(), Accent::hex(color).to_ascii_lowercase());
+        }
+    }
+}
+
+impl Settings {
+    /// The colours of the colour theme picked, if one is and it exists.
+    pub(crate) fn color_theme_colors(&self) -> Option<routgenie_ui::themes::Colors> {
+        if let Some(name) = self.color_theme.strip_prefix(CUSTOM_PREFIX) {
+            return self
+                .custom_themes
+                .iter()
+                .find(|t| t.name == name)
+                .map(CustomTheme::resolve);
+        }
+        routgenie_ui::themes::preset(&self.color_theme).map(|p| p.colors)
+    }
+
+    /// The custom theme picked, if one is.
+    pub(crate) fn picked_custom_theme(&self) -> Option<usize> {
+        let name = self.color_theme.strip_prefix(CUSTOM_PREFIX)?;
+        self.custom_themes.iter().position(|t| t.name == name)
+    }
+}
+
 /// Accent color for selection, focus and buttons. Stored as a string: `"routgenie"` (default orange),
 /// `"windows"` (system accent) or `"#rrggbb"`. Anything else falls back to the default.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -1067,6 +1132,12 @@ pub(crate) struct Settings {
     pub(crate) theme: ThemeMode,
     /// Background of the dark theme.
     pub(crate) dark_shade: DarkShade,
+    /// The colour theme picked in Settings > Appearance: empty for none (light or dark as above),
+    /// the id of a built-in one (`routgenie_ui::themes`), or `custom:` and the name of one of
+    /// [`Self::custom_themes`].
+    pub(crate) color_theme: String,
+    /// Colour themes the user made.
+    pub(crate) custom_themes: Vec<CustomTheme>,
     /// The sidebar is collapsed to a column of icons (Ctrl+B).
     pub(crate) sidebar_collapsed: bool,
     /// The collapsed sidebar opens over the content while the pointer rests on it (#122).

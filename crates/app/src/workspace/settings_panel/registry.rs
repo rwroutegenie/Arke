@@ -14,7 +14,7 @@ use rust_i18n::t;
 
 use super::rows::{group_with, needs};
 use super::{
-    Page, SettingsPanel, about, appearance, arrangement, context_menu, files, general, reset,
+    Page, SettingsPanel, about, appearance, arrangement, color_themes, context_menu, files, general, reset,
     search, search_page, shortcuts, sorting, startup, tabs_sidebar,
 };
 use crate::assets::Icon;
@@ -588,6 +588,32 @@ pub(super) static ROWS: &[Row] = &[
     .holds(plain!(dark_shade, |s| label_of(
         &appearance::dark_style_options(),
         &s.dark_shade
+    ))),
+    // Colour themes: every theme in a dropdown, as tiles, and the user's own.
+    Row::new(
+        (P::Appearance, G::Colors, 22),
+        "color-theme",
+        "settings.color_theme",
+        color_themes::dropdown,
+    )
+    .words(&["colour", "color", "palette", "dracula", "nord", "solarized", "monokai", "gruvbox"])
+    .holds(plain!(color_theme, |s| color_themes::label(s))),
+    Row::new(
+        (P::Appearance, G::Colors, 24),
+        "color-gallery",
+        "settings.color_gallery",
+        color_themes::gallery,
+    )
+    .words(&["tiles", "gallery", "themes"]),
+    Row::new(
+        (P::Appearance, G::Colors, 26),
+        "custom-themes",
+        "settings.custom_themes",
+        color_themes::editor,
+    )
+    .words(&["custom", "own", "create", "edit"])
+    .holds(plain!(custom_themes, |s| Cow::Owned(
+        s.custom_themes.len().to_string()
     ))),
     Row::new(
         (P::Appearance, G::Colors, 30),

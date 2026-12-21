@@ -1332,7 +1332,105 @@ fn dark_shade() -> &'static DarkShade {
 }
 
 fn p() -> &'static Palette {
+    if let Some(themed) = *COLOR_THEME.read() {
+        return themed;
+    }
     if is_dark() { dark_palette() } else { &LIGHT }
+}
+
+/// The palette of the colour theme picked in Settings > Appearance, if one is.
+static COLOR_THEME: parking_lot::RwLock<Option<&'static Palette>> = parking_lot::RwLock::new(None);
+/// The palettes built so far, by colours: a palette is made once, so choosing themes over and over
+/// (or editing one's colours) keeps only the distinct ones.
+static COLOR_THEMES: parking_lot::Mutex<Vec<(crate::themes::Colors, &'static Palette)>> =
+    parking_lot::Mutex::new(Vec::new());
+
+fn rgb(color: u32) -> Rgba {
+    hex(color & 0x00ff_ffff)
+}
+
+/// Relative luminance (0 black, 1 white) of a color.
+fn luminance(color: Rgba) -> f32 {
+    let lin = |c: f32| {
+        if c <= 0.039_28 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    0.2126 * lin(color.r) + 0.7152 * lin(color.g) + 0.0722 * lin(color.b)
+}
+
+/// Whether a theme with these colours is a dark one: its window background is.
+pub fn colors_are_dark(colors: &crate::themes::Colors) -> bool {
+    luminance(rgb(colors[crate::themes::WINDOW])) < 0.4
+}
+
+/// The palette for a colour theme. The window background is the frame, the input field background
+/// the paper (the file list), the tooltip background the floating layers; the text, the selection
+/// colour (the accent) and the alert colour are the theme's own. The strengths of lines, washes and
+/// muted text come from the light or the dark palette, whichever the theme is.
+fn palette_of(colors: &crate::themes::Colors) -> Palette {
+    use crate::themes::{BASE, BRIGHT_TEXT, HIGHLIGHT, HIGHLIGHT_TEXT, TEXT, TOOLTIP_BASE, WINDOW};
+    let base = if colors_are_dark(colors) { &DARK } else { &LIGHT };
+    let surface = rgb(colors[BASE]);
+    let danger = rgb(colors[BRIGHT_TEXT]);
+    Palette {
+        ground: rgb(colors[WINDOW]),
+        surface,
+        overlay: rgb(colors[TOOLTIP_BASE]),
+        ink: rgb(colors[TEXT]),
+        signal: rgb(colors[HIGHLIGHT]),
+        on_signal: rgb(colors[HIGHLIGHT_TEXT]),
+        danger,
+        danger_surface: blend(surface, danger, 0.18),
+        ..*base
+    }
+}
+
+/// Uses a colour theme's colours for the whole window (`None`: the light or dark palette again).
+/// Returns whether anything changed. The caller sets light or dark to match
+/// ([`colors_are_dark`]).
+pub fn set_color_theme(colors: Option<&crate::themes::Colors>) -> bool {
+    let next = colors.map(|colors| {
+        let mut built = COLOR_THEMES.lock();
+        if let Some((_, palette)) = built.iter().find(|(c, _)| c == colors) {
+            return *palette;
+        }
+        let palette: &'static Palette = Box::leak(Box::new(palette_of(colors)));
+        built.push((*colors, palette));
+        palette
+    });
+    let mut slot = COLOR_THEME.write();
+    let changed = match (*slot, next) {
+        (None, None) => false,
+        (Some(a), Some(b)) => !std::ptr::eq(a, b),
+        _ => true,
+    };
+    *slot = next;
+    drop(slot);
+    if changed {
+        LOOK.fetch_add(1, Ordering::Relaxed);
+    }
+    changed
+}
+
+/// Whether a colour theme is in use.
+pub fn color_theme_active() -> bool {
+    COLOR_THEME.read().is_some()
+}
+
+/// Colours of a preview tile of a colour theme: frame, paper, text, faint text, accent.
+pub fn color_theme_preview(colors: &crate::themes::Colors) -> (Rgba, Rgba, Rgba, Rgba, Rgba) {
+    use crate::themes::{BASE, HIGHLIGHT, TEXT, WINDOW};
+    let ink = rgb(colors[TEXT]);
+    (
+        rgb(colors[WINDOW]),
+        rgb(colors[BASE]),
+        alpha(ink, 0.78),
+        alpha(ink, 0.36),
+        rgb(colors[HIGHLIGHT]),
+    )
 }
 
 const fn alpha(c: Rgba, a: f32) -> Rgba {

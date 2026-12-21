@@ -38,6 +38,7 @@ pub mod slider;
 pub mod splitter;
 pub mod text_input;
 pub mod theme;
+pub mod themes;
 #[cfg(windows)]
 mod win_popup;
 // What popups ask of the system, by the same names on each.

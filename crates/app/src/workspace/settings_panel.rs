@@ -44,6 +44,7 @@ mod about;
 mod appearance;
 mod arrangement;
 mod backup;
+mod color_themes;
 mod context_menu;
 mod exclude_box;
 mod files;
@@ -159,7 +160,7 @@ pub(crate) struct SettingsPanel {
     /// icons (#772), as the collapsed sidebar opens over the content.
     nav_flyout: NavFlyout,
     /// The theme tiles and the accent swatches, one tab stop each (#322).
-    radios: [FocusHandle; 2],
+    radios: [FocusHandle; 3],
     scroll: ScrollHandle,
     scrollbar_drag: ScrollbarDrag,
     /// The report text box in About › Report a problem, which scrolls inside the page.
@@ -167,6 +168,10 @@ pub(crate) struct SettingsPanel {
     report_scrollbar: ScrollbarDrag,
     /// Accent hex input (`#RRGGBB`).
     accent_input: Entity<TextInput>,
+    /// The editor of the user's own colour themes: the theme's name, then its colours
+    /// (`color_themes::EDITABLE`).
+    theme_name_input: Entity<TextInput>,
+    theme_inputs: Vec<Entity<TextInput>>,
     /// Expanded cards.
     expanded: HashSet<&'static str>,
     /// Background image path input.
@@ -781,6 +786,25 @@ impl SettingsPanel {
             input
         });
         subscriptions.push(cx.subscribe_in(&accent_input, window, Self::on_accent_input));
+        let theme_name_input = cx.new(|cx| TextInput::new("", cx).key_stop());
+        subscriptions.push(cx.subscribe_in(
+            &theme_name_input,
+            window,
+            |this, input, event, window, cx| this.on_theme_input(0, input, event, window, cx),
+        ));
+        let theme_inputs: Vec<Entity<TextInput>> = (0..color_themes::EDITABLE.len())
+            .map(|slot| {
+                let input = cx.new(|cx| TextInput::new("#RRGGBB", cx).key_stop());
+                subscriptions.push(cx.subscribe_in(
+                    &input,
+                    window,
+                    move |this, input, event, window, cx| {
+                        this.on_theme_input(slot + 1, input, event, window, cx);
+                    },
+                ));
+                input
+            })
+            .collect();
         let image_input = cx.new(|cx| {
             let mut input =
                 TextInput::new(t!("settings.background_path").to_string(), cx).key_stop();
@@ -848,6 +872,7 @@ impl SettingsPanel {
         let store = SettingsStore::global(cx);
         subscriptions.push(cx.observe_in(&store, window, |this, _, window, cx| {
             this.sync_accent_input(window, cx);
+            this.sync_theme_inputs(window, cx);
             this.sync_text_boxes(window, cx);
             this.sync_exclude_box(window, cx);
             cx.notify();
@@ -898,6 +923,8 @@ impl SettingsPanel {
             report_scroll: ScrollHandle::new(),
             report_scrollbar: ScrollbarDrag::default(),
             accent_input,
+            theme_name_input,
+            theme_inputs,
             // Everything starts collapsed to keep the page short, but a color of the user's own
             // shows its hue strip and code.
             expanded: if appearance::custom_accent(settings.accent) {
@@ -952,6 +979,7 @@ impl SettingsPanel {
             _subscriptions: subscriptions,
         };
         this.sync_backdrop_thumb(cx);
+        this.sync_theme_inputs(window, cx);
         this
     }
 

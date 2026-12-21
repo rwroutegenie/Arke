@@ -1,0 +1,91 @@
+name: windows-package
+
+# Builds the Windows exe and installer (x64 and ARM64) on every push to main and publishes them as
+# the "windows-latest" release, so the newest build is always on the Releases page.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: windows-package
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (${{ matrix.arch }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    env:
+      ARKE_REQUIRE_SETUP: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: windows-${{ matrix.arch }}
+          workspaces: ". -> target/dist"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about
+      - name: ARM64 target
+        if: matrix.arch == 'arm64'
+        run: rustup target add aarch64-pc-windows-msvc
+      - name: Install Inno Setup
+        uses: ./.github/actions/install-inno-setup
+      - name: Build (release-fast: no LTO, so it finishes sooner than a release build)
+        shell: bash
+        run: cargo xtask build nightly --fast --arch "${{ matrix.arch }}"
+      - name: Name the files
+        shell: bash
+        run: |
+          set -eux
+          ls -l dist-fast
+          notes=$(ls dist-fast/arke-*.md | head -1)
+          v=${notes#dist-fast/arke-}; v=${v%.md}
+          suffix=""; [ "${{ matrix.arch }}" = arm64 ] && suffix="-arm64"
+          mkdir out
+          cp "dist-fast/arke-$v$suffix.exe" "out/Routgenie-Explorer-windows-${{ matrix.arch }}.exe"
+          cp "dist-fast/arke-$v$suffix-setup.exe" "out/Routgenie-Explorer-windows-${{ matrix.arch }}-setup.exe"
+          echo "$v" > "out/version-${{ matrix.arch }}.txt"
+          (cd out && sha256sum *.exe > "Routgenie-Explorer-windows-${{ matrix.arch }}.sha256")
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ matrix.arch }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: windows-*
+          path: out
+          merge-multiple: true
+      - name: Publish as the latest Windows build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eux
+          ls -l out
+          version=$(cat out/version-x64.txt)
+          rm out/version-*.txt
+          gh release delete windows-latest --cleanup-tag --yes || true
+          gh release create windows-latest --prerelease --target "$GITHUB_SHA" \
+            --title "$version (build ${GITHUB_SHA:0:7})" \
+            --notes "The newest Windows build (x64 and ARM64), made automatically from commit ${GITHUB_SHA:0:8} on $(date -u +%Y-%m-%d). Not code-signed: SmartScreen may ask for confirmation the first time." \
+            out/*

@@ -1,0 +1,97 @@
+name: linux-package
+
+# Builds the Linux tarball and the .deb, .rpm and Arch packages (x86_64 and ARM64) on every push to
+# main and publishes them as the "linux-latest" release. Built in an AlmaLinux 9 container so the
+# program runs on older distributions too, as the original project's release does.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: linux-package
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    container: almalinux:9
+    env:
+      ARKE_UNPORTED: "1"
+      ARKE_REQUIRE_PACKAGES: "1"
+    steps:
+      - name: git
+        run: dnf -y install git
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build environment
+        uses: ./.github/actions/linux-build-env
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux-${{ matrix.arch }}
+          workspaces: ". -> target/dist"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about
+      - name: Build (release-fast: no LTO, so it finishes sooner than a release build)
+        shell: bash
+        run: cargo xtask build nightly --fast --arch "${{ matrix.arch }}"
+      - name: Name the files
+        shell: bash
+        run: |
+          set -eux
+          ls -l dist-fast
+          notes=$(ls dist-fast/arke-*.md | head -1)
+          v=${notes#dist-fast/arke-}; v=${v%.md}
+          mkdir out
+          for ext in tar.gz deb rpm pkg.tar.zst; do
+            cp "dist-fast/arke-$v-linux-${{ matrix.arch }}.$ext" "out/Routgenie-Explorer-linux-${{ matrix.arch }}.$ext"
+          done
+          echo "$v" > "out/version-${{ matrix.arch }}.txt"
+          (cd out && sha256sum Routgenie-Explorer-* > "Routgenie-Explorer-linux-${{ matrix.arch }}.sha256")
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: linux-*
+          path: out
+          merge-multiple: true
+      - name: Publish as the latest Linux build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eux
+          ls -l out
+          version=$(cat out/version-x86_64.txt)
+          rm out/version-*.txt
+          gh release delete linux-latest --cleanup-tag --yes || true
+          gh release create linux-latest --prerelease --target "$GITHUB_SHA" \
+            --title "$version (build ${GITHUB_SHA:0:7})" \
+            --notes "The newest Linux build (x86_64 and ARM64): a tarball and .deb, .rpm and Arch packages, made automatically from commit ${GITHUB_SHA:0:8} on $(date -u +%Y-%m-%d)." \
+            out/*

@@ -3428,7 +3428,7 @@ mod tests {
     fn routgenie_temp_copies_are_not_recorded_as_recent() {
         let temp = Path::new(r"C:\Users\u\AppData\Local\Temp");
         assert!(in_routgenie_temp(&temp.join(r"Routgenie Explorer\remote\h\a.txt"), temp));
-        assert!(in_routgenie_temp(&temp.join(r"ROUTGENIE\Remote\a.txt"), temp));
+        assert!(in_routgenie_temp(&temp.join(r"ROUTGENIE EXPLORER\Remote\a.txt"), temp));
         assert!(in_routgenie_temp(&temp.join(r"Routgenie Explorer drops\1\a.txt"), temp));
         assert!(!in_routgenie_temp(&temp.join("a.txt"), temp));
         assert!(!in_routgenie_temp(&temp.join(r"Arkeology\a.txt"), temp));

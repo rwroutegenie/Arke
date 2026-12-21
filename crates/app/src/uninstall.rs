@@ -959,7 +959,7 @@ mod tests {
     fn matches_its_own_exe_only() {
         let exe = Path::new(r"C:\Users\me\AppData\Local\Programs\Routgenie Explorer\routgenie.exe");
         assert!(crate::instance::same_file(
-            Path::new(r"c:\users\ME\appdata\local\programs\routgenie\ROUTGENIE.EXE"),
+            Path::new(r"c:\users\ME\appdata\local\programs\routgenie explorer\ROUTGENIE.EXE"),
             exe
         ));
         assert!(!crate::instance::same_file(
@@ -1058,7 +1058,7 @@ mod tests {
     #[test]
     fn refuses_folders_that_are_not_arkes_own() {
         assert!(check_folder(Path::new(r"C:\Users\me\AppData\Roaming\Routgenie Explorer")).is_ok());
-        assert!(check_folder(Path::new(r"C:\Users\me\AppData\Local\routgenie")).is_ok());
+        assert!(check_folder(Path::new(r"C:\Users\me\AppData\Local\routgenie explorer")).is_ok());
         for bad in [
             r"C:\Routgenie Explorer",
             r"C:\",

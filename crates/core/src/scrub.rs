@@ -41,6 +41,8 @@ const KNOWN: &[&str] = &[
     "3D Objects",
     "AppData",
     "Routgenie Explorer",
+    // The Scoop and package folders are named as the program is.
+    "routgenie",
     "Contacts",
     "Desktop",
     "Documents",

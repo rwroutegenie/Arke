@@ -931,6 +931,26 @@ fn every_place_that_takes_a_drop_is_listed() {
 /// `path NAME`; a key covers every static of that name in the file.
 const SHARED_STATE: &[(&str, &str)] = &[
     (
+        "platform/macos/menu.rs SESSIONS",
+        "the native menus read and not yet used; never drawn",
+    ),
+    (
+        "platform/macos/menu.rs NEXT_SESSION",
+        "the number of the next native menu; never drawn",
+    ),
+    (
+        "platform/macos/shell.rs CUT_AT",
+        "the clipboard's count after our last cut; read when pasting, never drawn",
+    ),
+    (
+        "platform/macos/shell.rs CACHE",
+        "what macOS answered, kept for the next ask; never drawn",
+    ),
+    (
+        "platform/macos/sys.rs CACHE",
+        "what macOS answered, kept for the next ask; never drawn",
+    ),
+    (
         "api.rs WINDOWS",
         "what the integration API reports of each window; never drawn",
     ),
@@ -1604,6 +1624,10 @@ fn shared_state_is_listed() {
 /// GPUI globals no view follows, each with why: not drawn, or drawn only when the window is
 /// refreshed anyway. Keys are `path Type`.
 const NOT_DRAWN: &[(&str, &str)] = &[
+    (
+        "lib.rs Held",
+        "keeps the global hotkey registered while the app runs; no view draws from it",
+    ),
     (
         "explorer/ahead.rs OpeningList",
         "the folder listed for a window being opened, until its pane takes it; never drawn",

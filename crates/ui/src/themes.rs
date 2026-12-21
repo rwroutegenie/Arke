@@ -28,21 +28,32 @@ pub const COLOR_KEYS: [&str; 17] = [
     "panel_title_text",
 ];
 
+/// Index of the window background (the frame).
 pub const WINDOW: usize = 0;
+/// Index of text on the window background.
 pub const WINDOW_TEXT: usize = 1;
+/// Index of the input field and file list background (the paper).
 pub const BASE: usize = 2;
+/// Index of the input field and file list text.
 pub const TEXT: usize = 4;
+/// Index of bright text, used for alerts.
 pub const BRIGHT_TEXT: usize = 7;
+/// Index of the selection colour (the accent).
 pub const HIGHLIGHT: usize = 8;
+/// Index of text on the selection.
 pub const HIGHLIGHT_TEXT: usize = 9;
+/// Index of the tooltip and menu background.
 pub const TOOLTIP_BASE: usize = 11;
+/// Index of disabled text.
 pub const DISABLED_TEXT: usize = 14;
 
 /// A built-in theme.
 pub struct Preset {
     /// What the settings file holds.
     pub id: &'static str,
+    /// The name shown in the lists.
     pub name: &'static str,
+    /// The 17 colours.
     pub colors: Colors,
 }
 

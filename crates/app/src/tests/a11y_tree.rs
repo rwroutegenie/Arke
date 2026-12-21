@@ -1170,8 +1170,9 @@ fn accent_swatches_and_custom(cx: &mut TestAppContext) {
         cx.debug_bounds("accent-code").is_none(),
         "the code waits for Custom"
     );
-    // The theme's tiles, the dark style, then the swatches.
-    cx.simulate_keystrokes("tab tab tab");
+    // The theme's tiles, the dark style, the colour themes' list, gallery and editor, then the
+    // swatches.
+    cx.simulate_keystrokes("tab tab tab tab tab tab");
     assert_eq!(focus_desc(&tree(cx)), Some(format!("RadioButton {routgenie}")));
     cx.simulate_keystrokes("right");
     assert_eq!(

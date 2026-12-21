@@ -500,6 +500,12 @@ pub(crate) async fn read_chunk(
     file.read(buf).await.map_err(lost)
 }
 
+/// Not the "none" and "clear" choices the library lists: they mean no encryption, no integrity
+/// check or no key exchange, and must never be offered.
+fn encrypts<N: AsRef<str>>(name: &N) -> bool {
+    !matches!(name.as_ref(), "none" | "clear")
+}
+
 /// russh's own preferences, with everything else it supports added after them: a server whose
 /// only offers are ones the defaults leave out (a home NAS with `aes128-gcm` alone, or older
 /// Diffie-Hellman groups) still connects, and the better choices stay first.
@@ -516,9 +522,9 @@ fn widened_preferences() -> russh::Preferred {
         }
     }
     let mut preferred = russh::Preferred::default();
-    widen(&mut preferred.kex, russh::kex::ALL_KEX_ALGORITHMS.iter().map(|n| **n));
-    widen(&mut preferred.cipher, russh::cipher::ALL_CIPHERS.iter().map(|n| **n));
-    widen(&mut preferred.mac, russh::mac::ALL_MAC_ALGORITHMS.iter().map(|n| **n));
+    widen(&mut preferred.kex, russh::kex::ALL_KEX_ALGORITHMS.iter().map(|n| **n).filter(encrypts));
+    widen(&mut preferred.cipher, russh::cipher::ALL_CIPHERS.iter().map(|n| **n).filter(encrypts));
+    widen(&mut preferred.mac, russh::mac::ALL_MAC_ALGORITHMS.iter().map(|n| **n).filter(encrypts));
     // Host keys: the modern ones first, then RSA in every hash it is signed with (older servers
     // offer only `ssh-rsa`, no hash).
     {

@@ -38,15 +38,6 @@ Most Windows PCs are x64.
 
 </div>
 
-> [!IMPORTANT]
-> Download Windows and Linux builds only from the original project's
-> [GitHub Releases](https://github.com/Koimsurai/Arke/releases) or its
-> [Scoop bucket](https://github.com/Koimsurai/scoop-bucket), and macOS builds only from this repository's
-> [releases page](https://github.com/rwroutegenie/Routgenie-Explorer/releases) (built by the
-> [macos-package workflow](.github/workflows/macos-package.yml), with SHA-256 checksums). Other download
-> sites aren't run by the authors; `arke-explorer.com` and `github.com/arke-file-explorer`
-> [serve malware](https://github.com/Koimsurai/Arke/issues/1034).
-
 <p align="center"><sub>Figures below were measured on Windows 11 by the original project.</sub></p>
 
 <table align="center">

@@ -40,7 +40,7 @@ jobs:
         run: rustup target add aarch64-pc-windows-msvc
       - name: Install Inno Setup
         uses: ./.github/actions/install-inno-setup
-      - name: Build (release-fast: no LTO, so it finishes sooner than a release build)
+      - name: Build (release-fast, no LTO, so it finishes sooner)
         shell: bash
         run: cargo xtask build nightly --fast --arch "${{ matrix.arch }}"
       - name: Name the files

@@ -46,7 +46,7 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-about
-      - name: Build (release-fast: no LTO, so it finishes sooner than a release build)
+      - name: Build (release-fast, no LTO, so it finishes sooner)
         shell: bash
         run: cargo xtask build nightly --fast --arch "${{ matrix.arch }}"
       - name: Name the files

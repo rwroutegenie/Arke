@@ -26,11 +26,11 @@ Fast, never freezes, GPU-rendered and written in Rust.</p>
 
 ### Download
 
-| Platform | Where |
-| --- | --- |
-| **Windows** (x64, ARM64) | [releases of the original project](https://github.com/Koimsurai/Arke/releases/latest): installer or portable exe |
-| **macOS** (Apple silicon) | [**Routgenie-Explorer-macos-arm64.dmg**](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [.zip](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.zip) · updated with every change · [How to open it](#macos) |
-| **Linux** (x86_64, ARM64) | [Linux install script](#linux) |
+| Platform | Where | Version | Published |
+| --- | --- | --- | --- |
+| **Windows** (x64, ARM64) | [releases of the original project](https://github.com/Koimsurai/Arke/releases/latest): installer or portable exe | ![version](https://img.shields.io/github/v/release/Koimsurai/Arke?label=&color=c2410c) | ![published](https://img.shields.io/github/release-date/Koimsurai/Arke?label=&color=555) |
+| **macOS** (Apple silicon) | [**Routgenie-Explorer-macos-arm64.dmg**](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.dmg) · [.zip](https://github.com/rwroutegenie/Routgenie-Explorer/releases/download/macos-latest/Routgenie-Explorer-macos-arm64.zip) · rebuilt with every change · [How to open it](#macos) | ![version](https://img.shields.io/github/v/release/rwroutegenie/Routgenie-Explorer?include_prereleases&display_name=release&label=&color=c2410c) | ![published](https://img.shields.io/github/release-date-pre/rwroutegenie/Routgenie-Explorer?label=&color=555) |
+| **Linux** (x86_64, ARM64) | [Linux install script](#linux), from the original project's releases | ![version](https://img.shields.io/github/v/release/Koimsurai/Arke?label=&color=c2410c) | ![published](https://img.shields.io/github/release-date/Koimsurai/Arke?label=&color=555) |
 
 Most Windows PCs are x64.
 

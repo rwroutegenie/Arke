@@ -69,6 +69,7 @@ jobs:
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/macos-port'
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -eux
           cp dist/*.dmg dist/Routgenie-Explorer-macos-arm64.dmg
@@ -76,6 +77,6 @@ jobs:
           (cd dist && shasum -a 256 Routgenie-Explorer-macos-arm64.dmg Routgenie-Explorer-macos-arm64.zip > Routgenie-Explorer-macos-arm64.sha256)
           gh release delete macos-latest --cleanup-tag --yes || true
           gh release create macos-latest --prerelease --target "$GITHUB_SHA" \
-            --title "macOS: latest build" \
+            --title "$VERSION (build ${GITHUB_SHA:0:7})" \
             --notes "The newest macOS build (Apple silicon), made automatically from commit ${GITHUB_SHA:0:8} on $(date -u +%Y-%m-%d). Not notarized: see the README for how to open it." \
             dist/Routgenie-Explorer-macos-arm64.dmg dist/Routgenie-Explorer-macos-arm64.zip dist/Routgenie-Explorer-macos-arm64.sha256

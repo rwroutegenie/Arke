@@ -1,6 +1,6 @@
 name: macos-package
 
-# Builds Arke.app, a .zip and a .dmg for Apple silicon on the fork while the port is written.
+# Builds Routgenie Explorer.app, a .zip and a .dmg for Apple silicon on the fork while the port is written.
 on:
   push:
     branches: [macos-port]
@@ -48,16 +48,16 @@ jobs:
           mnt=$(mktemp -d)
           hdiutil attach dist/*.dmg -mountpoint "$mnt" -nobrowse -readonly
           ls -l "$mnt"
-          codesign --verify --deep --strict "$mnt/Arke.app"
-          codesign -dv "$mnt/Arke.app" 2>&1 | head -5
-          plutil -p "$mnt/Arke.app/Contents/Info.plist" | head -12
-          file "$mnt/Arke.app/Contents/MacOS/arke"
+          codesign --verify --deep --strict "$mnt/Routgenie Explorer.app"
+          codesign -dv "$mnt/Routgenie Explorer.app" 2>&1 | head -5
+          plutil -p "$mnt/Routgenie Explorer.app/Contents/Info.plist" | head -12
+          file "$mnt/Routgenie Explorer.app/Contents/MacOS/arke"
           # Starts, and says what it is, without a window.
-          "$mnt/Arke.app/Contents/MacOS/arke" --version
+          "$mnt/Routgenie Explorer.app/Contents/MacOS/arke" --version
           hdiutil detach "$mnt"
       - uses: actions/upload-artifact@v4
         with:
-          name: arke-macos-arm64
+          name: Routgenie-Explorer-macos-arm64
           path: |
             dist/*.dmg
             dist/*.zip

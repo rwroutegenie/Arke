@@ -9,7 +9,7 @@ geben Sie diesem Issue ein 👍, statt ein neues zu eröffnen: Danach richten si
 
 ## Pull Requests
 
-Pull Requests nehme ich derzeit nicht an; sie werden automatisch geschlossen. Arke ist ein Ein-Personen-Projekt, und ich möchte
+Pull Requests nehme ich derzeit nicht an; sie werden automatisch geschlossen. Routgenie Explorer ist ein Ein-Personen-Projekt, und ich möchte
 für jede Zeile geradestehen können: sie verstehen, auf meinem eigenen Rechner testen und überall denselben Maßstab halten. Fremden
 Code gründlich zu prüfen dauert länger, als ihn selbst zu schreiben, und es ist schwer zu erkennen, ob jemand den Code versteht, den
 er einreicht. Ich plane, sie um Version 1.0 herum zu öffnen.
@@ -22,7 +22,7 @@ Ursache im Code gefunden haben, nennen Sie die Stelle im Issue; das ist oft scho
 
 Arkes Sprachen werden mit KI übersetzt und von Hand geprüft. Korrekturen von Menschen, die die Sprache sprechen, sind deshalb die
 wertvollste Hilfe. Nutzen Sie das
-[Übersetzungsformular](https://github.com/Koimsurai/Arke/issues/new?template=translation.yml): welche Sprache, wo in Arke, was
+[Übersetzungsformular](https://github.com/Koimsurai/Arke/issues/new?template=translation.yml): welche Sprache, wo in Routgenie Explorer, was
 jetzt dort steht und was dort stehen sollte. Mehrere kleine Korrekturen in einer Sprache können in ein Issue.
 
 Übersetzungen aus Forks oder Patches werden aus demselben Grund wie Pull Requests nicht übernommen: Jeder Text muss in denselben
@@ -31,5 +31,5 @@ gewünscht haben, gebeten, sie im Release Candidate zu lesen; ihre Korrekturen k
 
 ## Entwicklung und Veröffentlichung
 
-Wie man Arke selbst baut, die Regeln für den Code und der Ablauf einer Veröffentlichung stehen nur auf Englisch:
+Wie man Routgenie Explorer selbst baut, die Regeln für den Code und der Ablauf einer Veröffentlichung stehen nur auf Englisch:
 [CONTRIBUTING.md](CONTRIBUTING.md#development).

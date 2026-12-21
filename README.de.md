@@ -1,6 +1,6 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke-Logo"></p>
+<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Routgenie Explorer-Logo"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">Routgenie Explorer</h1>
 
 <p align="center"><b>Ein Dateimanager für Windows, der nie hängt.</b><br>
 GPU-gerendert, in Rust geschrieben, eine kleine exe.</p>
@@ -22,7 +22,7 @@ GPU-gerendert, in Rust geschrieben, eine kleine exe.</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.webp">
-  <img src=".github/assets/hero.webp" alt="Arke zeigt einen Ordner mit Vorschaubereich und Kontextmenü">
+  <img src=".github/assets/hero.webp" alt="Routgenie Explorer zeigt einen Ordner mit Vorschaubereich und Kontextmenü">
 </picture>
 
 <div align="center">
@@ -41,7 +41,7 @@ Nicht sicher, welche Version? Die meisten PCs sind x64.
 </div>
 
 > [!IMPORTANT]
-> Arke wird nur hier auf [GitHub Releases](https://github.com/Koimsurai/Arke/releases) und über den [Scoop-Bucket](https://github.com/Koimsurai/scoop-bucket) veröffentlicht, mit einem Spiegel auf [SourceForge](https://sourceforge.net/projects/arke/). Andere Download-Seiten werden nicht von mir betrieben, und ihre Dateien stimmen nicht mit den offiziellen Releases überein; `arke-explorer.com` und `github.com/arke-file-explorer` [verbreiten Schadsoftware](https://github.com/Koimsurai/Arke/issues/1034). Zu jedem Release gibt es SHA-256-Prüfsummen zum Abgleichen, und Arke verlangt beim ersten Start nie Administratorrechte.
+> Routgenie Explorer wird nur hier auf [GitHub Releases](https://github.com/Koimsurai/Arke/releases) und über den [Scoop-Bucket](https://github.com/Koimsurai/scoop-bucket) veröffentlicht, mit einem Spiegel auf [SourceForge](https://sourceforge.net/projects/arke/). Andere Download-Seiten werden nicht von mir betrieben, und ihre Dateien stimmen nicht mit den offiziellen Releases überein; `arke-explorer.com` und `github.com/arke-file-explorer` [verbreiten Schadsoftware](https://github.com/Koimsurai/Arke/issues/1034). Zu jedem Release gibt es SHA-256-Prüfsummen zum Abgleichen, und Routgenie Explorer verlangt beim ersten Start nie Administratorrechte.
 
 <table align="center">
   <tr>
@@ -52,14 +52,14 @@ Nicht sicher, welche Version? Die meisten PCs sind x64.
   </tr>
 </table>
 
-## Warum Arke
+## Warum Routgenie Explorer
 
 - **Es bleibt reaktionsfähig.** Auflisten, Sortieren, Vorschaubilder, Suche und Dateivorgänge laufen
   alle außerhalb des UI-Threads. Eine nicht erreichbare Netzwerkfreigabe oder ein Ordner mit 100.000
   Dateien hindert Sie nicht daran, zu scrollen, zu tippen oder zwischen Registerkarten zu wechseln.
 - **Es ist auch bei Dateien schnell.** Beim Kopieren arbeitet es mehrere Dateien gleichzeitig ab, und
   ein ganzer Ordner landet in einem Schritt im Papierkorb, egal wie viele Dateien er enthält.
-- **Es findet alles, sofort.** Arke führt einen Dateinamen-Index Ihrer lokalen Laufwerke, der beim
+- **Es findet alles, sofort.** Routgenie Explorer führt einen Dateinamen-Index Ihrer lokalen Laufwerke, der beim
   Öffnen schon aktuell ist.
 - **Es ist für die Arbeit in vielen Ordnern gleichzeitig gebaut.** Registerkarten in einer vertikalen
   Seitenleiste, Arbeitsbereiche und zwei Bereiche, die synchron navigieren oder ihren Inhalt
@@ -67,9 +67,9 @@ Nicht sicher, welche Version? Die meisten PCs sind x64.
 - **Es geht sorgsam mit Ihrem System um.** Unter Windows ändert sich nichts, solange Sie es nicht
   verlangen ([was sich ändern kann und wie es rückgängig gemacht wird](docs/system-changes.md), auf
   Englisch). Shell-Erweiterungen anderer Programme laufen in einem separaten Prozess, sodass eine
-  fehlerhafte Erweiterung Arke nicht zum Absturz bringen kann.
+  fehlerhafte Erweiterung Routgenie Explorer nicht zum Absturz bringen kann.
 
-Wenn Arke Ihnen nützt, hilft ein ⭐ auf GitHub anderen, es zu finden.
+Wenn Routgenie Explorer Ihnen nützt, hilft ein ⭐ auf GitHub anderen, es zu finden.
 
 ## Funktionen
 
@@ -83,7 +83,7 @@ Wenn Arke Ihnen nützt, hilft ein ⭐ auf GitHub anderen, es zu finden.
     <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/quick-look-dark.webp"><img src=".github/assets/quick-look.webp" alt="Die Schnellansicht zeigt eine Markdown-Datei"></picture><br><b>Schnellansicht</b><br>Die Leertaste zeigt eine Vorschau von Bildern, Kamera-Rohdateien, PDF, Office, Markdown, Code, Archiven, Videos und Audio.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/context-menu-dark.webp"><img src=".github/assets/context-menu.webp" alt="Das Kontextmenü von Arke"></picture><br><b>Ein schnelles Kontextmenü</b><br>Arkes eigenes Menü, das vollständige Windows-Menü ist einen Klick entfernt.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/context-menu-dark.webp"><img src=".github/assets/context-menu.webp" alt="Das Kontextmenü von Routgenie Explorer"></picture><br><b>Ein schnelles Kontextmenü</b><br>Routgenie Explorers eigenes Menü, das vollständige Windows-Menü ist einen Klick entfernt.</td>
     <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/themes-dark.webp"><img src=".github/assets/themes.webp" alt="Einstellungen für Design und Akzentfarbe, hell und dunkel"></picture><br><b>Ihre Farben</b><br>Helles, dunkles und dunkelgraues Design, Akzentfarben sowie eine Hintergrundtönung oder ein Hintergrundbild.</td>
   </tr>
 </table>
@@ -97,7 +97,7 @@ Wenn Arke Ihnen nützt, hilft ein ⭐ auf GitHub anderen, es zu finden.
 - **Orte**: Netzwerkfreigaben, die schnell fehlschlagen, wenn sie offline sind, und viele kleine
   Dateien gleichzeitig annehmen, OneDrive-Status, Smartphones, SFTP und WebDAV (experimentell) sowie zip-, 7z-, tar- und RAR-Archive.
 - **Windows**: öffnet auf Wunsch Ordner statt des Datei-Explorers, und Skripte und Launcher können mit
-  Arke zusammenarbeiten ([Integration](docs/integration.md), auf Englisch).
+  Routgenie Explorer zusammenarbeiten ([Integration](docs/integration.md), auf Englisch).
 - **Tastatur und Screenreader**: alles ist per Tastatur erreichbar, jede Tastenkombination lässt sich
   ändern ([Tastaturanleitung](docs/keyboard.md), auf Englisch), und es funktioniert mit Screenreadern
   (mit NVDA geprüft).
@@ -106,18 +106,18 @@ Wenn Arke Ihnen nützt, hilft ein ⭐ auf GitHub anderen, es zu finden.
 
 ## Leistung
 
-<p align="center"><img src=".github/assets/responsive.gif" alt="Arke in einem Ordner mit 100.000 Dateien: Scrollen, Umkehren der Sortierung und Öffnen der Suche, während der Ordner noch aufgelistet wird, dann die Meldung über einen nicht erreichbaren Server, während das Navigieren weitergeht (Echtzeit)"></p>
+<p align="center"><img src=".github/assets/responsive.gif" alt="Routgenie Explorer in einem Ordner mit 100.000 Dateien: Scrollen, Umkehren der Sortierung und Öffnen der Suche, während der Ordner noch aufgelistet wird, dann die Meldung über einen nicht erreichbaren Server, während das Navigieren weitergeht (Echtzeit)"></p>
 
 Nebeneinander auf demselben PC und mit denselben Dateien, jeweils ab dem Tastendruck gemessen (die
 Timer zeigen echte Sekunden):
 
-<p align="center"><img src=".github/assets/copy-compare.gif" alt="Kopieren eines Ordners mit 20.011 Dateien (154 MB) in einen anderen Ordner: Arke in 22,2 s, der Datei-Explorer in 208,1 s (8-fache Geschwindigkeit; die Timer zeigen echte Sekunden)"><br><sub>20.011 Dateien (154 MB) in einen anderen Ordner kopieren · 8-fache Geschwindigkeit</sub></p>
+<p align="center"><img src=".github/assets/copy-compare.gif" alt="Kopieren eines Ordners mit 20.011 Dateien (154 MB) in einen anderen Ordner: Routgenie Explorer in 22,2 s, der Datei-Explorer in 208,1 s (8-fache Geschwindigkeit; die Timer zeigen echte Sekunden)"><br><sub>20.011 Dateien (154 MB) in einen anderen Ordner kopieren · 8-fache Geschwindigkeit</sub></p>
 
-<p align="center"><img src=".github/assets/delete-compare.gif" alt="Ein Ordner mit 20.011 Dateien wird in den Papierkorb verschoben: Arke in 0,2 s, der Datei-Explorer in 22,0 s (2-fache Geschwindigkeit; die Timer zeigen echte Sekunden)"><br><sub>Diesen Ordner in den Papierkorb verschieben · 2-fache Geschwindigkeit</sub></p>
+<p align="center"><img src=".github/assets/delete-compare.gif" alt="Ein Ordner mit 20.011 Dateien wird in den Papierkorb verschoben: Routgenie Explorer in 0,2 s, der Datei-Explorer in 22,0 s (2-fache Geschwindigkeit; die Timer zeigen echte Sekunden)"><br><sub>Diesen Ordner in den Papierkorb verschieben · 2-fache Geschwindigkeit</sub></p>
 
-<p align="center"><img src=".github/assets/search-compare.gif" alt="Suche nach mintty.exe auf dem gesamten Laufwerk C:, außerhalb der Ordner, die die Windows-Suche indiziert: Arke findet die Datei in 3,4 s, der Datei-Explorer hat nach 90 s kein Ergebnis (6-fache Geschwindigkeit; die Timer zeigen echte Sekunden)"><br><sub>Eine Datei irgendwo auf C: finden · 6-fache Geschwindigkeit</sub></p>
+<p align="center"><img src=".github/assets/search-compare.gif" alt="Suche nach mintty.exe auf dem gesamten Laufwerk C:, außerhalb der Ordner, die die Windows-Suche indiziert: Routgenie Explorer findet die Datei in 3,4 s, der Datei-Explorer hat nach 90 s kein Ergebnis (6-fache Geschwindigkeit; die Timer zeigen echte Sekunden)"><br><sub>Eine Datei irgendwo auf C: finden · 6-fache Geschwindigkeit</sub></p>
 
-| | Arke 0.14 | Zum Vergleich |
+| | Routgenie Explorer 0.14 | Zum Vergleich |
 | --- | --- | --- |
 | 20.011 Dateien (154 MB) in einen anderen Ordner kopieren | 22,2 s | Datei-Explorer: 208,1 s |
 | Einen Ordner mit 20.011 Dateien in den Papierkorb verschieben | 0,2 s | Datei-Explorer: 22,0 s |
@@ -134,22 +134,22 @@ Alles auf einem PC mit vom Unternehmen verwaltetem Virenschutz, der jedes Progra
 Microsoft Defender sind die Abstände kleiner: [Werte von einem anderen PC](docs/benchmarks.md#with-microsoft-defender-alone) (auf Englisch).<br>
 \* Außerhalb der Ordner, die die Windows-Suche indiziert; innerhalb davon ist der Datei-Explorer
 deutlich schneller.<br>
-† Das Fenster von Arke brauchte bei jedem Start 2 bis 4 s, um zu erscheinen, während der Virenschutz
-es prüfte. Vom Erscheinen des Fensters bis zur vollständigen Liste: Arke 0,3 s, File Pilot 2,7 s,
+† Das Fenster von Routgenie Explorer brauchte bei jedem Start 2 bis 4 s, um zu erscheinen, während der Virenschutz
+es prüfte. Vom Erscheinen des Fensters bis zur vollständigen Liste: Routgenie Explorer 0,3 s, File Pilot 2,7 s,
 Datei-Explorer 5,3 s.<br>
-‡ Eine Windows-Freigabe an einem Laptop über WLAN (etwa 20 MB/s). Arke kopiert mehrere Dateien
+‡ Eine Windows-Freigabe an einem Laptop über WLAN (etwa 20 MB/s). Routgenie Explorer kopiert mehrere Dateien
 gleichzeitig und fordert SMB-Komprimierung an, die bei Text am meisten bringt; bereits komprimierte
 Dateien profitieren weniger.<br>
 [So wurde gemessen](docs/benchmarks.md) (auf Englisch)
 
 ## Installation
 
-Beide Downloads sind dasselbe Arke, mit denselben Funktionen und Updates:
+Beide Downloads sind dasselbe Routgenie Explorer, mit denselben Funktionen und Updates:
 
-- **Installer**: fügt Arke dem Startmenü und Einstellungen › Apps hinzu, für Ihr Konto ohne
+- **Installer**: fügt Routgenie Explorer dem Startmenü und Einstellungen › Apps hinzu, für Ihr Konto ohne
   Administratorgenehmigung oder für alle Benutzer.
 - **Portabel**: eine einzelne exe, die aus jedem Ordner läuft. Einstellungen › Info und Updates ›
-  **Arke von diesem PC entfernen** entfernt sie.
+  **Routgenie Explorer von diesem PC entfernen** entfernt sie.
 
 Mit [Scoop](https://scoop.sh), das es danach auch aktuell hält:
 
@@ -158,13 +158,13 @@ scoop bucket add arke https://github.com/Koimsurai/scoop-bucket
 scoop install arke/arke
 ```
 
-Arke prüft etwa einmal pro Stunde auf GitHub, ob es eine neue Version gibt, und installiert nur
+Routgenie Explorer prüft etwa einmal pro Stunde auf GitHub, ob es eine neue Version gibt, und installiert nur
 Dateien, die mit seinem eigenen Schlüssel signiert sind. Die exe-Dateien sind für Windows nicht
 codesigniert, daher fragt SmartScreen beim ersten Mal möglicherweise nach einer Bestätigung.
 
 ### Linux-Vorschau
 
-Arke läuft auch unter Linux, vorerst als Vorschau, die mit den Release Candidates erscheint: X11 und
+Routgenie Explorer läuft auch unter Linux, vorerst als Vorschau, die mit den Release Candidates erscheint: X11 und
 Wayland, x86_64 und ARM64. Dieser Befehl installiert es ohne root in Ihrem Home-Verzeichnis:
 
 ```bash
@@ -179,7 +179,7 @@ Englisch)
 <details>
 <summary><b>Betrifft mich die AGPL, wenn ich es nur verwende, privat oder bei der Arbeit?</b></summary>
 
-Nein. Die Lizenz begründet nur dann Pflichten, wenn Sie ein verändertes Arke weitergeben (oder über
+Nein. Die Lizenz begründet nur dann Pflichten, wenn Sie ein verändertes Routgenie Explorer weitergeben (oder über
 ein Netzwerk anbieten); die Nutzung, auch in einem Unternehmen, bringt keine mit sich.
 
 </details>
@@ -188,10 +188,10 @@ ein Netzwerk anbieten); die Nutzung, auch in einem Unternehmen, bringt keine mit
 <summary><b>Was ändert es an meinem System, und wie entferne ich es?</b></summary>
 
 Nichts, solange Sie es nicht verlangen. Der Installer, der optionale Suchdienst und die optionale
-Einstellung „Ordner in Arke öffnen“ schreiben in die Registrierung, und jedes davon wird rückgängig
+Einstellung „Ordner in Routgenie Explorer öffnen“ schreiben in die Registrierung, und jedes davon wird rückgängig
 gemacht, wenn Sie es entfernen oder ausschalten.
-[What Arke changes on your system](docs/system-changes.md) (auf Englisch) listet jeden Schlüssel und
-jede Datei auf. Einstellungen › Info und Updates › **Arke von diesem PC entfernen** entfernt alles.
+[What Routgenie Explorer changes on your system](docs/system-changes.md) (auf Englisch) listet jeden Schlüssel und
+jede Datei auf. Einstellungen › Info und Updates › **Routgenie Explorer von diesem PC entfernen** entfernt alles.
 
 </details>
 
@@ -204,7 +204,7 @@ arke-<version>.exe -R Koimsurai/Arke` bestätigt, dass eine exe vom Release-Work
 Repositorys gebaut wurde, und Sie können sie auch selbst aus dem Quellcode bauen.
 
 Manche Virenscanner blockieren jede neue Version, bis Sie sie erlauben. Wenn einer die neue Version
-nach einem Update stoppt, stellt Arke die zuvor genutzte Version wieder her und sagt es Ihnen;
+nach einem Update stoppt, stellt Routgenie Explorer die zuvor genutzte Version wieder her und sagt es Ihnen;
 erlauben Sie `arke.exe` und aktualisieren Sie erneut.
 
 </details>
@@ -213,47 +213,47 @@ erlauben Sie `arke.exe` und aktualisieren Sie erneut.
 <summary><b>Wird es eine Linux- oder macOS-Version geben?</b></summary>
 
 Für Linux gibt es eine [Vorschau](#linux-vorschau). macOS kommt später: Eine erste Untersuchung zeigt,
-dass Arke dort laufen kann, einen Termin gibt es aber noch nicht
+dass Routgenie Explorer dort laufen kann, einen Termin gibt es aber noch nicht
 ([aktueller Stand](https://github.com/Koimsurai/Arke/discussions/1314)).
 
 </details>
 
-## Was Arke nicht macht
+## Was Routgenie Explorer nicht macht
 
 Diese Wünsche kommen oft und sind entschieden; [die Gründe und was Sie stattdessen nutzen
 können](docs/what-arke-wont-do.md) (auf Englisch).
 
-- **Plugins, die in Arke laufen.** Andere Programme arbeiten über die
+- **Plugins, die in Routgenie Explorer laufen.** Andere Programme arbeiten über die
   [Integrations-API](docs/integration.md) mit ihm zusammen.
 - **Standardmäßig Code in andere Programme einschleusen.** Ihre Öffnen- und Speichern-Dialoge zu
   ersetzen würde das erfordern; [aktueller Stand](https://github.com/Koimsurai/Arke/discussions/1288).
 - **Sich selbst als Administrator ausführen.** Nur der Vorgang, der es braucht, fragt danach.
 - **Sonderunterstützung für ein einzelnes Programm.**
-- **Das Windows-eigene Kontextmenü** anstelle des Arke-Menüs. Die Einträge anderer Programme stehen auch
-  im Arke-Menü, auf Wunsch alle in der ersten Ebene.
+- **Das Windows-eigene Kontextmenü** anstelle des Routgenie Explorer-Menüs. Die Einträge anderer Programme stehen auch
+  im Routgenie Explorer-Menü, auf Wunsch alle in der ersten Ebene.
 - **Netzwerkzugriffe, um die Sie nicht gebeten haben**, oder Telemetrie.
-- **Ein Webbrowser** in Arke.
-- **Eine Einstellung für jede Vorliebe** oder **alles, was Arke langsamer macht**.
+- **Ein Webbrowser** in Routgenie Explorer.
+- **Eine Einstellung für jede Vorliebe** oder **alles, was Routgenie Explorer langsamer macht**.
 - **Pull Requests**, bis etwa 1.0.
 
 ## Rückmeldung
 
 **Einstellungen › Info und Updates › Problem melden** füllt ein Issue mit Ihren Versionen, den
 wichtigsten Einstellungen und den letzten Protokollzeilen aus, wobei Ihr Konto sowie Computer-,
-Server- und Dateinamen entfernt werden. Außerdem enthält es, wie Arke installiert ist (Ordnernamen
+Server- und Dateinamen entfernt werden. Außerdem enthält es, wie Routgenie Explorer installiert ist (Ordnernamen
 verborgen), seinen Speicherverbrauch, die Virenschutzprodukte aus Windows-Sicherheit und ob sie
 aktiv sind, die Virenschutz-Dateisystemfilter sowie für jedes Laufwerk Typ, Dateisystem, Dev Drive,
 BitLocker-Sperre und freien Speicher (Bezeichnungen verborgen). Sie sehen den genauen Text, bevor
-etwas gesendet wird. Wenn Arke nicht startet, liegt das Protokoll unter
+etwas gesendet wird. Wenn Routgenie Explorer nicht startet, liegt das Protokoll unter
 `%LOCALAPPDATA%\Arke\arke.log` (unter Linux `~/.local/state/arke/arke.log`). Ideen und Korrekturen am Wortlaut sind ebenfalls als
 [Issues](https://github.com/Koimsurai/Arke/issues) willkommen.
 
-## Arke unterstützen
+## Routgenie Explorer unterstützen
 
-Arke ist kostenlos und Open Source, es gibt keine Bezahlversion, und alle Funktionen sind für alle da. Wer
+Routgenie Explorer ist kostenlos und Open Source, es gibt keine Bezahlversion, und alle Funktionen sind für alle da. Wer
 sich bedanken möchte, kann das über [Ko-fi](https://ko-fi.com/koimsurai) oder
 [爱发电 (Afdian)](https://afdian.com/a/koimsurai) (WeChat Pay und Alipay) tun.
-Das Geld fließt nur in die KI-Werkzeuge, mit denen Arke entwickelt wird, und in Testgeräte. Es schaltet
+Das Geld fließt nur in die KI-Werkzeuge, mit denen Routgenie Explorer entwickelt wird, und in Testgeräte. Es schaltet
 nichts frei, und nichts zu geben ist völlig in Ordnung.
 
 ## Aus dem Quellcode bauen
@@ -279,20 +279,20 @@ Signieren von Hand freigegeben.
 
 ## Datenschutz
 
-Arke erhebt oder sendet keine Daten über Sie oder Ihre Dateien. Es geht nur online, um auf GitHub
+Routgenie Explorer erhebt oder sendet keine Daten über Sie oder Ihre Dateien. Es geht nur online, um auf GitHub
 nach einer neuen Version zu suchen (abschaltbar), um eine herunterzuladen und um die
 Netzwerkorte zu erreichen, die Sie selbst öffnen
 ([Details](docs/system-changes.md#network-access), auf Englisch).
 
 ## Danksagung
 
-Arke baut auf [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) auf, dem
+Routgenie Explorer baut auf [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) auf, dem
 UI-Framework des Zed-Editors. Die Suchsyntax folgt [Everything](https://www.voidtools.com/), das
 Aussehen verdankt der App [Files](https://files.community/) sehr viel, und die
 Registerkarten-Seitenleiste ist eine Verbeugung vor dem Arc-Browser. Danke an die
 [LINUX DO](https://linux.do)-Community.
 
-Arke war der App-Tipp in [Windows Weekly 1013](https://twit.tv/shows/windows-weekly/episodes/1013) und wurde
+Routgenie Explorer war der App-Tipp in [Windows Weekly 1013](https://twit.tv/shows/windows-weekly/episodes/1013) und wurde
 vorgestellt von [Thurrott](https://www.thurrott.com/windows/windows-11/344630/tip-get-this-free-rust-based-file-explorer-replacement),
 [WinFuture](https://winfuture.de/news,163197.html),
 [Neowin](https://www.neowin.net/news/all-new-windows-11-file-explorer-shows-insane-speed-feats-vs-official-microsoft-app/),
@@ -306,9 +306,9 @@ vorgestellt von [Thurrott](https://www.thurrott.com/windows/windows-11/344630/ti
 
 ## Der Name
 
-Arke ist in der griechischen Mythologie die Zwillingsschwester der Iris, der Göttin des Regenbogens und
+Routgenie Explorer ist in der griechischen Mythologie die Zwillingsschwester der Iris, der Göttin des Regenbogens und
 Götterbotin. Zuerst wollte ich das Programm Iris nennen: schnell, schön und immer dabei, etwas von
-einem Ort zum anderen zu bringen. Aber Iris kennt schon jeder. Auch Arke hatte schimmernde Flügel, bis
+einem Ort zum anderen zu bringen. Aber Iris kennt schon jeder. Auch Routgenie Explorer hatte schimmernde Flügel, bis
 sie sich auf die Seite der Titanen stellte und Zeus sie ihr wegnahm. Manche sagen, sie sei der zweite,
 blassere Regenbogen neben dem ihrer Schwester; halten Sie beim nächsten doppelten Regenbogen nach ihr
 Ausschau. Der Name ist auch eine Verbeugung vor dem Browser Arc.

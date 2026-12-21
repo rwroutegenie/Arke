@@ -601,7 +601,7 @@ impl Workspace {
         let explorer = view.read(cx);
         match explorer.display_path() {
             Some(_) => format!("{} - Arke", explorer.tab_title()),
-            None => "Arke".into(),
+            None => "Routgenie Explorer".into(),
         }
     }
 

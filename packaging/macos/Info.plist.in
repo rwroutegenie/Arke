@@ -13,9 +13,9 @@
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Arke</string>
+    <string>Routgenie Explorer</string>
     <key>CFBundleDisplayName</key>
-    <string>Arke</string>
+    <string>Routgenie Explorer</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -30,10 +30,10 @@
     <true/>
     <key>NSSupportsAutomaticGraphicsSwitching</key>
     <true/>
-    <!-- Shown when Arke first asks Finder to move files to the Trash or show Get Info. -->
+    <!-- Shown when Routgenie Explorer first asks Finder to move files to the Trash or show Get Info. -->
     <key>NSAppleEventsUsageDescription</key>
-    <string>Arke asks Finder to move files to the Trash and to show their Get Info windows.</string>
-    <!-- Arke can be chosen in Finder's Open With for folders. -->
+    <string>Routgenie Explorer asks Finder to move files to the Trash and to show their Get Info windows.</string>
+    <!-- Routgenie Explorer can be chosen in Finder's Open With for folders. -->
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>

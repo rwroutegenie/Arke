@@ -248,37 +248,37 @@ ctx.split_off:
   pl: Wróć do jednego okienka
   uk: Повернутися до однієї панелі
 menu.set_background:
-  en: Set as Arke background
-  zh-TW: "設為 Arke 背景"
-  zh-CN: 设为 Arke 背景
+  en: Set as Routgenie Explorer background
+  zh-TW: "設為 Routgenie Explorer 背景"
+  zh-CN: 设为 Routgenie Explorer 背景
   de: Als Arke-Hintergrund festlegen
-  es: Establecer como fondo de Arke
-  pt-BR: Definir como plano de fundo do Arke
-  ja: Arke の背景に設定
-  ru: "Сделать фоном Arke"
-  fr: "Définir comme arrière-plan d'Arke"
-  ko: "Arke 배경으로 설정"
-  th: "ตั้งเป็นพื้นหลังของ Arke"
-  vi: Đặt làm nền của Arke
-  it: Imposta come sfondo di Arke
-  pl: Ustaw jako tło Arke
-  uk: Зробити фоном Arke
+  es: Establecer como fondo de Routgenie Explorer
+  pt-BR: Definir como plano de fundo do Routgenie Explorer
+  ja: Routgenie Explorer の背景に設定
+  ru: "Сделать фоном Routgenie Explorer"
+  fr: "Définir comme arrière-plan d'Routgenie Explorer"
+  ko: "Routgenie Explorer 배경으로 설정"
+  th: "ตั้งเป็นพื้นหลังของ Routgenie Explorer"
+  vi: Đặt làm nền của Routgenie Explorer
+  it: Imposta come sfondo di Routgenie Explorer
+  pl: Ustaw jako tło Routgenie Explorer
+  uk: Зробити фоном Routgenie Explorer
 menu.import_settings:
-  en: Import as Arke settings
-  zh-TW: 匯入 Arke 設定
-  zh-CN: 导入 Arke 设置
+  en: Import as Routgenie Explorer settings
+  zh-TW: 匯入 Routgenie Explorer 設定
+  zh-CN: 导入 Routgenie Explorer 设置
   de: Als Arke-Einstellungen importieren
-  es: Importar como configuración de Arke
-  pt-BR: Importar como configurações do Arke
-  ja: Arke の設定としてインポート
-  ru: "Импортировать как параметры Arke"
-  fr: "Importer comme paramètres d'Arke"
-  ko: "Arke 설정으로 가져오기"
-  th: "นำเข้าเป็นการตั้งค่าของ Arke"
-  vi: Nhập làm cài đặt Arke
-  it: Importa come impostazioni di Arke
-  pl: Importuj jako ustawienia Arke
-  uk: Імпортувати як налаштування Arke
+  es: Importar como configuración de Routgenie Explorer
+  pt-BR: Importar como configurações do Routgenie Explorer
+  ja: Routgenie Explorer の設定としてインポート
+  ru: "Импортировать как параметры Routgenie Explorer"
+  fr: "Importer comme paramètres d'Routgenie Explorer"
+  ko: "Routgenie Explorer 설정으로 가져오기"
+  th: "นำเข้าเป็นการตั้งค่าของ Routgenie Explorer"
+  vi: Nhập làm cài đặt Routgenie Explorer
+  it: Importa come impostazioni di Routgenie Explorer
+  pl: Importuj jako ustawienia Routgenie Explorer
+  uk: Імпортувати як налаштування Routgenie Explorer
 openwith.title:
   en: Open with
   zh-TW: 「以…開啟」的程式
@@ -1452,53 +1452,53 @@ tray.open:
   pl: Nowe okno
   uk: Створити вікно
 tray.takeover:
-  en: Open folders in Arke
-  zh-TW: 用 Arke 開啟資料夾
-  zh-CN: 用 Arke 打开文件夹
-  de: Ordner in Arke öffnen
-  es: Abrir carpetas en Arke
-  pt-BR: Abrir pastas no Arke
-  ja: フォルダーを Arke で開く
-  ru: "Открывать папки в Arke"
-  fr: "Ouvrir les dossiers dans Arke"
-  ko: "Arke에서 폴더 열기"
-  th: "เปิดโฟลเดอร์ใน Arke"
-  vi: Mở thư mục bằng Arke
-  it: Apri le cartelle in Arke
-  pl: Otwieraj foldery w Arke
-  uk: Відкривати папки в Arke
+  en: Open folders in Routgenie Explorer
+  zh-TW: 用 Routgenie Explorer 開啟資料夾
+  zh-CN: 用 Routgenie Explorer 打开文件夹
+  de: Ordner in Routgenie Explorer öffnen
+  es: Abrir carpetas en Routgenie Explorer
+  pt-BR: Abrir pastas no Routgenie Explorer
+  ja: フォルダーを Routgenie Explorer で開く
+  ru: "Открывать папки в Routgenie Explorer"
+  fr: "Ouvrir les dossiers dans Routgenie Explorer"
+  ko: "Routgenie Explorer에서 폴더 열기"
+  th: "เปิดโฟลเดอร์ใน Routgenie Explorer"
+  vi: Mở thư mục bằng Routgenie Explorer
+  it: Apri le cartelle in Routgenie Explorer
+  pl: Otwieraj foldery w Routgenie Explorer
+  uk: Відкривати папки в Routgenie Explorer
 tray.quit:
-  en: Quit Arke
-  zh-TW: 結束 Arke
-  zh-CN: 退出 Arke
-  de: Arke beenden
-  es: Salir de Arke
-  pt-BR: Sair do Arke
-  ja: Arke を終了
-  ru: "Выйти из Arke"
-  fr: "Quitter Arke"
-  ko: "Arke 종료"
-  th: "ออกจาก Arke"
-  vi: Thoát Arke
-  it: Esci da Arke
-  pl: Zakończ Arke
-  uk: Вийти з Arke
+  en: Quit Routgenie Explorer
+  zh-TW: 結束 Routgenie Explorer
+  zh-CN: 退出 Routgenie Explorer
+  de: Routgenie Explorer beenden
+  es: Salir de Routgenie Explorer
+  pt-BR: Sair do Routgenie Explorer
+  ja: Routgenie Explorer を終了
+  ru: "Выйти из Routgenie Explorer"
+  fr: "Quitter Routgenie Explorer"
+  ko: "Routgenie Explorer 종료"
+  th: "ออกจาก Routgenie Explorer"
+  vi: Thoát Routgenie Explorer
+  it: Esci da Routgenie Explorer
+  pl: Zakończ Routgenie Explorer
+  uk: Вийти з Routgenie Explorer
 tray.update:
-  en: "Update to Arke %{version}"
-  zh-TW: "更新到 Arke %{version}"
-  zh-CN: "更新到 Arke %{version}"
-  de: Auf Arke %{version} aktualisieren
-  es: Actualizar a Arke %{version}
-  pt-BR: Atualizar para o Arke %{version}
-  ja: Arke %{version} に更新
-  ru: "Обновить до Arke %{version}"
-  fr: "Mettre à jour vers Arke %{version}"
-  ko: "Arke %{version}(으)로 업데이트"
-  th: "อัปเดตเป็น Arke %{version}"
-  vi: Cập nhật lên Arke %{version}
-  it: Aggiorna ad Arke %{version}
-  pl: Zaktualizuj do Arke %{version}
-  uk: Оновити до Arke %{version}
+  en: "Update to Routgenie Explorer %{version}"
+  zh-TW: "更新到 Routgenie Explorer %{version}"
+  zh-CN: "更新到 Routgenie Explorer %{version}"
+  de: Auf Routgenie Explorer %{version} aktualisieren
+  es: Actualizar a Routgenie Explorer %{version}
+  pt-BR: Atualizar para o Routgenie Explorer %{version}
+  ja: Routgenie Explorer %{version} に更新
+  ru: "Обновить до Routgenie Explorer %{version}"
+  fr: "Mettre à jour vers Routgenie Explorer %{version}"
+  ko: "Routgenie Explorer %{version}(으)로 업데이트"
+  th: "อัปเดตเป็น Routgenie Explorer %{version}"
+  vi: Cập nhật lên Routgenie Explorer %{version}
+  it: Aggiorna ad Routgenie Explorer %{version}
+  pl: Zaktualizuj do Routgenie Explorer %{version}
+  uk: Оновити до Routgenie Explorer %{version}
 menu.host_blocked:
   en: "The Windows menu was blocked (usually by antivirus)"
   zh-TW: "Windows 選單遭到封鎖（通常是防毒軟體）"
@@ -2257,7 +2257,7 @@ menu.add_to_shelf:
   it: Aggiungi allo scaffale
   pl: Dodaj do półki
   uk: Додати на полицю
-# ─── Access keys of Arke's own context menus: the letter only, in every language. The key is the
+# ─── Access keys of Routgenie Explorer's own context menus: the letter only, in every language. The key is the
 # first such letter in the matching menu.* label (the key names are in the access_tests of
 # explorer/menu/access.rs); Chinese and Japanese write it after the text, as "(C)". "-" is no key.
 # Within one menu level every letter must differ (a unit test checks it for each language).

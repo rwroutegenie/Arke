@@ -1,6 +1,6 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Логотип Arke"></p>
+<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Логотип Routgenie Explorer"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">Routgenie Explorer</h1>
 
 <p align="center"><b>Проводник для Windows, который никогда не зависает.</b><br>
 Отрисовка на GPU, написан на Rust, один небольшой exe.</p>
@@ -22,7 +22,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.webp">
-  <img src=".github/assets/hero.webp" alt="Arke показывает папку с областью просмотра и контекстным меню">
+  <img src=".github/assets/hero.webp" alt="Routgenie Explorer показывает папку с областью просмотра и контекстным меню">
 </picture>
 
 <div align="center">
@@ -41,7 +41,7 @@
 </div>
 
 > [!IMPORTANT]
-> Arke публикуется только здесь, в [GitHub Releases](https://github.com/Koimsurai/Arke/releases), и в [Scoop bucket](https://github.com/Koimsurai/scoop-bucket), а зеркало находится на [SourceForge](https://sourceforge.net/projects/arke/). Другие сайты для загрузки не мои, и их файлы не совпадают с официальными релизами; `arke-explorer.com` и `github.com/arke-file-explorer` [распространяют вредоносное ПО](https://github.com/Koimsurai/Arke/issues/1034). К каждому релизу приложены контрольные суммы SHA-256 для проверки, а при первом запуске Arke никогда не запрашивает права администратора.
+> Routgenie Explorer публикуется только здесь, в [GitHub Releases](https://github.com/Koimsurai/Arke/releases), и в [Scoop bucket](https://github.com/Koimsurai/scoop-bucket), а зеркало находится на [SourceForge](https://sourceforge.net/projects/arke/). Другие сайты для загрузки не мои, и их файлы не совпадают с официальными релизами; `arke-explorer.com` и `github.com/arke-file-explorer` [распространяют вредоносное ПО](https://github.com/Koimsurai/Arke/issues/1034). К каждому релизу приложены контрольные суммы SHA-256 для проверки, а при первом запуске Routgenie Explorer никогда не запрашивает права администратора.
 
 <table align="center">
   <tr>
@@ -52,23 +52,23 @@
   </tr>
 </table>
 
-## Почему Arke
+## Почему Routgenie Explorer
 
 - **Он остается отзывчивым.** Построение списка, сортировка, эскизы, поиск и файловые операции
   выполняются вне потока интерфейса. Недоступная сетевая папка или папка со 100 000 файлов не
   мешает прокручивать, печатать и переключать вкладки.
 - **С файлами он тоже быстр.** Копирование идет сразу по нескольким файлам, а целая папка уходит в
   Корзину за один шаг, сколько бы файлов в ней ни было.
-- **Он мгновенно находит что угодно.** Arke ведет индекс имен файлов на ваших локальных дисках,
+- **Он мгновенно находит что угодно.** Routgenie Explorer ведет индекс имен файлов на ваших локальных дисках,
   актуальный уже в момент открытия.
 - **Он создан для работы со многими папками одновременно.** Вкладки на вертикальной боковой панели,
   рабочие области и две панели, которые синхронно перемещаются или сравнивают содержимое.
 - **Он бережно относится к вашей системе.** В Windows ничего не меняется, пока вы сами не попросите
   ([что может измениться и как это отменить](docs/system-changes.md), на английском). Расширения
   оболочки других программ работают в отдельном процессе, поэтому ошибка в одном из них не обрушит
-  Arke.
+  Routgenie Explorer.
 
-Если Arke вам полезен, звезда ⭐ на GitHub поможет другим найти его.
+Если Routgenie Explorer вам полезен, звезда ⭐ на GitHub поможет другим найти его.
 
 ## Возможности
 
@@ -82,7 +82,7 @@
     <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/quick-look-dark.webp"><img src=".github/assets/quick-look.webp" alt="Быстрый просмотр показывает файл Markdown"></picture><br><b>Быстрый просмотр</b><br>Пробел показывает изображения, файлы RAW с камер, PDF, Office, Markdown, код, архивы, видео и аудио.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/context-menu-dark.webp"><img src=".github/assets/context-menu.webp" alt="Контекстное меню Arke"></picture><br><b>Быстрое контекстное меню</b><br>Собственное меню Arke; полное меню Windows — в один щелчок.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/context-menu-dark.webp"><img src=".github/assets/context-menu.webp" alt="Контекстное меню Routgenie Explorer"></picture><br><b>Быстрое контекстное меню</b><br>Собственное меню Routgenie Explorer; полное меню Windows — в один щелчок.</td>
     <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/themes-dark.webp"><img src=".github/assets/themes.webp" alt="Параметры темы и цвета выделения, светлая и темная"></picture><br><b>Ваши цвета</b><br>Светлая, темная и темно-серая темы, цвета выделения, а также оттенок или изображение фона.</td>
   </tr>
 </table>
@@ -99,24 +99,24 @@
   взаимодействовать с ним ([интеграция](docs/integration.md), на английском).
 - **Клавиатура и средства чтения с экрана**: все доступно с клавиатуры, любое сочетание клавиш можно
   изменить ([руководство по клавиатуре](docs/keyboard.md), на английском), а со средствами чтения с
-  экрана Arke работает (проверено с NVDA).
+  экрана Routgenie Explorer работает (проверено с NVDA).
 
 [Все возможности](docs/features.md) (на английском) · [Журнал изменений](CHANGELOG.md)
 
 ## Производительность
 
-<p align="center"><img src=".github/assets/responsive.gif" alt="Arke в папке со 100 000 файлов: прокручивает, меняет порядок сортировки на обратный и открывает поиск, пока папка еще строит список, а затем сообщает, что сервер не в сети, пока просмотр продолжается (в реальном времени)"></p>
+<p align="center"><img src=".github/assets/responsive.gif" alt="Routgenie Explorer в папке со 100 000 файлов: прокручивает, меняет порядок сортировки на обратный и открывает поиск, пока папка еще строит список, а затем сообщает, что сервер не в сети, пока просмотр продолжается (в реальном времени)"></p>
 
 Рядом друг с другом, на одном и том же ПК и с одними и теми же файлами, время отсчитывается от
 нажатия клавиши (таймеры показывают реальные секунды):
 
-<p align="center"><img src=".github/assets/copy-compare.gif" alt="Копирование папки с 20 011 файлов (154 МБ) в другую папку: Arke за 22,2 с, Проводник за 208,1 с (скорость 8×; таймеры показывают реальные секунды)"><br><sub>Копирование 20 011 файлов (154 МБ) в другую папку · скорость 8×</sub></p>
+<p align="center"><img src=".github/assets/copy-compare.gif" alt="Копирование папки с 20 011 файлов (154 МБ) в другую папку: Routgenie Explorer за 22,2 с, Проводник за 208,1 с (скорость 8×; таймеры показывают реальные секунды)"><br><sub>Копирование 20 011 файлов (154 МБ) в другую папку · скорость 8×</sub></p>
 
-<p align="center"><img src=".github/assets/delete-compare.gif" alt="Отправка папки с 20 011 файлов в Корзину: Arke за 0,2 с, Проводник за 22,0 с (скорость 2×; таймеры показывают реальные секунды)"><br><sub>Отправка этой папки в Корзину · скорость 2×</sub></p>
+<p align="center"><img src=".github/assets/delete-compare.gif" alt="Отправка папки с 20 011 файлов в Корзину: Routgenie Explorer за 0,2 с, Проводник за 22,0 с (скорость 2×; таймеры показывают реальные секунды)"><br><sub>Отправка этой папки в Корзину · скорость 2×</sub></p>
 
-<p align="center"><img src=".github/assets/search-compare.gif" alt="Поиск mintty.exe по всему диску C: вне папок, которые индексирует поиск Windows: Arke находит его за 3,4 с, у Проводника нет результата через 90 с (скорость 6×; таймеры показывают реальные секунды)"><br><sub>Поиск одного файла где угодно на C: · скорость 6×</sub></p>
+<p align="center"><img src=".github/assets/search-compare.gif" alt="Поиск mintty.exe по всему диску C: вне папок, которые индексирует поиск Windows: Routgenie Explorer находит его за 3,4 с, у Проводника нет результата через 90 с (скорость 6×; таймеры показывают реальные секунды)"><br><sub>Поиск одного файла где угодно на C: · скорость 6×</sub></p>
 
-| | Arke 0.14 | Для сравнения |
+| | Routgenie Explorer 0.14 | Для сравнения |
 | --- | --- | --- |
 | Скопировать 20 011 файлов (154 МБ) в другую папку | 22,2 с | Проводник: 208,1 с |
 | Отправить папку с 20 011 файлов в Корзину | 0,2 с | Проводник: 22,0 с |
@@ -132,35 +132,35 @@
 Всё на одном ПК с корпоративным антивирусом, который замедляет любые программы. Только с Microsoft
 Defender разница меньше: [результаты с другого ПК](docs/benchmarks.md#with-microsoft-defender-alone) (на английском).<br>
 \* Вне папок, которые индексирует поиск Windows; внутри них Проводник находит файлы намного быстрее.<br>
-† Окно Arke появлялось от 2 до 4 с при каждом запуске, пока его проверял антивирус. От появления
-окна до полного списка: Arke 0,3 с, File Pilot 2,7 с, Проводник 5,3 с.<br>
-‡ Общая папка Windows, ноутбук по Wi-Fi (около 20 МБ/с). Arke копирует несколько файлов одновременно
+† Окно Routgenie Explorer появлялось от 2 до 4 с при каждом запуске, пока его проверял антивирус. От появления
+окна до полного списка: Routgenie Explorer 0,3 с, File Pilot 2,7 с, Проводник 5,3 с.<br>
+‡ Общая папка Windows, ноутбук по Wi-Fi (около 20 МБ/с). Routgenie Explorer копирует несколько файлов одновременно
 и запрашивает сжатие SMB, которое лучше всего помогает с текстом; уже сжатые файлы выигрывают меньше.<br>
 [Как это измерялось](docs/benchmarks.md) (на английском)
 
 ## Установка
 
-Обе загрузки — один и тот же Arke, с теми же возможностями и обновлениями:
+Обе загрузки — один и тот же Routgenie Explorer, с теми же возможностями и обновлениями:
 
-- **Установщик**: добавляет Arke в меню «Пуск» и в Параметры › Приложения, для вашей учетной записи
+- **Установщик**: добавляет Routgenie Explorer в меню «Пуск» и в Параметры › Приложения, для вашей учетной записи
   без разрешения администратора или для всех пользователей.
 - **Портативная версия**: один exe, который запускается из любой папки. Параметры › О программе и
-  обновления › **Удалить Arke с этого компьютера** удаляет его.
+  обновления › **Удалить Routgenie Explorer с этого компьютера** удаляет его.
 
-Через [Scoop](https://scoop.sh), который потом сам обновляет Arke:
+Через [Scoop](https://scoop.sh), который потом сам обновляет Routgenie Explorer:
 
 ```bash
 scoop bucket add arke https://github.com/Koimsurai/scoop-bucket
 scoop install arke/arke
 ```
 
-Arke проверяет GitHub на наличие новой версии примерно раз в час и устанавливает только файлы,
+Routgenie Explorer проверяет GitHub на наличие новой версии примерно раз в час и устанавливает только файлы,
 подписанные его собственным ключом. Для exe нет подписи кода Windows, поэтому при первом запуске
 SmartScreen может запросить подтверждение.
 
 ### Предварительная версия для Linux
 
-Arke работает и в Linux, пока как предварительная версия, которая выходит вместе с кандидатами в релизы
+Routgenie Explorer работает и в Linux, пока как предварительная версия, которая выходит вместе с кандидатами в релизы
 (RC): X11 и Wayland, x86_64 и ARM64. Эта команда устанавливает его в домашнюю папку, без root:
 
 ```bash
@@ -174,7 +174,7 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 <details>
 <summary><b>Затрагивает ли меня AGPL, если я просто пользуюсь программой дома или на работе?</b></summary>
 
-Нет. Лицензия накладывает обязательства только тогда, когда вы распространяете измененный Arke (или
+Нет. Лицензия накладывает обязательства только тогда, когда вы распространяете измененный Routgenie Explorer (или
 предоставляете его по сети); использование, в том числе внутри компании, никаких обязательств не
 налагает.
 
@@ -184,10 +184,10 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 <summary><b>Что он меняет в моей системе и как это убрать?</b></summary>
 
 Ничего, пока вы сами не попросите. Установщик, дополнительная служба поиска и дополнительный
-параметр «Открывать папки в Arke» пишут в реестр, и каждое из этих изменений отменяется, когда вы
-удаляете Arke или отключаете параметр. В документе
-[What Arke changes on your system](docs/system-changes.md) (на английском) перечислены все ключи и
-файлы. Параметры › О программе и обновления › **Удалить Arke с этого компьютера** удаляет все.
+параметр «Открывать папки в Routgenie Explorer» пишут в реестр, и каждое из этих изменений отменяется, когда вы
+удаляете Routgenie Explorer или отключаете параметр. В документе
+[What Routgenie Explorer changes on your system](docs/system-changes.md) (на английском) перечислены все ключи и
+файлы. Параметры › О программе и обновления › **Удалить Routgenie Explorer с этого компьютера** удаляет все.
 
 </details>
 
@@ -197,10 +197,10 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 Для exe нет подписи кода, а у нового неподписанного exe нет репутации в SmartScreen. К каждому
 выпуску прилагаются контрольные суммы SHA-256 и результат проверки в VirusTotal, команда
 `gh attestation verify arke-<version>.exe -R Koimsurai/Arke` подтверждает, что exe собран рабочим
-процессом выпуска этого репозитория, а собрать Arke можно и самостоятельно из исходного кода.
+процессом выпуска этого репозитория, а собрать Routgenie Explorer можно и самостоятельно из исходного кода.
 
 Некоторые антивирусы блокируют каждую новую версию, пока вы ее не разрешите. Если антивирус
-останавливает новую версию после обновления, Arke возвращает прежнюю версию и сообщает об этом;
+останавливает новую версию после обновления, Routgenie Explorer возвращает прежнюю версию и сообщает об этом;
 разрешите `arke.exe` и обновитесь снова.
 
 </details>
@@ -209,48 +209,48 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 <summary><b>Будет ли версия для Linux или macOS?</b></summary>
 
 Для Linux есть [предварительная версия](#предварительная-версия-для-linux). Версия для macOS будет
-позже: первое исследование показало, что Arke может там работать, но сроков пока нет
+позже: первое исследование показало, что Routgenie Explorer может там работать, но сроков пока нет
 ([текущее состояние](https://github.com/Koimsurai/Arke/discussions/1314)).
 
 </details>
 
-## Чего Arke делать не будет
+## Чего Routgenie Explorer делать не будет
 
 Эти просьбы возникают часто, и ответ на них определен; [причины и чем пользоваться
 вместо этого](docs/what-arke-wont-do.md) (на английском).
 
-- **Плагины, работающие внутри Arke.** Другие программы работают с ним через
+- **Плагины, работающие внутри Routgenie Explorer.** Другие программы работают с ним через
   [API интеграции](docs/integration.md).
 - **Внедрение кода в другие программы по умолчанию.** Без него не заменить их диалоги «Открыть» и
   «Сохранить»; [текущее состояние](https://github.com/Koimsurai/Arke/discussions/1288).
 - **Самостоятельный запуск от имени администратора.** Разрешение запрашивает только та операция,
   которой оно нужно.
 - **Особая поддержка отдельной программы.**
-- **Собственное контекстное меню Windows** вместо меню Arke. Пункты других программ есть и в меню Arke,
+- **Собственное контекстное меню Windows** вместо меню Routgenie Explorer. Пункты других программ есть и в меню Routgenie Explorer,
   при желании все на первом уровне.
 - **Доступ к сети, о котором вы не просили**, и телеметрия.
-- **Веб-браузер** внутри Arke.
-- **Параметр на каждое предпочтение** и **все, что замедляет Arke.**
+- **Веб-браузер** внутри Routgenie Explorer.
+- **Параметр на каждое предпочтение** и **все, что замедляет Routgenie Explorer.**
 - **Pull request** — примерно до версии 1.0.
 
 ## Обратная связь
 
 **Параметры › О программе и обновления › Сообщить о проблеме** заполняет задачу вашими версиями,
 основными параметрами и последними строками журнала, удаляя из них вашу учетную запись, а также
-имена компьютера, серверов и файлов. Еще в нем указано, как установлен Arke (имена папок скрыты), и
+имена компьютера, серверов и файлов. Еще в нем указано, как установлен Routgenie Explorer (имена папок скрыты), и
 сколько памяти он занимает, какие антивирусы видит «Безопасность Windows» и включены ли они,
 антивирусные фильтры файловой системы, а для каждого диска — тип, файловая система, Dev Drive,
 блокировка BitLocker и свободное место (метки скрыты). Перед отправкой вы видите точный текст.
-Если Arke не запускается, журнал находится в
+Если Routgenie Explorer не запускается, журнал находится в
 `%LOCALAPPDATA%\Arke\arke.log` (в Linux — `~/.local/state/arke/arke.log`). Идеи и правки формулировок тоже приветствуются в виде
 [задач](https://github.com/Koimsurai/Arke/issues).
 
-## Поддержать Arke
+## Поддержать Routgenie Explorer
 
-Arke бесплатен, его код открыт, платной версии нет, и все функции доступны всем. Если хотите сказать
+Routgenie Explorer бесплатен, его код открыт, платной версии нет, и все функции доступны всем. Если хотите сказать
 спасибо, это можно сделать на [Ko-fi](https://ko-fi.com/koimsurai) или на
 [爱发电 (Afdian)](https://afdian.com/a/koimsurai), где принимают WeChat Pay и Alipay.
-Деньги идут только на ИИ-инструменты для разработки Arke и на компьютеры для тестирования. Они ничего не
+Деньги идут только на ИИ-инструменты для разработки Routgenie Explorer и на компьютеры для тестирования. Они ничего не
 открывают, и не поддерживать деньгами совершенно нормально.
 
 ## Сборка из исходного кода
@@ -275,19 +275,19 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 ## Конфиденциальность
 
-Arke не собирает и не отправляет никаких данных о вас или ваших файлах. Он выходит в сеть только
+Routgenie Explorer не собирает и не отправляет никаких данных о вас или ваших файлах. Он выходит в сеть только
 для проверки новой версии на GitHub (можно отключить), для ее скачивания и для доступа к сетевым
 расположениям, которые вы открываете сами
 ([подробности](docs/system-changes.md#network-access), на английском).
 
 ## Благодарности
 
-Arke построен на [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui), UI-фреймворке
+Routgenie Explorer построен на [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui), UI-фреймворке
 редактора Zed. Синтаксис поиска следует [Everything](https://www.voidtools.com/), внешний вид многим
 обязан приложению [Files](https://files.community/), а боковая панель вкладок — поклон браузеру Arc.
 Спасибо сообществу [LINUX DO](https://linux.do).
 
-Arke стал приложением недели в [Windows Weekly 1013](https://twit.tv/shows/windows-weekly/episodes/1013).
+Routgenie Explorer стал приложением недели в [Windows Weekly 1013](https://twit.tv/shows/windows-weekly/episodes/1013).
 О нем писали [Thurrott](https://www.thurrott.com/windows/windows-11/344630/tip-get-this-free-rust-based-file-explorer-replacement),
 [Neowin](https://www.neowin.net/news/all-new-windows-11-file-explorer-shows-insane-speed-feats-vs-official-microsoft-app/),
 [Wccftech](https://wccftech.com/this-free-rust-based-windows-11-file-explorer-alternative-sends-20000-files-to-the-recycle-bin-in-just-0-2-seconds-over-200x-faster-than-microsofts-own/),
@@ -295,13 +295,13 @@ Arke стал приложением недели в [Windows Weekly 1013](https
 [WinFuture](https://winfuture.de/news,163197.html) (на немецком),
 [IT-Connect](https://www.it-connect.fr/arke-alternative-explorateur-fichiers-windows/) (на французском) и
 [техническая рассылка Жуаня Ифэна №420](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html) (на
-китайском). Arke включен в [awesome-rust](https://github.com/rust-unofficial/awesome-rust),
+китайском). Routgenie Explorer включен в [awesome-rust](https://github.com/rust-unofficial/awesome-rust),
 [awesome-gpui](https://github.com/zed-industries/awesome-gpui) и
 [AlternativeTo](https://alternativeto.net/software/arke/about/).
 
 ## Название
 
-В греческой мифологии Арка (Arke) — сестра-близнец Ириды, богини радуги и вестницы богов. Сначала я
+В греческой мифологии Арка (Routgenie Explorer) — сестра-близнец Ириды, богини радуги и вестницы богов. Сначала я
 хотел назвать программу Iris: быстрая, красивая и всегда переносит что-то с места на место. Но Ириду и
 так все знают. У Арки тоже были сияющие крылья, пока она не встала на сторону титанов и Зевс не отнял
 их. Говорят, что она — вторая, более бледная радуга рядом с радугой сестры: поищите ее, когда в
@@ -312,7 +312,7 @@ Arke стал приложением недели в [Windows Weekly 1013](https
 <a href="https://www.star-history.com/#Koimsurai/Arke&Date">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date" alt="Число звезд Arke на GitHub с течением времени">
+    <img src="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date" alt="Число звезд Routgenie Explorer на GitHub с течением времени">
   </picture>
 </a>
 

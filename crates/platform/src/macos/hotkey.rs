@@ -328,8 +328,8 @@ fn install_tap() -> Result<(), HotkeyError> {
         // SAFETY: no arguments; this shows the system's permission prompt.
         unsafe { CGRequestListenEventAccess() };
         return Err(HotkeyError::Failed(
-            "allow Arke under System Settings > Privacy & Security > Input Monitoring, then \
-             start Arke again"
+            "allow Routgenie Explorer under System Settings > Privacy & Security > Input Monitoring, then \
+             start Routgenie Explorer again"
                 .to_owned(),
         ));
     }

@@ -434,9 +434,11 @@ impl Workspace {
         let left = self
             .render_home_side(0, window, cx)
             .unwrap_or_else(|| tab.panes[0].view.clone().into_any_element());
+        let left = self.with_pane_header(self.active, 0, left, cx);
         let right = self
             .render_home_side(1, window, cx)
             .unwrap_or_else(|| tab.panes[1].view.clone().into_any_element());
+        let right = self.with_pane_header(self.active, 1, right, cx);
         div()
             .relative()
             .flex()
@@ -502,9 +504,11 @@ impl Workspace {
         let first = self
             .render_home_side(0, window, cx)
             .unwrap_or_else(|| tab.panes[0].view.clone().into_any_element());
+        let first = self.with_pane_header(self.active, 0, first, cx);
         let second = self
             .render_home_side(1, window, cx)
             .unwrap_or_else(|| tab.panes[1].view.clone().into_any_element());
+        let second = self.with_pane_header(self.active, 1, second, cx);
         div()
             .relative()
             .flex()
@@ -521,6 +525,76 @@ impl Workspace {
             )
             .child(gutter)
             .child(div().w_full().flex_1().min_h_0().child(second))
+            .into_any_element()
+    }
+
+    /// A pane of a split tab under a bar of its own, as the sections of a terminal multiplexer
+    /// have: the folder or page it shows and a cross that closes it (a split put together from two
+    /// tabs comes apart into them again). Clicking the bar makes it the active pane.
+    fn with_pane_header(
+        &self,
+        tab_ix: usize,
+        side: usize,
+        content: AnyElement,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let tab = &self.tabs[tab_ix];
+        let view = tab.panes[side].view.clone();
+        let title = match self.page_title(view.entity_id()) {
+            Some((title, _)) => title,
+            None => view
+                .read(cx)
+                .display_path()
+                .map(display_name)
+                .unwrap_or_default(),
+        };
+        let active = tab.active_pane == side;
+        let close = crate::components::IconButton::new(
+            ("pane-close", side),
+            crate::assets::Icon::Close,
+            t!("palette.hint_close"),
+        )
+        .size(crate::components::IconButtonSize::Small)
+        .quiet()
+        .into_div()
+        .on_click(cx.listener(move |this, _: &gpui::ClickEvent, window, cx| {
+            this.unsplit(tab_ix, 1 - side.min(1), window, cx);
+        }));
+        let bar = div()
+            .id(("pane-bar", side))
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_between()
+            .gap(theme::s_8())
+            .h(theme::h_row_side())
+            .px(theme::s_8())
+            .border_b_1()
+            .border_color(if active {
+                theme::signal()
+            } else {
+                theme::line_strong()
+            })
+            .text_color(if active {
+                theme::text()
+            } else {
+                theme::text_muted()
+            })
+            .on_click(cx.listener(move |this, _: &gpui::ClickEvent, window, cx| {
+                if let Some(tab) = this.tabs.get_mut(tab_ix) {
+                    tab.active_pane = side;
+                }
+                this.focus_active(window, cx);
+                cx.notify();
+            }))
+            .child(div().min_w_0().truncate().child(title))
+            .child(close);
+        div()
+            .flex()
+            .flex_col()
+            .size_full()
+            .child(bar)
+            .child(div().flex_1().min_h_0().w_full().child(content))
             .into_any_element()
     }
 

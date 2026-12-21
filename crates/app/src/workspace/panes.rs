@@ -545,7 +545,7 @@ impl Workspace {
             None => view
                 .read(cx)
                 .display_path()
-                .map(display_name)
+                .map(super::sidebar::display_name)
                 .unwrap_or_default(),
         };
         let active = tab.active_pane == side;

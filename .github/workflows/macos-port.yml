@@ -1,9 +1,9 @@
 name: macos-port
 
 # Compile check for the macOS port, run on the fork while the port is written.
+# Only by hand: the package build (macos-package) compiles everything on each push to main, so a
+# second macOS job per push would only double the wait for a macOS runner.
 on:
-  push:
-    branches: [macos-port]
   workflow_dispatch:
 
 permissions:

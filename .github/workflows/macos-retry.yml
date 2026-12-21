@@ -1,0 +1,35 @@
+name: macos-retry
+
+# GitHub's macOS runners are often all busy, and a job that waits about 15 minutes for one is
+# cancelled. This runs on a Linux runner (always free) every 20 minutes: when the newest commit
+# on main has no macOS package build that is waiting, running or done, it asks for one again, so
+# the .dmg eventually gets built and published without anybody pressing a button.
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask for a build when the newest commit has none
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          sha=$(gh api "repos/$REPO/commits/main" --jq .sha)
+          echo "main is $sha"
+          runs=$(gh api "repos/$REPO/actions/workflows/macos-package.yml/runs?head_sha=$sha&per_page=20" \
+            --jq '[.workflow_runs[] | select(.status != "completed" or .conclusion == "success")] | length')
+          echo "builds of it waiting, running or done: $runs"
+          if [ "$runs" -eq 0 ]; then
+            gh workflow run macos-package.yml --repo "$REPO" --ref main
+            echo "asked for a new build"
+          fi

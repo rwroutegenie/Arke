@@ -242,9 +242,9 @@ impl NetDialog {
             &user,
             &password,
         ]
-            .into_iter()
-            .map(|input| cx.subscribe_in(input, window, Self::on_input))
-            .collect();
+        .into_iter()
+        .map(|input| cx.subscribe_in(input, window, Self::on_input))
+        .collect();
         let letter = match &kind {
             // Pick from the end (Z, Y, ...) like Windows does.
             // A Mac mounts a share under /Volumes: no letter.
@@ -294,7 +294,9 @@ impl NetDialog {
                 };
                 if url.scheme.is_unencrypted() {
                     // Plain http or FTP: the whole address, so the scheme stays.
-                    host.update(cx, |i, cx| i.set_text(place.to_string_lossy().into_owned(), cx));
+                    host.update(cx, |i, cx| {
+                        i.set_text(place.to_string_lossy().into_owned(), cx)
+                    });
                 } else {
                     host.update(cx, |i, cx| i.set_text(url.host.clone(), cx));
                     port.update(cx, |i, cx| i.set_text(url.port.to_string(), cx));
@@ -310,7 +312,9 @@ impl NetDialog {
                     });
                 }
             } else {
-                folder.update(cx, |i, cx| i.set_text(place.to_string_lossy().into_owned(), cx));
+                folder.update(cx, |i, cx| {
+                    i.set_text(place.to_string_lossy().into_owned(), cx)
+                });
             }
         }
         // Ready to type right away: sign-in focuses the user name (or the password when the user
@@ -586,9 +590,7 @@ impl NetDialog {
         cx.notify();
         // No letter: the share is kept as a network location, which Windows lists under
         // Network by its name, and signs in to with the credentials it keeps (#1291).
-        let locate = self.adding()
-            && self.letter.is_none()
-            && !cfg!(target_os = "macos");
+        let locate = self.adding() && self.letter.is_none() && !cfg!(target_os = "macos");
         let shell = Arc::clone(&self.shell);
         let (tx, rx) = flume::bounded(1);
         crate::explorer::spawn_thread("net-connect", move || {

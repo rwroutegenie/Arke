@@ -154,6 +154,10 @@ impl Workspace {
                 self.active_view()
                     .update(cx, |e, cx| e.open_properties(vec![(path, folder)], cx));
             }
+            SidebarAction::ViewTreeSize(path) => {
+                let services = self.active_view().read(cx).services.clone();
+                cx.defer(move |cx| crate::size_tree::open(services, path, cx));
+            }
             SidebarAction::OpenTerminal(path) => {
                 self.active_view().read(cx).open_terminal(&[(path, true)]);
             }

@@ -210,6 +210,8 @@ pub(super) enum SidebarAction {
     },
     /// Properties of a folder (`true`: no need to ask the disk) or a file.
     Properties(PathBuf, bool),
+    /// The tree size window for a folder or a drive.
+    ViewTreeSize(PathBuf),
     /// A drive (or any folder): Windows Terminal there, File Explorer there.
     OpenTerminal(PathBuf),
     OpenInExplorer(PathBuf),

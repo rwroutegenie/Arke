@@ -5,20 +5,23 @@ use std::ops::Range;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 use gpui::{
-    AnyElement, App, Bounds, ClickEvent, Context, FocusHandle, Focusable, IntoElement, KeyBinding,
-    Render, ScrollStrategy, UniformListScrollHandle, Window, WindowControlArea, WindowOptions,
-    actions, div, prelude::*, px, relative, size, uniform_list,
+    AnyElement, App, Bounds, ClickEvent, ClipboardItem, Context, FocusHandle, Focusable,
+    IntoElement, KeyBinding, MouseButton, MouseDownEvent, Pixels, Point, Render, ScrollStrategy,
+    UniformListScrollHandle, Window, WindowControlArea, WindowOptions, actions, deferred, div,
+    prelude::*, px, relative, size, uniform_list,
 };
 use routgenie_core::filetype::FileKind;
 use routgenie_core::format::format_size;
 use routgenie_core::takeover::Target;
 use rust_i18n::t;
 
-use super::{Tree, scan};
+use super::{Shared, Tree, scan};
 use crate::chrome::ChromeExt as _;
 use crate::explorer::{Services, caption_buttons, kind_icon, spawn_thread};
+use crate::shell::FileOp;
 use crate::theme::{self, UiFont as _};
 
 actions!(
@@ -36,6 +39,9 @@ actions!(
         RowClose,
     ]
 );
+
+/// What a row of the menu does to node `id`.
+type Act = fn(&mut SizeTree, u32, &mut Context<SizeTree>);
 
 const CONTEXT: &str = "SizeTree";
 const ROW_H: f32 = 26.;
@@ -90,20 +96,20 @@ fn window_title(folder: &std::path::Path) -> String {
     format!("{name} - {}", t!("tree.title"))
 }
 
-enum Msg {
-    Progress(u64, u64),
-    Done(Option<Tree>),
-}
-
 struct SizeTree {
     services: Services,
     folder: PathBuf,
     focus: FocusHandle,
     scroll: UniformListScrollHandle,
-    tree: Option<Arc<Tree>>,
+    shared: Arc<Shared>,
     scanning: bool,
     cancel: Arc<AtomicBool>,
-    seen: (u64, u64),
+    /// Files, bytes and unreadable folders of the whole tree, as of the last redraw.
+    totals: (u64, u64, u64),
+    /// The row menu: the node and where it was asked for.
+    menu: Option<(u32, Point<Pixels>)>,
+    /// A delete waiting for the user's yes: the node, and whether it goes to the trash.
+    confirm: Option<(u32, bool)>,
     expanded: HashSet<u32>,
     /// What is drawn: node and depth, in order.
     rows: Vec<(u32, u16)>,
@@ -134,10 +140,12 @@ impl SizeTree {
             folder,
             focus,
             scroll: UniformListScrollHandle::new(),
-            tree: None,
+            shared: Arc::new(Shared::default()),
             scanning: false,
             cancel: Arc::new(AtomicBool::new(false)),
-            seen: (0, 0),
+            totals: (0, 0, 0),
+            menu: None,
+            confirm: None,
             expanded: HashSet::new(),
             rows: Vec::new(),
             selected: None,
@@ -154,30 +162,47 @@ impl SizeTree {
         self.cancel = Arc::clone(&cancel);
         self.generation += 1;
         let generation = self.generation;
+        let shared = Arc::new(Shared {
+            tree: std::sync::Mutex::new(Tree::new(&self.folder)),
+            done: AtomicBool::new(false),
+        });
+        self.shared = Arc::clone(&shared);
         self.scanning = true;
-        self.seen = (0, 0);
         self.error = None;
-        let (tx, rx) = flume::unbounded::<Msg>();
+        self.menu = None;
+        self.confirm = None;
+        self.expanded = HashSet::from([0]);
+        self.selected = Some(0);
+        self.refresh();
         let fs = Arc::clone(&self.services.fs);
         let folder = self.folder.clone();
+        let filling = Arc::clone(&shared);
         spawn_thread("tree-size-scan", move || {
-            let progress = tx.clone();
-            let tree = scan(&*fs, &folder, &cancel, &|files, bytes| {
-                let _ = progress.send(Msg::Progress(files, bytes));
-            });
-            let _ = tx.send(Msg::Done(tree));
+            scan(&*fs, &folder, &cancel, &filling);
+            filling.done.store(true, Ordering::Release);
         });
+        // The window follows the scan: what it has found is drawn a few times a second, biggest
+        // first, so a folder that grows past another takes its place above it.
         cx.spawn(async move |this, cx| {
-            while let Ok(msg) = rx.recv_async().await {
-                let finished = matches!(msg, Msg::Done(_));
-                let alive = this
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_millis(250))
+                    .await;
+                let more = this
                     .update(cx, |this, cx| {
-                        if this.generation == generation {
-                            this.handle(msg, cx);
+                        if this.generation != generation {
+                            return false;
                         }
+                        let finished = shared.done.load(Ordering::Acquire);
+                        this.refresh();
+                        if finished {
+                            this.scanning = false;
+                        }
+                        cx.notify();
+                        !finished
                     })
-                    .is_ok();
-                if !alive || finished {
+                    .unwrap_or(false);
+                if !more {
                     return;
                 }
             }
@@ -186,33 +211,19 @@ impl SizeTree {
         cx.notify();
     }
 
-    fn handle(&mut self, msg: Msg, cx: &mut Context<Self>) {
-        match msg {
-            Msg::Progress(files, bytes) => self.seen = (files, bytes),
-            Msg::Done(tree) => {
-                self.scanning = false;
-                if let Some(tree) = tree {
-                    self.seen = (tree.nodes[0].files, tree.nodes[0].size);
-                    self.expanded = HashSet::from([0]);
-                    self.selected = Some(0);
-                    self.tree = Some(Arc::new(tree));
-                    self.rebuild();
-                }
-            }
-        }
-        cx.notify();
-    }
-
-    /// Lists the rows of the folders that are open.
-    fn rebuild(&mut self) {
+    /// Reads the tree as it is now: the totals, and the rows of the folders that are open.
+    fn refresh(&mut self) {
+        let Ok(tree) = self.shared.tree.lock() else {
+            return;
+        };
+        self.totals = (tree.nodes[0].files, tree.nodes[0].size, tree.unreadable);
         self.rows.clear();
-        let Some(tree) = &self.tree else { return };
         let mut stack = vec![(0_u32, 0_u16)];
         while let Some((id, depth)) = stack.pop() {
             self.rows.push((id, depth));
             if self.expanded.contains(&id) {
-                for child in tree.nodes[id as usize].children.iter().rev() {
-                    stack.push((*child, depth + 1));
+                for child in tree.sorted(id).into_iter().rev() {
+                    stack.push((child, depth + 1));
                 }
             }
         }
@@ -223,14 +234,14 @@ impl SizeTree {
     }
 
     fn toggle(&mut self, id: u32) {
-        let folder = self
-            .tree
-            .as_ref()
-            .is_some_and(|t| t.nodes[id as usize].dir && !t.nodes[id as usize].children.is_empty());
+        let folder = self.shared.tree.lock().is_ok_and(|t| {
+            let n = &t.nodes[id as usize];
+            n.dir && !n.children.is_empty()
+        });
         if folder && !self.expanded.remove(&id) {
             self.expanded.insert(id);
         }
-        self.rebuild();
+        self.refresh();
     }
 
     fn select_row(&mut self, ix: usize, cx: &mut Context<Self>) {
@@ -256,9 +267,11 @@ impl SizeTree {
         if !self.expanded.contains(&id) {
             self.toggle(id);
         } else if let Some(first) = self
+            .shared
             .tree
-            .as_ref()
-            .and_then(|t| t.nodes[id as usize].children.first().copied())
+            .lock()
+            .ok()
+            .and_then(|t| t.sorted(id).first().copied())
         {
             self.selected = Some(first);
         }
@@ -269,12 +282,12 @@ impl SizeTree {
     }
 
     fn close_selected(&mut self, cx: &mut Context<Self>) {
-        let (Some(id), Some(tree)) = (self.selected, self.tree.clone()) else {
-            return;
-        };
+        let Some(id) = self.selected else { return };
         if self.expanded.contains(&id) {
             self.toggle(id);
-        } else if id != 0 {
+        } else if id != 0
+            && let Ok(tree) = self.shared.tree.lock()
+        {
             self.selected = Some(tree.nodes[id as usize].parent);
         }
         if let Some(ix) = self.selected.and_then(|id| self.row_of(id)) {
@@ -283,33 +296,36 @@ impl SizeTree {
         cx.notify();
     }
 
-    fn selected_path(&self) -> Option<PathBuf> {
-        Some(self.tree.as_ref()?.path_of(self.selected?))
+    /// The path and kind of node `id`.
+    fn item(&self, id: u32) -> Option<(PathBuf, bool)> {
+        let tree = self.shared.tree.lock().ok()?;
+        Some((tree.path_of(id), tree.nodes[id as usize].dir))
     }
 
-    /// Shows the selected item in the folder it is in, in the explorer's window used last.
-    fn show_in_explorer(&mut self, cx: &mut Context<Self>) {
-        let Some(path) = self.selected_path() else {
-            return;
-        };
-        let (folder, select) = match (path.parent(), path.file_name()) {
-            (Some(parent), Some(name)) => (
-                parent.to_path_buf(),
-                vec![Arc::<str>::from(name.to_string_lossy().as_ref())],
-            ),
-            _ => (path, Vec::new()),
-        };
+    fn explorer_window(cx: &App) -> Option<gpui::WindowHandle<crate::workspace::Workspace>> {
         let last = cx
             .try_global::<crate::workspace::LastActiveWindow>()
             .and_then(|l| l.0)
             .and_then(|w| w.downcast::<crate::workspace::Workspace>());
-        let window = last.or_else(|| {
+        last.or_else(|| {
             cx.windows()
                 .into_iter()
                 .rev()
                 .find_map(|w| w.downcast::<crate::workspace::Workspace>())
-        });
-        if let Some(window) = window {
+        })
+    }
+
+    /// Shows node `id` in Routgenie Explorer: a folder is opened, a file is selected in its folder.
+    fn show_in_explorer(&mut self, id: u32, enter: bool, cx: &mut Context<Self>) {
+        let Some((path, dir)) = self.item(id) else { return };
+        let (folder, select) = match (enter && dir, path.parent(), path.file_name()) {
+            (true, ..) | (false, None, _) | (false, _, None) => (path, Vec::new()),
+            (false, Some(parent), Some(name)) => (
+                parent.to_path_buf(),
+                vec![Arc::<str>::from(name.to_string_lossy().as_ref())],
+            ),
+        };
+        if let Some(window) = Self::explorer_window(cx) {
             let _ = window.update(cx, |workspace, window, cx| {
                 workspace.open_external(Target::Folder(folder), select, window, cx);
                 window.activate_window();
@@ -317,10 +333,8 @@ impl SizeTree {
         }
     }
 
-    fn reveal(&mut self, cx: &mut Context<Self>) {
-        let Some(path) = self.selected_path() else {
-            return;
-        };
+    fn reveal(&mut self, id: u32, cx: &mut Context<Self>) {
+        let Some((path, _)) = self.item(id) else { return };
         let shell = Arc::clone(&self.services.shell);
         let (tx, rx) = flume::bounded::<Result<(), String>>(1);
         spawn_thread("tree-size-reveal", move || {
@@ -341,14 +355,84 @@ impl SizeTree {
         .detach();
     }
 
+    /// Opens a file with its program, a folder in Routgenie Explorer.
+    fn open_item(&mut self, id: u32, cx: &mut Context<Self>) {
+        let Some((path, dir)) = self.item(id) else { return };
+        if dir {
+            self.show_in_explorer(id, true, cx);
+            return;
+        }
+        let shell = Arc::clone(&self.services.shell);
+        spawn_thread("tree-size-open", move || {
+            if let Err(e) = shell.open(&path, None) {
+                log::warn!("cannot open {}: {e}", path.display());
+            }
+        });
+    }
+
+    fn copy_path(&mut self, id: u32, cx: &mut Context<Self>) {
+        if let Some((path, _)) = self.item(id) {
+            cx.write_to_clipboard(ClipboardItem::new_string(
+                path.to_string_lossy().into_owned(),
+            ));
+        }
+    }
+
+    fn properties(&mut self, id: u32, cx: &mut Context<Self>) {
+        if let Some(target) = self.item(id) {
+            crate::properties::open(self.services.clone(), vec![target], cx);
+        }
+    }
+
+    /// Deletes the item the user said yes to, off the window's thread, then takes it out of the
+    /// tree.
+    fn delete_confirmed(&mut self, cx: &mut Context<Self>) {
+        let Some((id, recycle)) = self.confirm.take() else {
+            return;
+        };
+        let Some((path, _)) = self.item(id) else { return };
+        let shell = Arc::clone(&self.services.shell);
+        let (tx, rx) = flume::bounded::<Result<(), String>>(1);
+        spawn_thread("tree-size-delete", move || {
+            let op = FileOp::Delete {
+                paths: vec![path],
+                recycle,
+            };
+            let _ = tx.send(shell.file_op(&op, None).map(|_| ()).map_err(|e| e.to_string()));
+        });
+        cx.spawn(async move |this, cx| {
+            let Ok(result) = rx.recv_async().await else { return };
+            let _ = this.update(cx, |this, cx| {
+                match result {
+                    Ok(()) => {
+                        if let Ok(mut tree) = this.shared.tree.lock() {
+                            let parent = tree.nodes[id as usize].parent;
+                            tree.remove(id);
+                            if this.selected == Some(id) {
+                                this.selected = Some(parent);
+                            }
+                        }
+                        this.expanded.remove(&id);
+                        this.refresh();
+                    }
+                    Err(e) => this.error = Some(e),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
     #[expect(
         clippy::too_many_lines,
         reason = "one row: bar, name and three columns"
     )]
     fn render_rows(&mut self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let Some(tree) = self.tree.clone() else {
+        let Ok(tree) = self.shared.tree.lock() else {
             return Vec::new();
         };
+        let (selected_id, open_ids) = (self.selected, &self.expanded);
         range
             .filter_map(|ix| self.rows.get(ix).map(|r| (ix, *r)))
             .map(|(ix, (id, depth))| {
@@ -359,9 +443,9 @@ impl SizeTree {
                 } else {
                     node.size as f32 / parent_size as f32
                 };
-                let open = self.expanded.contains(&id);
+                let open = open_ids.contains(&id);
                 let has_kids = !node.children.is_empty();
-                let selected = self.selected == Some(id);
+                let selected = selected_id == Some(id);
                 let chevron = if !has_kids {
                     ""
                 } else if open {
@@ -377,8 +461,18 @@ impl SizeTree {
                     .flex()
                     .items_center()
                     .when(selected, |d| d.bg(theme::selection()))
+                    .on_mouse_down(
+                        MouseButton::Right,
+                        cx.listener(move |this, event: &MouseDownEvent, _, cx| {
+                            this.selected = Some(id);
+                            this.confirm = None;
+                            this.menu = Some((id, event.position));
+                            cx.notify();
+                        }),
+                    )
                     .on_click(cx.listener(move |this, event: &ClickEvent, _, cx| {
                         this.selected = Some(id);
+                        this.menu = None;
                         if event.click_count() >= 2 {
                             this.toggle(id);
                         }
@@ -511,30 +605,160 @@ impl SizeTree {
             .into_any_element()
     }
 
+    /// "Move to the trash?" / "Delete for good?" with Yes and Cancel, above the footer.
+    fn confirm_strip(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let (id, recycle) = self.confirm?;
+        let name = self.shared.tree.lock().ok()?.nodes[id as usize].name.clone();
+        let question = if recycle {
+            t!("tree.confirm_trash", name = name)
+        } else {
+            t!("tree.confirm_delete", name = name)
+        };
+        let button = |key: &'static str, label: String, yes: bool| {
+            crate::components::Button::new(key, label)
+                .in_row()
+                .key_stop()
+                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    if yes {
+                        this.delete_confirmed(cx);
+                    } else {
+                        this.confirm = None;
+                        cx.notify();
+                    }
+                }))
+                .into_any_element()
+        };
+        Some(
+            div()
+                .flex_none()
+                .mx(theme::s_8())
+                .mt(theme::s_8())
+                .px(theme::s_12())
+                .py(theme::s_8())
+                .rounded(theme::r_12())
+                .bg(theme::danger_wash(false))
+                .border_1()
+                .border_color(theme::danger_line())
+                .flex()
+                .items_center()
+                .gap(theme::s_8())
+                .child(div().flex_1().min_w_0().truncate().child(question.into_owned()))
+                .child(button("tree-yes", t!("tree.yes").to_string(), true))
+                .child(button("tree-no", t!("tree.cancel").to_string(), false))
+                .into_any_element(),
+        )
+    }
+
+    /// The right-click menu of a row, over everything.
+    fn row_menu(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let (id, at) = self.menu?;
+        let root = id == 0;
+        let mut rows: Vec<(String, Act, bool)> = vec![
+            (t!("tree.open").to_string(), |t, id, cx| t.open_item(id, cx), false),
+            (
+                t!("tree.show_here").to_string(),
+                |t, id, cx| t.show_in_explorer(id, false, cx),
+                false,
+            ),
+            (t!("tree.reveal").to_string(), |t, id, cx| t.reveal(id, cx), false),
+            (t!("tree.copy_path").to_string(), |t, id, cx| t.copy_path(id, cx), false),
+            (t!("menu.properties").to_string(), |t, id, cx| t.properties(id, cx), false),
+        ];
+        if !root {
+            rows.push((
+                t!("tree.trash").to_string(),
+                |t, id, _| t.confirm = Some((id, true)),
+                true,
+            ));
+            rows.push((
+                t!("tree.delete_forever").to_string(),
+                |t, id, _| t.confirm = Some((id, false)),
+                false,
+            ));
+        }
+        let bounds = window.bounds().size;
+        let (w, h) = (240., 12. + 30. * f32::from(u8::try_from(rows.len()).unwrap_or(9)));
+        let x = f32::from(at.x).min(f32::from(bounds.width) - w - 8.).max(8.);
+        let y = f32::from(at.y).min(f32::from(bounds.height) - h - 8.).max(8.);
+        let items = rows.into_iter().enumerate().map(|(ix, (label, act, rule))| {
+            div()
+                .id(("tree-menu", ix))
+                .h(px(30.))
+                .px(theme::s_12())
+                .flex()
+                .items_center()
+                .rounded(theme::r_12())
+                .when(rule, |d| d.mt(px(4.)).border_t_1().border_color(theme::line()))
+                .hover(|s| s.bg(theme::selection()))
+                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    this.menu = None;
+                    act(this, id, cx);
+                    cx.notify();
+                }))
+                .child(label)
+        });
+        Some(
+            deferred(
+                div()
+                    .id("tree-menu-backdrop")
+                    .absolute()
+                    .top_0()
+                    .left_0()
+                    .size_full()
+                    .occlude()
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                            this.menu = None;
+                            cx.notify();
+                        }),
+                    )
+                    .on_mouse_down(
+                        MouseButton::Right,
+                        cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                            this.menu = None;
+                            cx.notify();
+                        }),
+                    )
+                    .child(
+                        div()
+                            .id("tree-menu-panel")
+                            .absolute()
+                            .left(px(x))
+                            .top(px(y))
+                            .w(px(w))
+                            .p(px(6.))
+                            .rounded(theme::r_12())
+                            .bg(theme::card())
+                            .border_1()
+                            .border_color(theme::line())
+                            .shadow(theme::elev_1())
+                            .occlude()
+                            .children(items),
+                    ),
+            )
+            .with_priority(1)
+            .into_any_element(),
+        )
+    }
+
     fn footer(&self, cx: &mut Context<Self>) -> AnyElement {
-        let status = if self.scanning {
+        let (files, bytes, unreadable) = self.totals;
+        let mut status = if self.scanning {
             t!(
                 "tree.scanning",
-                files = self.seen.0,
-                size = format_size(self.seen.1)
+                files = files,
+                size = format_size(bytes)
             )
             .into_owned()
-        } else if let Some(tree) = &self.tree {
-            let mut text = t!(
-                "tree.done",
-                files = tree.nodes[0].files,
-                size = format_size(tree.nodes[0].size)
-            )
-            .into_owned();
-            if tree.unreadable > 0 {
-                text.push_str(" · ");
-                text.push_str(&t!("tree.skipped", count = tree.unreadable));
-            }
-            text
         } else {
-            String::new()
+            t!("tree.done", files = files, size = format_size(bytes)).into_owned()
         };
-        let have = self.selected.is_some() && self.tree.is_some();
+        if unreadable > 0 && !self.scanning {
+            status.push_str(" · ");
+            status.push_str(&t!("tree.skipped", count = unreadable));
+        }
+        let have = self.selected.is_some();
         let button = |id: &'static str, label: String, on: fn(&mut Self, &mut Context<Self>)| {
             crate::components::Button::new(id, label)
                 .in_row()
@@ -566,12 +790,20 @@ impl SizeTree {
                 d.child(button(
                     "tree-show",
                     t!("tree.show_here").to_string(),
-                    Self::show_in_explorer,
+                    |this, cx| {
+                        if let Some(id) = this.selected {
+                            this.show_in_explorer(id, false, cx);
+                        }
+                    },
                 ))
                 .child(button(
                     "tree-reveal",
                     t!("tree.reveal").to_string(),
-                    Self::reveal,
+                    |this, cx| {
+                        if let Some(id) = this.selected {
+                            this.reveal(id, cx);
+                        }
+                    },
                 ))
             })
             .child(if self.scanning {
@@ -597,8 +829,8 @@ impl Render for SizeTree {
                 .child(if self.scanning {
                     t!(
                         "tree.scanning",
-                        files = self.seen.0,
-                        size = format_size(self.seen.1)
+                        files = self.totals.0,
+                        size = format_size(self.totals.1)
                     )
                     .into_owned()
                 } else {
@@ -649,7 +881,9 @@ impl Render for SizeTree {
                     .child(Self::header())
                     .child(div().flex_1().min_h_0().child(list)),
             )
+            .children(self.confirm_strip(cx))
             .child(self.footer(cx))
+            .children(self.row_menu(window, cx))
             .children(crate::chrome::resize_frame(window))
     }
 }

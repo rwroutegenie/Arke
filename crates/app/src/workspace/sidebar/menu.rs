@@ -67,6 +67,7 @@ pub(super) const fn list_command(action: &SidebarAction) -> Option<MenuCommand> 
         A::DeleteFolder { .. } => C::Delete,
         A::CopyPath(_) => C::CopyPath,
         A::Properties(..) => C::Properties,
+        A::ViewTreeSize(_) => C::ViewTreeSize,
         A::MoreOptions(_) => C::MoreOptions,
         A::OpenFile(_) => C::Open,
         A::OpenAsFolder(_) => C::OpenAsFolder,
@@ -149,6 +150,7 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         | A::DeleteFolder { .. }
         | A::CopyPath(_)
         | A::Properties(..)
+        | A::ViewTreeSize(_)
         | A::MoreOptions(_)
         | A::OpenFile(_)
         | A::OpenAsFolder(_)
@@ -193,6 +195,7 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         A::CopyPath(_) => "copy_path",
         A::CopyItem(_) => "copy_item",
         A::Properties(..) => "props",
+        A::ViewTreeSize(_) => "tree_size",
         A::OpenFile(_) => "open",
         A::RevealFile(_) => "file_location",
         A::TogglePinTab(_) => "pin_tab",
@@ -306,6 +309,7 @@ const fn menu_group(action: &SidebarAction) -> u8 {
         | A::DeleteFolder { .. }
         | A::CopyPath(_)
         | A::Properties(..)
+        | A::ViewTreeSize(_)
         | A::MoreOptions(_) => 3,
         A::TogglePinTab(_) | A::RenameTab(_) | A::DuplicateTab(_) => 4,
         A::CloseTab(_)
@@ -736,6 +740,12 @@ impl Workspace {
             t!("menu.copy_path"),
             SidebarAction::CopyPath(place.clone()),
         ));
+        if !remote && !server && !in_archive(path) {
+            items.push(row(
+                t!("menu.view_tree_size"),
+                SidebarAction::ViewTreeSize(place.clone()),
+            ));
+        }
         // An archive says itself what is in it.
         if (!remote && !server) || in_archive(path) {
             items.push(row(

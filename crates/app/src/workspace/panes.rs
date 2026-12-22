@@ -859,12 +859,7 @@ impl Workspace {
                 }))
         };
         let blank = || div().size(size).flex_none();
-        let row = |cells: [AnyElement; 3]| {
-            div()
-                .flex()
-                .gap(theme::s_4())
-                .children(cells)
-        };
+        let row = |cells: [AnyElement; 3]| div().flex().gap(theme::s_4()).children(cells);
         let up = zone(
             "dock-up",
             "↑",
@@ -955,7 +950,12 @@ impl Workspace {
                     .unwrap_or_else(|| tab.panes[side].view.clone().into_any_element());
                 let content = self.with_pane_header(self.active, side, content, cx);
                 let content = self.with_dock(content, *id, cx);
-                div().size_full().min_w_0().min_h_0().child(content).into_any_element()
+                div()
+                    .size_full()
+                    .min_w_0()
+                    .min_h_0()
+                    .child(content)
+                    .into_any_element()
             }
             Node::Split { stacked, kids } => {
                 let stacked = *stacked;

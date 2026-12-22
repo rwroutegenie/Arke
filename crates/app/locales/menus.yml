@@ -4003,3 +4003,20 @@ access.empty_bin:
   it: S
   pl: K
   uk: О
+
+menu.view_tree_size:
+  en: "View tree size"
+  zh-TW: "View tree size"
+  zh-CN: "View tree size"
+  de: "View tree size"
+  es: "View tree size"
+  pt-BR: "View tree size"
+  ja: "View tree size"
+  ru: "View tree size"
+  fr: "View tree size"
+  ko: "View tree size"
+  th: "View tree size"
+  vi: "View tree size"
+  it: "View tree size"
+  pl: "View tree size"
+  uk: "View tree size"

@@ -129,6 +129,7 @@ mod platform;
 mod prefs;
 mod press_guard;
 mod properties;
+mod size_tree;
 mod quick_access;
 mod recycle_bin;
 mod redraw;

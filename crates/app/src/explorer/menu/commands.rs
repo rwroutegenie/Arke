@@ -1,7 +1,7 @@
 //! Running what was picked in a menu, and the commands only a menu has: copying paths, opening
 //! a terminal or Windows' "Open with", revealing in File Explorer.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use routgenie_core::archive_path::in_archive;
@@ -273,6 +273,18 @@ impl Explorer {
                     targets.push((path.to_path_buf(), true));
                 }
                 self.open_properties(targets, cx);
+            }
+            C::ViewTreeSize => {
+                let folder = targets
+                    .first()
+                    .map(|(path, _)| path.clone())
+                    .or_else(|| self.current_path().map(Path::to_path_buf));
+                if let Some(folder) = folder {
+                    let services = self.services.clone();
+                    cx.defer(move |cx| {
+                        crate::size_tree::open(services, folder, cx);
+                    });
+                }
             }
             // Windows' "Choose another app" dialog, with "Always", as Explorer opens it.
             C::ChooseApp => {

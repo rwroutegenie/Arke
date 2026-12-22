@@ -717,6 +717,7 @@ impl Explorer {
                 ),
                 MenuEntry::Separator,
                 item(pin_label(pinned), None, C::TogglePin),
+                item(t!("menu.view_tree_size").into_owned(), None, C::ViewTreeSize),
                 // The folder's own, as Alt+Enter with nothing selected; Windows' would open
                 // Explorer's dialog from "Show more options" otherwise.
                 item(
@@ -938,6 +939,9 @@ impl Explorer {
             entries.push(super::open_with::open_with_submenu(apps));
             // A file can be a favorite too (#348), a row of the sidebar's list that opens it.
             entries.push(item(file_pin_label(pinned), None, C::TogglePin));
+        }
+        if single && *is_dir {
+            entries.push(item(t!("menu.view_tree_size").into_owned(), None, C::ViewTreeSize));
         }
         entries.push(item(
             lab("shelf", t!("menu.add_to_shelf")),
@@ -1384,6 +1388,7 @@ const fn local_only(command: &MenuCommand) -> bool {
             | C::RevealInExplorer
             | C::OpenInNewWindow
             | C::Properties
+            | C::ViewTreeSize
             | C::OpenWith(_)
             | C::OpenWithType(_)
             | C::Shell(_)

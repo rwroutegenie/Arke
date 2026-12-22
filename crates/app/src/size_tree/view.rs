@@ -278,8 +278,7 @@ impl SizeTree {
         let Some(id) = self.selected else { return };
         if self.expanded.contains(&id) {
             self.toggle(id);
-        } else if id != 0
-        {
+        } else if id != 0 {
             self.selected = Some(self.shared.tree.lock().nodes[id as usize].parent);
         }
         if let Some(ix) = self.selected.and_then(|id| self.row_of(id)) {
@@ -605,9 +604,7 @@ impl SizeTree {
     /// "Move to the trash?" / "Delete for good?" with Yes and Cancel, above the footer.
     fn confirm_strip(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (id, recycle) = self.confirm?;
-        let name = self.shared.tree.lock().nodes[id as usize]
-            .name
-            .clone();
+        let name = self.shared.tree.lock().nodes[id as usize].name.clone();
         let question = if recycle {
             t!("tree.confirm_trash", name = name)
         } else {

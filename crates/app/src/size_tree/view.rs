@@ -327,6 +327,7 @@ impl SizeTree {
         .detach();
     }
 
+    #[expect(clippy::too_many_lines, reason = "one row: bar, name and three columns")]
     fn render_rows(&mut self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let Some(tree) = self.tree.clone() else {
             return Vec::new();
@@ -463,7 +464,7 @@ impl SizeTree {
             .into_any_element()
     }
 
-    fn header(&self) -> AnyElement {
+    fn header() -> AnyElement {
         let cell = |w: f32, label: String| {
             div().w(px(w)).flex_none().text_right().child(label)
         };
@@ -507,7 +508,7 @@ impl SizeTree {
             String::new()
         };
         let have = self.selected.is_some() && self.tree.is_some();
-        let button = |id: &'static str, label: String, on: fn(&mut SizeTree, &mut Context<SizeTree>)| {
+        let button = |id: &'static str, label: String, on: fn(&mut Self, &mut Context<Self>)| {
             crate::components::Button::new(id, label)
                 .in_row()
                 .key_stop()
@@ -606,7 +607,7 @@ impl Render for SizeTree {
                     .overflow_hidden()
                     .flex()
                     .flex_col()
-                    .child(self.header())
+                    .child(Self::header())
                     .child(div().flex_1().min_h_0().child(list)),
             )
             .child(self.footer(cx))

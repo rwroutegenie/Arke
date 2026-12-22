@@ -372,11 +372,10 @@ pub(crate) const fn glyph_for(command: MenuCommand) -> Option<Icon> {
         C::TogglePin => Icon::Pin,
         C::NewTextFile | C::NewFileIn => Icon::Plus,
         C::Properties => Icon::Info,
-        C::ViewTreeSize => Icon::Drive,
         C::OpenWith(_) | C::OpenWithType(_) | C::ChooseApp | C::ChangeDefaultApp => Icon::OpenWith,
         C::ImportSettings => Icon::Settings,
         C::SetBackground => Icon::Image,
-        C::KeepOnDevice => Icon::Drive,
+        C::ViewTreeSize | C::KeepOnDevice => Icon::Drive,
         C::OpenAsFolder | C::OpenFileLocation | C::OpenHitLocation | C::GoToLinkTarget => {
             Icon::Folder
         }

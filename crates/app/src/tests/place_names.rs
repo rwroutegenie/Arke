@@ -945,6 +945,7 @@ fn network_menus_keep_the_folder_order(cx: &mut TestAppContext) {
             "menu.open_terminal",
             "menu.open_in_explorer",
             "menu.copy_path",
+            "menu.view_tree_size",
             "menu.properties",
         ])
     );

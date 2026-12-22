@@ -59,7 +59,7 @@ fn dragging_files_out_of_the_window_hands_them_to_windows(cx: &mut TestAppContex
         assert!(
             !cx.has_active_drag(),
             "Routgenie Explorer's own drag should have ended"
-        )
+        );
     });
 }
 
@@ -104,7 +104,7 @@ fn dragging_over_a_window_on_top_of_routgenie_hands_off_to_windows(cx: &mut Test
         assert!(
             !cx.has_active_drag(),
             "Routgenie Explorer's own drag should have ended"
-        )
+        );
     });
     assert!(
         shell.ops().is_empty(),
@@ -983,7 +983,7 @@ fn a_right_drag_out_of_the_window_hands_the_files_to_windows(cx: &mut TestAppCon
         assert!(
             cx.has_active_drag(),
             "Routgenie Explorer's own drag inside the window"
-        )
+        );
     });
     assert!(shell.dragged_out.lock().is_empty());
     wait_for_drag_image(cx);

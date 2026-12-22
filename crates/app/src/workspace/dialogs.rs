@@ -330,7 +330,7 @@ impl Workspace {
                     None => (self.active_view().clone(), url),
                 };
                 view.update(cx, |v, cx| {
-                    v.navigate(path, routgenie_core::NavKind::New, cx)
+                    v.navigate(path, routgenie_core::NavKind::New, cx);
                 });
             }
         }

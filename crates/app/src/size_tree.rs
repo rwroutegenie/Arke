@@ -6,9 +6,9 @@
 //! is not on this device is not downloaded. Links are not followed.
 
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use parking_lot::Mutex;
 use routgenie_core::{EntryKind, Fs};
 
 mod view;
@@ -137,16 +137,12 @@ pub(crate) fn scan(fs: &dyn Fs, root: &Path, cancel: &AtomicBool, shared: &Share
             return false;
         }
         let Ok(listing) = fs.read_dir(&dir) else {
-            if let Ok(mut tree) = shared.tree.lock() {
-                tree.unreadable += 1;
-            }
+            shared.tree.lock().unreadable += 1;
             continue;
         };
         // Listed outside the lock, which the window takes to draw.
         let found: Vec<_> = listing.flatten().collect();
-        let Ok(mut tree) = shared.tree.lock() else {
-            return false;
-        };
+        let mut tree = shared.tree.lock();
         let (mut bytes, mut files) = (0_u64, 0_u64);
         for entry in found {
             let (is_dir, size) = match entry.kind {
@@ -207,7 +203,7 @@ mod tests {
         std::fs::write(root.join("top.bin"), vec![0; 300]).unwrap();
         let (finished, shared) = run(root, false);
         assert!(finished);
-        let tree = shared.tree.lock().unwrap();
+        let tree = shared.tree.lock();
         assert_eq!(tree.nodes[0].size, 5410);
         assert_eq!(tree.nodes[0].files, 4);
         let names: Vec<&str> = tree
@@ -231,7 +227,7 @@ mod tests {
         std::fs::write(root.join("d/a.bin"), vec![0; 700]).unwrap();
         std::fs::write(root.join("b.bin"), vec![0; 50]).unwrap();
         let (_, shared) = run(root, false);
-        let mut tree = shared.tree.lock().unwrap();
+        let mut tree = shared.tree.lock();
         let d = tree.nodes.iter().position(|n| n.name == "d").unwrap();
         tree.remove(u32::try_from(d).unwrap());
         assert_eq!((tree.nodes[0].size, tree.nodes[0].files), (50, 1));

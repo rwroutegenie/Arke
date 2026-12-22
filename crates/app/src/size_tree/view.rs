@@ -163,7 +163,7 @@ impl SizeTree {
         self.generation += 1;
         let generation = self.generation;
         let shared = Arc::new(Shared {
-            tree: std::sync::Mutex::new(Tree::new(&self.folder)),
+            tree: parking_lot::Mutex::new(Tree::new(&self.folder)),
             done: AtomicBool::new(false),
         });
         self.shared = Arc::clone(&shared);
@@ -213,9 +213,7 @@ impl SizeTree {
 
     /// Reads the tree as it is now: the totals, and the rows of the folders that are open.
     fn refresh(&mut self) {
-        let Ok(tree) = self.shared.tree.lock() else {
-            return;
-        };
+        let tree = self.shared.tree.lock();
         self.totals = (tree.nodes[0].files, tree.nodes[0].size, tree.unreadable);
         self.rows.clear();
         let mut stack = vec![(0_u32, 0_u16)];
@@ -234,10 +232,11 @@ impl SizeTree {
     }
 
     fn toggle(&mut self, id: u32) {
-        let folder = self.shared.tree.lock().is_ok_and(|t| {
-            let n = &t.nodes[id as usize];
+        let folder = {
+            let tree = self.shared.tree.lock();
+            let n = &tree.nodes[id as usize];
             n.dir && !n.children.is_empty()
-        });
+        };
         if folder && !self.expanded.remove(&id) {
             self.expanded.insert(id);
         }
@@ -266,13 +265,7 @@ impl SizeTree {
         let Some(id) = self.selected else { return };
         if !self.expanded.contains(&id) {
             self.toggle(id);
-        } else if let Some(first) = self
-            .shared
-            .tree
-            .lock()
-            .ok()
-            .and_then(|t| t.sorted(id).first().copied())
-        {
+        } else if let Some(first) = self.shared.tree.lock().sorted(id).first().copied() {
             self.selected = Some(first);
         }
         if let Some(ix) = self.selected.and_then(|id| self.row_of(id)) {
@@ -286,9 +279,8 @@ impl SizeTree {
         if self.expanded.contains(&id) {
             self.toggle(id);
         } else if id != 0
-            && let Ok(tree) = self.shared.tree.lock()
         {
-            self.selected = Some(tree.nodes[id as usize].parent);
+            self.selected = Some(self.shared.tree.lock().nodes[id as usize].parent);
         }
         if let Some(ix) = self.selected.and_then(|id| self.row_of(id)) {
             self.scroll.scroll_to_item(ix, ScrollStrategy::Nearest);
@@ -298,7 +290,7 @@ impl SizeTree {
 
     /// The path and kind of node `id`.
     fn item(&self, id: u32) -> Option<(PathBuf, bool)> {
-        let tree = self.shared.tree.lock().ok()?;
+        let tree = self.shared.tree.lock();
         Some((tree.path_of(id), tree.nodes[id as usize].dir))
     }
 
@@ -420,7 +412,8 @@ impl SizeTree {
             let _ = this.update(cx, |this, cx| {
                 match result {
                     Ok(()) => {
-                        if let Ok(mut tree) = this.shared.tree.lock() {
+                        {
+                            let mut tree = this.shared.tree.lock();
                             let parent = tree.nodes[id as usize].parent;
                             tree.remove(id);
                             if this.selected == Some(id) {
@@ -444,9 +437,7 @@ impl SizeTree {
         reason = "one row: bar, name and three columns"
     )]
     fn render_rows(&mut self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let Ok(tree) = self.shared.tree.lock() else {
-            return Vec::new();
-        };
+        let tree = self.shared.tree.lock();
         let (selected_id, open_ids) = (self.selected, &self.expanded);
         range
             .filter_map(|ix| self.rows.get(ix).map(|r| (ix, *r)))
@@ -623,7 +614,7 @@ impl SizeTree {
     /// "Move to the trash?" / "Delete for good?" with Yes and Cancel, above the footer.
     fn confirm_strip(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (id, recycle) = self.confirm?;
-        let name = self.shared.tree.lock().ok()?.nodes[id as usize]
+        let name = self.shared.tree.lock().nodes[id as usize]
             .name
             .clone();
         let question = if recycle {
@@ -673,6 +664,7 @@ impl SizeTree {
     }
 
     /// The right-click menu of a row, over everything.
+    #[expect(clippy::too_many_lines, reason = "one menu: its rows, then the panel")]
     fn row_menu(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (id, at) = self.menu?;
         let root = id == 0;

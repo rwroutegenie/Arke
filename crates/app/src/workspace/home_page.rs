@@ -463,7 +463,7 @@ impl Workspace {
             HomeEvent::OpenFolder(path) => {
                 let path = path.clone();
                 view.update(cx, |e, cx| {
-                    e.navigate(path, routgenie_core::NavKind::New, cx)
+                    e.navigate(path, routgenie_core::NavKind::New, cx);
                 });
             }
             HomeEvent::OpenRecycle => self.open_recycle(false, window, cx),
@@ -504,7 +504,7 @@ impl Workspace {
         } else {
             let path = path.to_path_buf();
             source.update(cx, |e, cx| {
-                e.navigate(path, routgenie_core::NavKind::New, cx)
+                e.navigate(path, routgenie_core::NavKind::New, cx);
             });
         }
     }

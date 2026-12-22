@@ -391,7 +391,7 @@ fn app_main(mut args: Args) {
         match instance::quit_resident_of(&exe, Duration::from_secs(10)) {
             instance::Quit::Gone => log::info!("--quit: resident Routgenie Explorer gone"),
             instance::Quit::StillRunning => {
-                log::info!("--quit: resident Routgenie Explorer still running")
+                log::info!("--quit: resident Routgenie Explorer still running");
             }
             instance::Quit::OtherCopy(other) => log::info!(
                 "--quit: the resident Routgenie Explorer is another copy ({}), left running",

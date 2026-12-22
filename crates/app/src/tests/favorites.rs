@@ -1307,7 +1307,7 @@ fn drawn_rows(keys: &[&str]) -> Vec<String> {
 /// The folder actions after the favorites' rows, the same for every folder on this PC; the last
 /// is the Windows menu, which a folder of the tree and a favorite have as a drive does. The file
 /// manager row names the system's own (`explorer::open_in_file_manager_label`).
-const FOLDER_TAIL: [&str; 7] = [
+const FOLDER_TAIL: [&str; 8] = [
     "-",
     "menu.open_terminal",
     if cfg!(target_os = "linux") {
@@ -1317,6 +1317,7 @@ const FOLDER_TAIL: [&str; 7] = [
     },
     "menu.copy",
     "menu.copy_path",
+    "menu.view_tree_size",
     "menu.properties",
     "menu.more_options",
 ];

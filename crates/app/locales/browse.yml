@@ -6632,7 +6632,7 @@ tree.delete_forever:
   it: "Delete permanently"
   pl: "Delete permanently"
   uk: "Delete permanently"
-tree.confirm_trash:
+tree.confirm_recycle:
   en: "Move “%{name}” to the trash?"
   zh-TW: "Move “%{name}” to the trash?"
   zh-CN: "Move “%{name}” to the trash?"

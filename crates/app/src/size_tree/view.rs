@@ -606,7 +606,7 @@ impl SizeTree {
         let (id, recycle) = self.confirm?;
         let name = self.shared.tree.lock().nodes[id as usize].name.clone();
         let question = if recycle {
-            t!("tree.confirm_trash", name = name)
+            t!("tree.confirm_recycle", name = name)
         } else {
             t!("tree.confirm_delete", name = name)
         };

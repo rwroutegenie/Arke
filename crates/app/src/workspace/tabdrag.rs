@@ -63,6 +63,9 @@ pub(super) struct TabDrag {
     /// The tab the last single click on a tab landed on (`Workspace::tab_clicked`): a double
     /// click closes a tab only when both of its clicks are on it (#471).
     pub(super) clicked: Option<u64>,
+    /// The tab that was in front before the one in front now: what a dragged tab in front is
+    /// docked next to.
+    pub(super) previous: Option<u64>,
 }
 
 /// Drag state of the favorites (the tiles and the list), the sidebar's own

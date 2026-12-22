@@ -35,6 +35,7 @@ mod follow_rename;
 mod fresh;
 mod grain;
 mod home_page;
+mod layout_tree;
 mod look;
 mod menu_editor;
 pub(crate) mod menuprefs;
@@ -221,6 +222,8 @@ struct Tab {
     compare: Option<saved::CompareState>,
     /// Dual pane put together from two tabs (`panes::Merged`, #1300).
     merged: Option<panes::Merged>,
+    /// How three or more panes are arranged (`layout_tree.rs`); two keep `ratio` and `stacked`.
+    layout: Option<layout_tree::Node>,
 }
 
 impl Tab {
@@ -258,6 +261,7 @@ impl Tab {
             synced: false,
             compare: None,
             merged: None,
+            layout: None,
         }
     }
 }

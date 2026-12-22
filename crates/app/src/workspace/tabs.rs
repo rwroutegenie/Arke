@@ -310,6 +310,7 @@ impl Workspace {
         if ix < self.tabs.len() {
             if ix != self.active {
                 self.opener_run = None;
+                self.tab_drag.previous = self.tabs.get(self.active).map(|t| t.id);
             }
             self.active = ix;
             self.focus_active(window, cx);
@@ -831,7 +832,7 @@ impl Workspace {
             self.close_tab(tab_ix, window, cx);
             return;
         }
-        let side = tab.active_pane.min(1);
+        let side = tab.active_pane;
         self.close_pane(tab_ix, side, window, cx);
     }
 
@@ -847,7 +848,7 @@ impl Workspace {
         let Some(tab) = self.tabs.get(tab_ix).filter(|t| t.is_split()) else {
             return;
         };
-        let side = side.min(1);
+        let side = side.min(tab.panes.len() - 1);
         if let Some(path) = tab.panes[side]
             .view
             .read(cx)
@@ -870,15 +871,20 @@ impl Workspace {
         }
         let tab = &mut self.tabs[tab_ix];
         // Dropping the pane stops its directory service, watchers and searches.
+        let gone = tab.panes[side].view.entity_id();
+        let mut layout = tab.tree();
+        layout.remove(gone);
         let closed = tab.panes.remove(side);
-        tab.active_pane = 0;
         tab.synced = false;
         tab.merged = None;
         if tab.compare.take().is_some() {
-            for pane in [&tab.panes[0], &closed] {
+            for pane in tab.panes.iter().chain([&closed]) {
                 pane.view.update(cx, |e, cx| e.set_compare(None, cx));
             }
         }
+        // The pane next to the one that went takes the keyboard.
+        tab.active_pane = side.min(tab.panes.len() - 1);
+        tab.apply_tree(layout);
         drop(closed);
         self.active = tab_ix;
         self.focus_active(window, cx);

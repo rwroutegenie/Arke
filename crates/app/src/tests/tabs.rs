@@ -3985,6 +3985,63 @@ fn closing_a_split_made_by_dragging_gives_both_tabs_back(cx: &mut TestAppContext
     });
 }
 
+/// Closing a side of a split made by dragging closes that tab; the other one stays and is the
+/// tab, instead of both coming back as tabs.
+#[gpui::test]
+fn closing_a_side_of_a_dragged_split_closes_that_tab(cx: &mut TestAppContext) {
+    let fs = folders(&[r"C:\a", r"C:\b"]);
+    let (ws, cx) = setup_workspace(cx, fs, r"C:\a");
+    let first = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &first, "a", loaded(r"C:\a"));
+    open_tabs(&ws, cx, &[r"C:\b"]);
+    ws.update_in(cx, |ws, window, cx| {
+        ws.merge_tabs(1, 0, crate::workspace::panes::Dock::Right, window, cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(tab_count(&ws, cx), 1);
+    // The right side is the active one.
+    ws.update_in(cx, |ws, window, cx| ws.close_side(0, window, cx));
+    cx.run_until_parked();
+    assert_eq!(tab_count(&ws, cx), 1);
+    ws.update(cx, |ws, cx| {
+        assert_eq!(all_pane_paths(ws, cx), [vec![p(r"C:\a")]]);
+    });
+}
+
+/// More tabs can be dropped on a split: each joins the panes, and closing one leaves the others.
+#[gpui::test]
+fn a_third_tab_can_be_docked_into_a_split(cx: &mut TestAppContext) {
+    let fs = folders(&[r"C:\a", r"C:\b", r"C:\c"]);
+    let (ws, cx) = setup_workspace(cx, fs, r"C:\a");
+    let first = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &first, "a", loaded(r"C:\a"));
+    open_tabs(&ws, cx, &[r"C:\b", r"C:\c"]);
+    ws.update_in(cx, |ws, window, cx| {
+        ws.merge_tabs(1, 0, crate::workspace::panes::Dock::Right, window, cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(tab_count(&ws, cx), 2);
+    // `c` goes under `a`.
+    let a = ws.update(cx, |ws, _| ws.pane_views()[0].entity_id());
+    ws.update_in(cx, |ws, window, cx| {
+        ws.dock_tab(1, 0, a, crate::workspace::panes::Dock::Down, window, cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(tab_count(&ws, cx), 1);
+    ws.update(cx, |ws, cx| {
+        assert_eq!(
+            all_pane_paths(ws, cx),
+            [vec![p(r"C:\a"), p(r"C:\c"), p(r"C:\b")]]
+        );
+    });
+    // Close the new pane (the active one): the two others stay.
+    ws.update_in(cx, |ws, window, cx| ws.close_side(0, window, cx));
+    cx.run_until_parked();
+    ws.update(cx, |ws, cx| {
+        assert_eq!(all_pane_paths(ws, cx), [vec![p(r"C:\a"), p(r"C:\b")]]);
+    });
+}
+
 /// Home or Settings over a pinned tab: a folder chosen from Home or the sidebar opens in a new
 /// tab and the pinned one keeps its folder.
 #[gpui::test]

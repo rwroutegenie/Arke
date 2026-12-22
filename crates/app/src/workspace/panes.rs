@@ -4,9 +4,16 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use gpui::{AnyElement, Context, MouseDownEvent, MouseMoveEvent, Window, div, prelude::*, px};
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+use gpui::{
+    AnyElement, Bounds, Context, EntityId, MouseDownEvent, MouseMoveEvent, Pixels, Window, canvas,
+    div, prelude::*, px,
+};
 use rust_i18n::t;
 
+use super::layout_tree::{Node, drag_divider};
 use super::{DraggedTab, Tab, Workspace};
 use crate::explorer::PaneInfo;
 use crate::splitter::{DragEnd, Splitter};
@@ -15,6 +22,69 @@ use crate::theme;
 /// Minimum width of each side in dual pane.
 fn pane_min() -> gpui::Pixels {
     crate::theme::scaled_px(420.)
+}
+
+thread_local! {
+    /// Where each split of a tab's layout tree (by its path from the root) was drawn last, to turn
+    /// the pointer's place into a share while a divider is dragged.
+    static SPLIT_BOUNDS: RefCell<HashMap<Vec<u8>, Bounds<Pixels>>> = RefCell::new(HashMap::new());
+    /// The divider of the layout tree being dragged: its split's path and the child it follows.
+    static GUTTER: RefCell<Option<(Vec<u8>, usize)>> = const { RefCell::new(None) };
+}
+
+/// Size of one square of the drop targets drawn in the middle of a pane while a tab is dragged.
+fn zone_size() -> Pixels {
+    crate::theme::scaled_px(44.)
+}
+
+impl Tab {
+    /// The panes' arrangement as a tree: the one kept for three or more, or what the ratio and
+    /// direction say for two.
+    pub(super) fn tree(&self) -> Node {
+        if let Some(layout) = &self.layout {
+            return layout.clone();
+        }
+        let ids: Vec<EntityId> = self.panes.iter().map(|p| p.view.entity_id()).collect();
+        match ids.as_slice() {
+            [only] => Node::Leaf(*only),
+            [a, b] => Node::Split {
+                stacked: self.stacked,
+                kids: vec![
+                    (Node::Leaf(*a), self.ratio),
+                    (Node::Leaf(*b), 1. - self.ratio),
+                ],
+            },
+            _ => Node::Split {
+                stacked: false,
+                kids: ids.iter().map(|id| (Node::Leaf(*id), 1.)).collect(),
+            },
+        }
+    }
+
+    /// Takes `root` as the arrangement: the panes in its drawing order, two of them back in the
+    /// ratio and direction a tab keeps for a pair. The active pane stays the same one.
+    pub(super) fn apply_tree(&mut self, root: Node) {
+        let leaves = root.leaves();
+        let active = self.panes.get(self.active_pane).map(|p| p.view.entity_id());
+        self.panes.sort_by_key(|p| {
+            leaves
+                .iter()
+                .position(|l| *l == p.view.entity_id())
+                .unwrap_or(usize::MAX)
+        });
+        self.active_pane = active
+            .and_then(|id| self.panes.iter().position(|p| p.view.entity_id() == id))
+            .unwrap_or(0);
+        match root.as_pair() {
+            Some((stacked, ratio)) if self.panes.len() == 2 => {
+                self.stacked = stacked;
+                self.ratio = ratio.clamp(0.2, 0.8);
+                self.layout = None;
+            }
+            _ if self.panes.len() <= 1 => self.layout = None,
+            _ => self.layout = Some(root),
+        }
+    }
 }
 
 /// Where a tab dropped on the content area goes next to the one shown there.
@@ -226,6 +296,59 @@ impl Workspace {
         cx.notify();
     }
 
+    /// Drops tab `from` next to pane `target` of tab `into`, which may be split already: the pane
+    /// of `from` joins its panes at the side `dock` says. A tab that isn't split yet is merged
+    /// the way `merge_tabs` does.
+    pub(crate) fn dock_tab(
+        &mut self,
+        from: usize,
+        into: usize,
+        target: EntityId,
+        dock: Dock,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if from == into
+            || from >= self.tabs.len()
+            || into >= self.tabs.len()
+            || self.tabs[from].is_split()
+        {
+            return;
+        }
+        if !self.tabs[into].is_split() {
+            self.merge_tabs(from, into, dock, window, cx);
+            return;
+        }
+        let moved = self.tabs.remove(from);
+        let into = if from < into { into - 1 } else { into };
+        let Some(pane) = moved.panes.into_iter().next() else {
+            return;
+        };
+        let new = pane.view.entity_id();
+        let tab = &mut self.tabs[into];
+        tab.synced = false;
+        tab.merged = None;
+        if tab.compare.take().is_some() {
+            for side in &tab.panes {
+                side.view.update(cx, |e, cx| e.set_compare(None, cx));
+            }
+        }
+        let target = if tab.panes.iter().any(|p| p.view.entity_id() == target) {
+            target
+        } else {
+            tab.view().entity_id()
+        };
+        let mut root = tab.tree();
+        root.dock(target, new, dock.stacked(), dock.first());
+        tab.panes.push(pane);
+        tab.hold_all();
+        tab.active_pane = tab.panes.len() - 1;
+        tab.apply_tree(root);
+        self.active = into;
+        self.focus_active(window, cx);
+        cx.notify();
+    }
+
     /// Before paint, gives each pane its layout info (split, active, the other side's folder).
     pub(super) fn sync_panes(&mut self, cx: &mut Context<Self>) {
         let tab = &self.tabs[self.active];
@@ -241,6 +364,7 @@ impl Workspace {
         // then: it would only say so, in a panel taking room from the columns (#806).
         let active = tab.view().read(cx);
         let shared = if split
+            && tab.layout.is_none()
             && !tab.stacked
             && !home(tab.active_pane)
             && active.display.preview_pane
@@ -280,6 +404,7 @@ impl Workspace {
                 comparing: split && tab.compare.is_some(),
                 pair_toggles: split && i == last,
                 share: match (split && !tab.stacked, i) {
+                    _ if tab.layout.is_some() => 1. / tab.panes.len() as f32,
                     (false, _) => 1.,
                     (true, 0) => tab.ratio,
                     (true, _) => 1. - tab.ratio,
@@ -363,11 +488,16 @@ impl Workspace {
         // While the layout editor is open a split tab shows both panes, the other one faded
         // (`edit_layout.rs`): one pane bar is arranged for both, and both draw it.
         if !tab.is_split() {
+            return self.render_single(tab, cx);
+        }
+        if let Some(layout) = &tab.layout {
             return div()
+                .relative()
+                .flex()
                 .flex_1()
                 .min_h_0()
                 .w_full()
-                .child(tab.view().clone())
+                .child(self.render_node(layout, &[], window, cx))
                 .into_any_element();
         }
         if tab.stacked {
@@ -435,10 +565,12 @@ impl Workspace {
             .render_home_side(0, window, cx)
             .unwrap_or_else(|| tab.panes[0].view.clone().into_any_element());
         let left = self.with_pane_header(self.active, 0, left, cx);
+        let left = self.with_dock(left, tab.panes[0].view.entity_id(), cx);
         let right = self
             .render_home_side(1, window, cx)
             .unwrap_or_else(|| tab.panes[1].view.clone().into_any_element());
         let right = self.with_pane_header(self.active, 1, right, cx);
+        let right = self.with_dock(right, tab.panes[1].view.entity_id(), cx);
         div()
             .relative()
             .flex()
@@ -455,6 +587,18 @@ impl Workspace {
             .child(gutter)
             .child(self.render_split_right(tab, right, window))
             .children(shared)
+            .into_any_element()
+    }
+
+    /// A tab with one pane, with the drop targets over it while a tab is dragged.
+    fn render_single(&self, tab: &Tab, cx: &mut Context<Self>) -> AnyElement {
+        let content = tab.view().clone().into_any_element();
+        let content = self.with_dock(content, tab.view().entity_id(), cx);
+        div()
+            .flex_1()
+            .min_h_0()
+            .w_full()
+            .child(content)
             .into_any_element()
     }
 
@@ -505,10 +649,12 @@ impl Workspace {
             .render_home_side(0, window, cx)
             .unwrap_or_else(|| tab.panes[0].view.clone().into_any_element());
         let first = self.with_pane_header(self.active, 0, first, cx);
+        let first = self.with_dock(first, tab.panes[0].view.entity_id(), cx);
         let second = self
             .render_home_side(1, window, cx)
             .unwrap_or_else(|| tab.panes[1].view.clone().into_any_element());
         let second = self.with_pane_header(self.active, 1, second, cx);
+        let second = self.with_dock(second, tab.panes[1].view.entity_id(), cx);
         div()
             .relative()
             .flex()
@@ -557,7 +703,10 @@ impl Workspace {
         .quiet()
         .into_div()
         .on_click(cx.listener(move |this, _: &gpui::ClickEvent, window, cx| {
-            this.unsplit(tab_ix, 1 - side.min(1), window, cx);
+            // The pane goes and the others stay; the bar's own click must not follow it (its
+            // pane is gone by then).
+            cx.stop_propagation();
+            this.close_pane(tab_ix, side, window, cx);
         }));
         let bar = div()
             .id(("pane-bar", side))
@@ -580,7 +729,11 @@ impl Workspace {
                 theme::text_muted()
             })
             .on_click(cx.listener(move |this, _: &gpui::ClickEvent, window, cx| {
-                if let Some(tab) = this.tabs.get_mut(tab_ix) {
+                if let Some(tab) = this
+                    .tabs
+                    .get_mut(tab_ix)
+                    .filter(|tab| side < tab.panes.len())
+                {
                     tab.active_pane = side;
                 }
                 this.focus_active(window, cx);
@@ -612,82 +765,137 @@ impl Workspace {
         }
     }
 
-    /// While dragging a tab over the content area, five drop zones show: the four edges split the
-    /// area, putting the tab above, below, left or right of the one shown, and the middle puts it
-    /// back in the tab bar.
-    pub(super) fn render_split_drop_zone(
-        &self,
-        window: &Window,
-        cx: &mut Context<Self>,
-    ) -> Option<AnyElement> {
-        let from = self.tab_drag.tab?;
-        let into = self.active;
-        if from == into
-            || self.tabs.get(from).is_none_or(Tab::is_split)
-            || self.tabs[into].is_split()
-        {
+    /// The tab a dragged tab is docked into: the one shown, or for the shown tab itself the one
+    /// that was shown before it (else its neighbour), so any tab can be dragged, not only one
+    /// that isn't in front.
+    fn dock_into(&self, from: usize) -> Option<usize> {
+        if self.tabs.get(from).is_none_or(Tab::is_split) {
             return None;
         }
-        let zone = |id: &'static str,
-                    arrow: &str,
+        if from != self.active {
+            return Some(self.active);
+        }
+        let before = self
+            .tab_drag
+            .previous
+            .and_then(|id| self.tabs.iter().position(|t| t.id == id))
+            .filter(|&ix| ix != from);
+        before.or_else(|| {
+            if from + 1 < self.tabs.len() {
+                Some(from + 1)
+            } else {
+                from.checked_sub(1)
+            }
+        })
+    }
+
+    /// `content`, the pane `leaf`, with the drop targets over it while a tab is dragged.
+    fn with_dock(&self, content: AnyElement, leaf: EntityId, cx: &mut Context<Self>) -> AnyElement {
+        match self.dock_overlay(leaf, cx) {
+            Some(overlay) => div()
+                .relative()
+                .size_full()
+                .child(content)
+                .child(overlay)
+                .into_any_element(),
+            None => content,
+        }
+    }
+
+    #[expect(
+        clippy::too_many_lines,
+        reason = "the five targets, each with its tooltip, and where they sit"
+    )]
+    /// While a tab is dragged, a small cross of drop targets in the middle of each pane: the four
+    /// arrows put the tab above, below, left or right of that pane, and the middle puts it back
+    /// in the tab bar.
+    fn dock_overlay(&self, leaf: EntityId, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let from = self.tab_drag.tab?;
+        let into = self.dock_into(from)?;
+        let into_id = self.tabs[into].id;
+        // The pane of the other tab the dragged one is docked next to, when it is the shown one
+        // that is dragged.
+        let target = if from == self.active {
+            self.tabs[into].view().entity_id()
+        } else {
+            leaf
+        };
+        let size = zone_size();
+        let seed = leaf.as_u64() as usize;
+        let zone = |name: &'static str,
+                    glyph: &'static str,
                     label: String,
                     dock: Option<Dock>,
                     cx: &mut Context<Self>| {
             div()
-                .id(id)
+                .id((name, seed))
+                .size(size)
                 .flex()
+                .flex_none()
                 .items_center()
                 .justify_center()
-                .rounded(theme::r_paper())
+                .rounded(theme::r_8())
                 .border_2()
                 .border_color(theme::signal_line())
-                .bg(theme::signal_wash())
+                .bg(theme::overlay())
                 .text_color(theme::text())
                 .font_weight(theme::FW_STRONG)
-                .child(format!("{arrow}{label}"))
-                .drag_over::<DraggedTab>(|s, _, _, _| s.border_color(theme::signal()))
+                .child(glyph)
+                .tooltip(crate::workspace::tooltip(label))
+                .drag_over::<DraggedTab>(|s, _, _, _| {
+                    s.border_color(theme::signal()).bg(theme::signal_wash())
+                })
                 .on_drop(cx.listener(move |this, dragged: &DraggedTab, window, cx| {
                     // The tab may already have moved during the drag; use its current index.
                     let from = this.tab_drag.tab.take().unwrap_or(dragged.ix);
-                    match dock {
-                        Some(dock) => this.merge_tabs(from, into, dock, window, cx),
+                    let Some(dock) = dock else {
                         // The middle: the tab stays in the tab bar, where the drag left it.
-                        None => cx.notify(),
+                        cx.notify();
+                        return;
+                    };
+                    if let Some(into) = this.tabs.iter().position(|t| t.id == into_id) {
+                        this.dock_tab(from, into, target, dock, window, cx);
                     }
                 }))
         };
-        let _ = window;
+        let blank = || div().size(size).flex_none();
+        let row = |cells: [AnyElement; 3]| {
+            div()
+                .flex()
+                .gap(theme::s_4())
+                .children(cells)
+        };
         let up = zone(
             "dock-up",
-            "↑ ",
+            "↑",
             t!("split.zone_up").to_string(),
             Some(Dock::Up),
             cx,
         );
         let down = zone(
             "dock-down",
-            "↓ ",
+            "↓",
             t!("split.zone_down").to_string(),
             Some(Dock::Down),
             cx,
         );
         let left = zone(
             "dock-left",
-            "← ",
+            "←",
             t!("split.zone_left").to_string(),
             Some(Dock::Left),
             cx,
         );
         let right = zone(
             "dock-right",
-            "→ ",
+            "→",
             t!("split.zone_right").to_string(),
             Some(Dock::Right),
             cx,
         );
         let middle = zone(
             "dock-middle",
-            "",
+            "•",
             t!("split.zone_center").to_string(),
             None,
             cx,
@@ -695,27 +903,217 @@ impl Workspace {
         Some(
             div()
                 .absolute()
-                .top(Self::top_rows_height(cx))
-                .bottom(theme::paper_gap())
-                .left(theme::sidebar_width())
-                .right(theme::paper_gap())
+                .top_0()
+                .left_0()
+                .size_full()
                 .flex()
-                .flex_col()
-                .gap(theme::s_8())
-                .child(up.h(gpui::relative(0.25)).flex_none())
+                .items_center()
+                .justify_center()
+                .overflow_hidden()
                 .child(
                     div()
                         .flex()
-                        .flex_1()
-                        .min_h_0()
-                        .gap(theme::s_8())
-                        .child(left.w(gpui::relative(0.25)).flex_none())
-                        .child(middle.flex_1().min_w_0())
-                        .child(right.w(gpui::relative(0.25)).flex_none()),
+                        .flex_col()
+                        .gap(theme::s_4())
+                        .child(row([
+                            blank().into_any_element(),
+                            up.into_any_element(),
+                            blank().into_any_element(),
+                        ]))
+                        .child(row([
+                            left.into_any_element(),
+                            middle.into_any_element(),
+                            right.into_any_element(),
+                        ]))
+                        .child(row([
+                            blank().into_any_element(),
+                            down.into_any_element(),
+                            blank().into_any_element(),
+                        ])),
                 )
-                .child(down.h(gpui::relative(0.25)).flex_none())
                 .into_any_element(),
         )
+    }
+
+    /// A node of the layout tree of three or more panes: a pane under its bar, or a row or column
+    /// of nodes with a divider between each two. `path` leads to it from the root.
+    fn render_node(
+        &self,
+        node: &Node,
+        path: &[u8],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let tab = &self.tabs[self.active];
+        match node {
+            Node::Leaf(id) => {
+                let Some(side) = tab.panes.iter().position(|p| p.view.entity_id() == *id) else {
+                    return div().into_any_element();
+                };
+                let content = self
+                    .render_home_side(side, window, cx)
+                    .unwrap_or_else(|| tab.panes[side].view.clone().into_any_element());
+                let content = self.with_pane_header(self.active, side, content, cx);
+                let content = self.with_dock(content, *id, cx);
+                div().size_full().min_w_0().min_h_0().child(content).into_any_element()
+            }
+            Node::Split { stacked, kids } => {
+                let stacked = *stacked;
+                let here = path.to_vec();
+                let record = canvas(
+                    {
+                        let here = here.clone();
+                        move |bounds, _, _| {
+                            SPLIT_BOUNDS.with(|m| m.borrow_mut().insert(here, bounds));
+                        }
+                    },
+                    |_, (), _, _| {},
+                )
+                .absolute()
+                .top_0()
+                .left_0()
+                .size_full();
+                let gap = theme::paper_gap();
+                let mut split = div().relative().flex().size_full().min_w_0().min_h_0();
+                if stacked {
+                    split = split.flex_col();
+                }
+                split = split.child(record);
+                for (ix, (kid, weight)) in kids.iter().enumerate() {
+                    if ix > 0 {
+                        split = split.child(self.tree_gutter(&here, ix - 1, stacked, gap, cx));
+                    }
+                    let mut child_path = here.clone();
+                    child_path.push(u8::try_from(ix).unwrap_or(u8::MAX));
+                    let mut cell = div()
+                        .min_w_0()
+                        .min_h_0()
+                        .overflow_hidden()
+                        .child(self.render_node(kid, &child_path, window, cx));
+                    cell.style().flex_grow = Some(*weight);
+                    cell.style().flex_shrink = Some(1.);
+                    split = split.child(cell.flex_basis(px(0.)));
+                }
+                split.into_any_element()
+            }
+        }
+    }
+
+    /// The divider after child `at` of the split at `path`.
+    fn tree_gutter(
+        &self,
+        path: &[u8],
+        at: usize,
+        stacked: bool,
+        gap: Pixels,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let (hit, pill, cursor) = if stacked {
+            (
+                div()
+                    .absolute()
+                    .left_0()
+                    .right_0()
+                    .top(-gap / 2. - theme::s_6())
+                    .h(theme::s_12())
+                    .flex()
+                    .items_center()
+                    .justify_center(),
+                div()
+                    .h(theme::scaled_px(3.))
+                    .w(theme::s_32() + theme::s_8())
+                    .rounded(theme::R_FULL)
+                    .bg(theme::line_strong()),
+                gpui::CursorStyle::ResizeRow,
+            )
+        } else {
+            (
+                div()
+                    .absolute()
+                    .top_0()
+                    .bottom_0()
+                    .left(-gap / 2. - theme::s_6())
+                    .w(theme::s_12())
+                    .flex()
+                    .items_center()
+                    .justify_center(),
+                div()
+                    .w(theme::scaled_px(3.))
+                    .h(theme::s_32() + theme::s_8())
+                    .rounded(theme::R_FULL)
+                    .bg(theme::line_strong()),
+                gpui::CursorStyle::ResizeColumn,
+            )
+        };
+        let me = (path.to_vec(), at);
+        let mine = move |me: &(Vec<u8>, usize)| GUTTER.with(|g| g.borrow().as_ref() == Some(me));
+        let handle = Splitter::new(("tree-gutter", at + 1000 * path.len()), cursor)
+            .round(true)
+            .dragging(mine(&me))
+            .on_start({
+                let me = me.clone();
+                cx.listener(move |this, _: &MouseDownEvent, _, cx| {
+                    GUTTER.with(|g| *g.borrow_mut() = Some(me.clone()));
+                    this.dividers.panes = true;
+                    cx.notify();
+                })
+            })
+            .on_drag({
+                let me = me.clone();
+                cx.listener(move |this, e: &MouseMoveEvent, _, cx| {
+                    if mine(&me) {
+                        this.drag_tree_gutter(&me.0, me.1, e.position, cx);
+                    }
+                })
+            })
+            .on_end(cx.listener(|this, _: &DragEnd, _, cx| {
+                GUTTER.with(|g| g.borrow_mut().take());
+                if std::mem::take(&mut this.dividers.panes) {
+                    cx.notify();
+                }
+            }))
+            .render(hit, pill);
+        let (w, h) = if stacked {
+            (None, Some(px(0.)))
+        } else {
+            (Some(px(0.)), None)
+        };
+        div()
+            .relative()
+            .flex_none()
+            .when_some(w, |d, w| d.w(w).h_full())
+            .when_some(h, |d, h| d.h(h).w_full())
+            .child(handle)
+            .into_any_element()
+    }
+
+    /// A divider of the layout tree moved: the children beside it take the shares the pointer is
+    /// at.
+    fn drag_tree_gutter(
+        &mut self,
+        path: &[u8],
+        at: usize,
+        pointer: gpui::Point<Pixels>,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(bounds) = SPLIT_BOUNDS.with(|m| m.borrow().get(path).copied()) else {
+            return;
+        };
+        let Some(Node::Split { stacked, kids }) = self
+            .tabs
+            .get_mut(self.active)
+            .and_then(|tab| tab.layout.as_mut())
+            .and_then(|root| root.at_mut(path))
+        else {
+            return;
+        };
+        let share = if *stacked {
+            (pointer.y - bounds.top()) / bounds.size.height
+        } else {
+            (pointer.x - bounds.left()) / bounds.size.width
+        };
+        drag_divider(kids, at, share);
+        cx.notify();
     }
 
     /// Content area width (right of the sidebar), from the last painted viewport width.

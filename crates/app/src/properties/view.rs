@@ -1,11 +1,11 @@
 //! Drawing the window: the title bar, the item at the top with its quick actions, the cards
 //! in one or two columns, and the footer.
 
-use routgenie_core::filetype::FileKind;
 use gpui::{
     AnyElement, App, ClickEvent, Context, FocusHandle, Focusable, IntoElement, ObjectFit, Render,
     Window, WindowControlArea, div, img, prelude::*, px, svg,
 };
+use routgenie_core::filetype::FileKind;
 use rust_i18n::t;
 
 use super::cards::button;

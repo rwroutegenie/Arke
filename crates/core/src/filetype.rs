@@ -1065,7 +1065,10 @@ mod tests {
             let entry = file(name, 1000);
             assert_eq!(file_kind(&entry), FileKind::Image, "{name}");
             assert!(can_shell_image_thumbnail(&entry), "{name}");
-            assert!(!can_thumbnail(&entry), "{name}: Routgenie Explorer has no decoder");
+            assert!(
+                !can_thumbnail(&entry),
+                "{name}: Routgenie Explorer has no decoder"
+            );
             assert!(!can_oversized_thumbnail(&entry), "{name}: not asked twice");
         }
         for name in [
@@ -1094,7 +1097,10 @@ mod tests {
             assert_eq!(file_kind(&entry), FileKind::Image, "{name}");
             assert!(can_shell_image_thumbnail(&entry), "{name}");
             assert!(can_read_photo_header(&entry), "{name}");
-            assert!(!can_thumbnail(&entry), "{name}: Routgenie Explorer has no decoder");
+            assert!(
+                !can_thumbnail(&entry),
+                "{name}: Routgenie Explorer has no decoder"
+            );
             assert!(!can_oversized_thumbnail(&entry), "{name}: not asked twice");
         }
         assert!(!can_read_photo_header(&file("empty.jxl", 0)));

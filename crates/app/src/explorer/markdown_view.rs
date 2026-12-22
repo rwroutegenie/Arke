@@ -6,11 +6,11 @@
 use std::cell::Cell;
 use std::sync::Arc;
 
-use routgenie_core::markdown::{Align, Block, Doc, Inline, Item, Style};
 use gpui::{
     AnyElement, App, FontStyle, FontWeight, InteractiveText, ObjectFit, SharedString,
     StrikethroughStyle, StyledText, TextRun, UnderlineStyle, div, img, prelude::*, px, svg,
 };
+use routgenie_core::markdown::{Align, Block, Doc, Inline, Item, Style};
 use rust_i18n::t;
 
 use super::preview::{MdImage, MdImages, TextSelect, select_runs, text_piece};

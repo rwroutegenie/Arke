@@ -86,8 +86,8 @@ fn url_of(path: &Path) -> CFTypeRef {
 fn thumbnail_function() -> Option<ThumbnailCreate> {
     static FUNCTION: OnceLock<Option<usize>> = OnceLock::new();
     let address = (*FUNCTION.get_or_init(|| {
-        let framework = CString::new("/System/Library/Frameworks/QuickLook.framework/QuickLook")
-            .ok()?;
+        let framework =
+            CString::new("/System/Library/Frameworks/QuickLook.framework/QuickLook").ok()?;
         // SAFETY: a NUL-terminated path; null if there is no such framework.
         let handle = unsafe { dlopen(framework.as_ptr(), LAZY) };
         let handle = if handle.is_null() {

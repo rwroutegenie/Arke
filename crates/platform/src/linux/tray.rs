@@ -389,7 +389,12 @@ mod tests {
         let (item, _) = item(false, None);
         assert_eq!(
             rows(&item),
-            ["Open", "[ ] Open folders in Routgenie Explorer", "---", "Quit"]
+            [
+                "Open",
+                "[ ] Open folders in Routgenie Explorer",
+                "---",
+                "Quit"
+            ]
         );
         let (item, _) = item_checked();
         assert_eq!(rows(&item)[1], "[x] Open folders in Routgenie Explorer");

@@ -391,7 +391,10 @@ mod tests {
             &q("readme"),
             &signals(&[(r"C:\Users\me\code\routgenie\README.md", 3)]),
         );
-        assert_eq!(hits[0].path, Path::new(r"C:\Users\me\code\routgenie\README.md"));
+        assert_eq!(
+            hits[0].path,
+            Path::new(r"C:\Users\me\code\routgenie\README.md")
+        );
         // The rest: shorter paths first, otherwise as they were.
         assert_eq!(
             paths(&hits[1..]),

@@ -1,12 +1,12 @@
 //! The cards (General, Times, Attributes, where the space goes) and the rows and controls
 //! they are built from.
 
-use routgenie_core::dirsize::Category;
-use routgenie_core::filetype::FileKind;
-use routgenie_core::format::format_size;
 use gpui::{
     AnyElement, App, ClickEvent, Context, SharedString, Window, div, prelude::*, px, relative, svg,
 };
+use routgenie_core::dirsize::Category;
+use routgenie_core::filetype::FileKind;
+use routgenie_core::format::format_size;
 use rust_i18n::t;
 
 use super::{Counting, Drive, EST_GAP, EST_HEADING, HashState, Properties, Tri};

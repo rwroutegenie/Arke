@@ -657,11 +657,41 @@ impl Workspace {
                 }))
         };
         let _ = window;
-        let up = zone("dock-up", "↑ ", t!("split.zone_up").to_string(), Some(Dock::Up), cx);
-        let down = zone("dock-down", "↓ ", t!("split.zone_down").to_string(), Some(Dock::Down), cx);
-        let left = zone("dock-left", "← ", t!("split.zone_left").to_string(), Some(Dock::Left), cx);
-        let right = zone("dock-right", "→ ", t!("split.zone_right").to_string(), Some(Dock::Right), cx);
-        let middle = zone("dock-middle", "", t!("split.zone_center").to_string(), None, cx);
+        let up = zone(
+            "dock-up",
+            "↑ ",
+            t!("split.zone_up").to_string(),
+            Some(Dock::Up),
+            cx,
+        );
+        let down = zone(
+            "dock-down",
+            "↓ ",
+            t!("split.zone_down").to_string(),
+            Some(Dock::Down),
+            cx,
+        );
+        let left = zone(
+            "dock-left",
+            "← ",
+            t!("split.zone_left").to_string(),
+            Some(Dock::Left),
+            cx,
+        );
+        let right = zone(
+            "dock-right",
+            "→ ",
+            t!("split.zone_right").to_string(),
+            Some(Dock::Right),
+            cx,
+        );
+        let middle = zone(
+            "dock-middle",
+            "",
+            t!("split.zone_center").to_string(),
+            None,
+            cx,
+        );
         Some(
             div()
                 .absolute()

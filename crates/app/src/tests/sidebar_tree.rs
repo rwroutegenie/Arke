@@ -811,7 +811,10 @@ fn a_rescan_reads_the_folder_in_the_tree_again(cx: &mut TestAppContext) {
     open_work_and_reports(&ws, cx);
 
     fs.remove_dir(Path::new(r"C:\work\reports"));
-    fs.emit(Path::new(r"C:\work"), &routgenie_core::fs::WatchEvent::Rescan);
+    fs.emit(
+        Path::new(r"C:\work"),
+        &routgenie_core::fs::WatchEvent::Rescan,
+    );
     settle(cx, "reports leaves the tree", |cx| !shows(cx, "reports"));
     assert_eq!(listed(&ws, cx, r"C:\work"), Some(Vec::new()));
 }

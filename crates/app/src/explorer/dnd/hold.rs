@@ -29,8 +29,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use routgenie_core::path::is_within;
 use parking_lot::Mutex;
+use routgenie_core::path::is_within;
 
 use crate::explorer::late_files::{self, PATIENCE, SETTLED, find_written, is_missing, measure};
 use crate::explorer::ops::still_busy;
@@ -508,7 +508,11 @@ mod tests {
         let mut writing = std::fs::File::create(folder.join("b.bin")).unwrap();
         writing.write_all(&[7; 1000]).unwrap();
 
-        let (held, any) = hold_in(vec![folder.clone()], &temp, &temp.join("Routgenie Explorer drops"));
+        let (held, any) = hold_in(
+            vec![folder.clone()],
+            &temp,
+            &temp.join("Routgenie Explorer drops"),
+        );
         assert!(any);
         let last = held[0].join("c.txt");
         let program = std::thread::spawn(move || {

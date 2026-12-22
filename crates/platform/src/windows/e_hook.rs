@@ -50,8 +50,8 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
-use routgenie_core::wide;
 use parking_lot::Mutex;
+use routgenie_core::wide;
 use windows::Win32::Foundation::{ERROR_SUCCESS, HANDLE, LPARAM, LRESULT, WAIT_FAILED, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_ANY, RegGetValueW};

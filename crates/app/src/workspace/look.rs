@@ -81,7 +81,10 @@ pub(crate) fn apply_theme(window: &mut Window, cx: &mut App) {
         .or_else(|| crate::platform::sys::desktop_user_light_theme().map(|light| !light))
         .unwrap_or_else(|| is_dark(window.appearance()));
     // A colour theme (Settings > Appearance) is light or dark by its own colours.
-    let colors = SettingsStore::global(cx).read(cx).settings.color_theme_colors();
+    let colors = SettingsStore::global(cx)
+        .read(cx)
+        .settings
+        .color_theme_colors();
     if let Some(colors) = &colors {
         dark = routgenie_ui::theme::colors_are_dark(colors);
     }

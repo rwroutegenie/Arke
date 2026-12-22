@@ -6,8 +6,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use routgenie_core::archive_path::{ArchivePath, in_archive};
 use gpui::{App, Context};
+use routgenie_core::archive_path::{ArchivePath, in_archive};
 use rust_i18n::t;
 
 use super::enter::{EnterIn, as_folder, opens_here};

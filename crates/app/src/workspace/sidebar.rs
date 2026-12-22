@@ -19,12 +19,12 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use routgenie_core::file_look::Look;
-use routgenie_core::filetype::FileKind;
 use gpui::{
     AnyElement, App, Bounds, Context, Div, Entity, Pixels, Point, ScrollHandle, SharedString,
     Subscription, Window, div, prelude::*,
 };
+use routgenie_core::file_look::Look;
+use routgenie_core::filetype::FileKind;
 
 use super::pindrop;
 use super::sidebar_keys::NavRow;

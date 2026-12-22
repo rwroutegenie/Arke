@@ -10,8 +10,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use routgenie_core::path::key;
 use gpui::{App, Global};
+use routgenie_core::path::key;
 
 use crate::settings::{Settings, SettingsStore};
 use crate::shell::{Place, Shell};

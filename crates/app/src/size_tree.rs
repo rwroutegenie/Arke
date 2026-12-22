@@ -64,9 +64,10 @@ pub(crate) fn scan(
     cancel: &AtomicBool,
     progress: &dyn Fn(u64, u64),
 ) -> Option<Tree> {
-    let name = root
-        .file_name()
-        .map_or_else(|| root.to_string_lossy().into_owned(), |n| n.to_string_lossy().into_owned());
+    let name = root.file_name().map_or_else(
+        || root.to_string_lossy().into_owned(),
+        |n| n.to_string_lossy().into_owned(),
+    );
     let mut tree = Tree {
         root: root.to_path_buf(),
         nodes: vec![Node {

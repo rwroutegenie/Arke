@@ -13,12 +13,12 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use routgenie_core::NavKind;
-use routgenie_core::path::{PathMove, apply_move, path_move};
 use gpui::{
     App, ClickEvent, Context, Entity, EventEmitter, Focusable, SharedString, Subscription, Task,
     Window, div, prelude::*, svg,
 };
+use routgenie_core::NavKind;
+use routgenie_core::path::{PathMove, apply_move, path_move};
 use rust_i18n::t;
 
 use super::{Tab, Workspace};

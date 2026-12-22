@@ -6,9 +6,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use parking_lot::Mutex;
 use routgenie_core::remote::RemoteUrl;
 use routgenie_core::{Entry, EntryKind};
-use parking_lot::Mutex;
 use russh::client::{self, Handle};
 use russh::keys::{HashAlg, PrivateKeyWithHashAlg, PublicKey, PublicKeyOrCertificate};
 use russh_sftp::client::SftpSession;
@@ -522,9 +522,27 @@ fn widened_preferences() -> russh::Preferred {
         }
     }
     let mut preferred = russh::Preferred::default();
-    widen(&mut preferred.kex, russh::kex::ALL_KEX_ALGORITHMS.iter().map(|n| **n).filter(encrypts));
-    widen(&mut preferred.cipher, russh::cipher::ALL_CIPHERS.iter().map(|n| **n).filter(encrypts));
-    widen(&mut preferred.mac, russh::mac::ALL_MAC_ALGORITHMS.iter().map(|n| **n).filter(encrypts));
+    widen(
+        &mut preferred.kex,
+        russh::kex::ALL_KEX_ALGORITHMS
+            .iter()
+            .map(|n| **n)
+            .filter(encrypts),
+    );
+    widen(
+        &mut preferred.cipher,
+        russh::cipher::ALL_CIPHERS
+            .iter()
+            .map(|n| **n)
+            .filter(encrypts),
+    );
+    widen(
+        &mut preferred.mac,
+        russh::mac::ALL_MAC_ALGORITHMS
+            .iter()
+            .map(|n| **n)
+            .filter(encrypts),
+    );
     // Host keys: the modern ones first, then RSA in every hash it is signed with (older servers
     // offer only `ssh-rsa`, no hash).
     {

@@ -5,8 +5,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use routgenie_core::takeover::Target;
 use gpui::{App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions, size};
+use routgenie_core::takeover::Target;
 
 use crate::bench::Bench;
 use crate::explorer::Services;

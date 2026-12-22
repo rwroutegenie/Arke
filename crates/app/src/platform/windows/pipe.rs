@@ -590,7 +590,10 @@ mod tests {
 
     /// Each test uses its own pipe name so it never touches a running Routgenie Explorer.
     fn test_pipe(tag: &str) -> Vec<u16> {
-        routgenie_core::wide(format!(r"\\.\pipe\routgenie-test.{tag}.{}", std::process::id()))
+        routgenie_core::wide(format!(
+            r"\\.\pipe\routgenie-test.{tag}.{}",
+            std::process::id()
+        ))
     }
 
     fn open_req(ms: u64) -> Request {

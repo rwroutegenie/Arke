@@ -20,7 +20,11 @@ impl Shell for SystemShell {
         Vec::new()
     }
 
-    fn open(&self, _path: &Path, _sort: Option<routgenie_core::SortSpec>) -> Result<(), ShellError> {
+    fn open(
+        &self,
+        _path: &Path,
+        _sort: Option<routgenie_core::SortSpec>,
+    ) -> Result<(), ShellError> {
         Err(ShellError::Unsupported)
     }
 

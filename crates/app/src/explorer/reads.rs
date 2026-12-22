@@ -21,9 +21,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::SystemTime;
 
+use gpui::Context;
 use routgenie_core::filetype::{FileKind, can_read_media_length, can_read_photo_header, file_kind};
 use routgenie_core::{Entry, Fs, Gen, SortColumn};
-use gpui::Context;
 
 use super::{AppEvent, Explorer, ViewMode, spawn_thread};
 use crate::prefs::Col;

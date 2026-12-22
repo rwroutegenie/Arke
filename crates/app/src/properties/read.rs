@@ -4,10 +4,12 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use routgenie_core::dirsize;
-use routgenie_core::filetype::{can_thumbnail, can_video_thumbnail, wants_system_icon, wants_type_icon};
-use routgenie_core::{Entry, EntryKind};
 use gpui::RenderImage;
+use routgenie_core::dirsize;
+use routgenie_core::filetype::{
+    can_thumbnail, can_video_thumbnail, wants_system_icon, wants_type_icon,
+};
+use routgenie_core::{Entry, EntryKind};
 
 use super::{Drive, Loaded, PhotoMeta, Row, is_drive_root, root_of};
 use crate::explorer::Services;

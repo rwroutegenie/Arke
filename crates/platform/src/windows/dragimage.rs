@@ -187,7 +187,10 @@ pub fn registered_type_icon(ext: &str, px: u32) -> Option<Thumbnail> {
     let _com = Com::init().ok()?;
     let index = icon_index(std::ffi::OsStr::new(&format!("file.{ext}")), 0x80)?;
     // A type nothing registered: Windows' blank document.
-    let blank = icon_index(std::ffi::OsStr::new("file.routgenie-unregistered-type"), 0x80)?;
+    let blank = icon_index(
+        std::ffi::OsStr::new("file.routgenie-unregistered-type"),
+        0x80,
+    )?;
     if index == blank {
         return None;
     }

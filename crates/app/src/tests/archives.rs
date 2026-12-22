@@ -402,7 +402,8 @@ impl World {
         let disk: Arc<FakeFs> = Arc::clone(&self.disk);
         let archives: Arc<FakeArchives> = Arc::clone(&self.archives);
         let shell: Arc<FakeShell> = Arc::clone(&self.shell);
-        let fs = routgenie_remote::RoutingFs::new(disk, Arc::clone(&remotes)).with_archives(archives);
+        let fs =
+            routgenie_remote::RoutingFs::new(disk, Arc::clone(&remotes)).with_archives(archives);
         Services {
             fs: Arc::new(fs),
             shell: Arc::new(RemoteShell::new(shell, Arc::clone(&remotes))),

@@ -30,13 +30,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use routgenie_core::Entry;
-use routgenie_core::filetype::{FileKind, known_kind};
 use gpui::{
     AnyElement, App, Bounds, ClickEvent, Context, DispatchPhase, Div, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, Pixels, SharedString, Stateful, WeakEntity, Window, canvas, div,
     linear_color_stop, linear_gradient, point, prelude::*, px, size, svg,
 };
+use routgenie_core::Entry;
+use routgenie_core::filetype::{FileKind, known_kind};
 use rust_i18n::t;
 
 use super::Preview;
@@ -1309,7 +1309,10 @@ mod tests {
     #[test]
     fn clock_reads_like_lengths() {
         assert_eq!(clock(0.), routgenie_core::media_info::format_duration(0));
-        assert_eq!(clock(65.4), routgenie_core::media_info::format_duration(65_400));
+        assert_eq!(
+            clock(65.4),
+            routgenie_core::media_info::format_duration(65_400)
+        );
         assert_eq!(clock(-1.), routgenie_core::media_info::format_duration(0));
     }
 

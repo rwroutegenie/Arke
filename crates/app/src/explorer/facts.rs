@@ -10,12 +10,12 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use gpui::Context;
 use routgenie_core::archive::{ArchiveKind, Unchangeable, archive_kind};
 use routgenie_core::archive_fs::{FolderFacts, ItemFacts};
 use routgenie_core::archive_path::{ArchivePath, holding_file, in_archive, is_archive_root};
 use routgenie_core::format::format_size_column;
 use routgenie_core::{Entry, EntryKind, Gen, tree};
-use gpui::Context;
 use rust_i18n::t;
 
 use super::{AppEvent, Explorer, spawn_thread};

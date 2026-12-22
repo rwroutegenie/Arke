@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
+use gpui::{Context, Pixels, point, px};
 use routgenie_core::archive::{ArchiveListing, archive_kind};
 use routgenie_core::archive_path::in_archive;
 use routgenie_core::filetype::{FileKind, file_kind, known_kind, sniffed_kind};
@@ -13,7 +14,6 @@ use routgenie_core::format::format_size;
 use routgenie_core::site::off_disk;
 use routgenie_core::text::decode_text;
 use routgenie_core::{Entry, Fs};
-use gpui::{Context, Pixels, point, px};
 use rust_i18n::t;
 
 use super::super::{AppEvent, spawn_thread};
@@ -782,7 +782,8 @@ pub(super) fn load(
                 .extension()
                 .and_then(|e| e.to_str())
                 .and_then(routgenie_core::highlight::lang_for);
-            let marks = lang.map_or_default(|lang| routgenie_core::highlight::highlight(&text, lang));
+            let marks =
+                lang.map_or_default(|lang| routgenie_core::highlight::highlight(&text, lang));
             // A local file may go on past its head: the rest is read as it is scrolled to. A
             // file on a server or a network share is read only this far, as before: indexing
             // would read all of it over the network.

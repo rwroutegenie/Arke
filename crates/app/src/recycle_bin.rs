@@ -2707,7 +2707,8 @@ impl RecycleBin {
             .show_thumbnails;
         let icon_px = crate::media::icon_source_px(f32::from(icon), self.scale);
         let edge = f32::from(image);
-        let thumb_px = thumbnails.then(|| routgenie_core::thumbs::source_size(edge, self.scale.max(1.)));
+        let thumb_px =
+            thumbnails.then(|| routgenie_core::thumbs::source_size(edge, self.scale.max(1.)));
         let keys: Vec<Option<MediaKey>> = range
             .clone()
             .map(|row| {

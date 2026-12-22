@@ -12,8 +12,8 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use routgenie_core::Fs;
 use gpui::{App, Window};
+use routgenie_core::Fs;
 
 use crate::explorer::{Services, spawn_thread};
 use crate::shell::Shell;

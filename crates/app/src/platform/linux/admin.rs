@@ -23,10 +23,10 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
+use parking_lot::Mutex;
 use routgenie_core::failure::FailReason;
 use routgenie_platform::linux::admin::{self, FromHelper, ToHelper};
 use routgenie_platform::linux::mounts;
-use parking_lot::Mutex;
 use rust_i18n::t;
 
 use crate::shell::{FileOp, ItemFailure, OpOutcome, OpProgress, SettledOp, ShellError};

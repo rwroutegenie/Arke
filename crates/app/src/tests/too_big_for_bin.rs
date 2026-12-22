@@ -26,7 +26,9 @@ fn delete_all<'a>(
     wait_watcher(&fs, dir);
 
     cx.simulate_keystrokes("ctrl-a delete");
-    wait_until(cx, &view, "Routgenie Explorer asks", |v| v.confirm_title().is_some());
+    wait_until(cx, &view, "Routgenie Explorer asks", |v| {
+        v.confirm_title().is_some()
+    });
     let ops = shell.ops();
     assert!(
         ops.is_empty(),

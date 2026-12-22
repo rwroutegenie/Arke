@@ -73,7 +73,13 @@ fn applescript_string(text: &str) -> String {
 
 /// The programs that have something open on the volume at `root`.
 fn holders(root: &Path) -> Vec<String> {
-    let Ok(out) = Command::new("lsof").arg("-w").arg("-Fc").arg("--").arg(root).output() else {
+    let Ok(out) = Command::new("lsof")
+        .arg("-w")
+        .arg("-Fc")
+        .arg("--")
+        .arg(root)
+        .output()
+    else {
         return Vec::new();
     };
     let mut names: Vec<String> = String::from_utf8_lossy(&out.stdout)
@@ -106,7 +112,10 @@ fn unmount(root: &Path) -> Result<(), ShellError> {
         .filter(|name| !name.eq_ignore_ascii_case("routgenie"))
         .collect();
     if others.is_empty() {
-        return run("diskutil", &["unmount".as_ref(), "force".as_ref(), root.as_os_str()]);
+        return run(
+            "diskutil",
+            &["unmount".as_ref(), "force".as_ref(), root.as_os_str()],
+        );
     }
     let _ = last;
     Err(io_error(format!(
@@ -297,7 +306,9 @@ fn launch_agent_path() -> Option<PathBuf> {
 }
 
 fn xml_escape(text: &str) -> String {
-    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
 }
 
 impl Shell for SystemShell {
@@ -505,7 +516,9 @@ impl Shell for SystemShell {
         max_side: u32,
     ) -> Result<Option<routgenie_core::thumbs::Thumbnail>, ShellError> {
         debug_assert!(!routgenie_core::fs::is_ui_thread());
-        Ok(routgenie_platform::macos::quicklook::thumbnail(path, max_side))
+        Ok(routgenie_platform::macos::quicklook::thumbnail(
+            path, max_side,
+        ))
     }
 
     /// A PDF page, drawn by CoreGraphics.
@@ -578,7 +591,10 @@ impl Shell for SystemShell {
     }
 
     fn open_terminal(&self, dir: &Path) -> Result<(), ShellError> {
-        run("open", &["-a".as_ref(), "Terminal".as_ref(), dir.as_os_str()])
+        run(
+            "open",
+            &["-a".as_ref(), "Terminal".as_ref(), dir.as_os_str()],
+        )
     }
 
     /// A command typed in the path bar: run in a Terminal window, in `dir`.
@@ -648,14 +664,19 @@ impl Shell for SystemShell {
         let bundle = read("kMDItemCFBundleIdentifier", &app);
         let missing = |s: &str| s.is_empty() || s == "(null)";
         if missing(&uti) || missing(&bundle) {
-            return Err(std::io::Error::other("the type of this file or the app could not be read").into());
+            return Err(std::io::Error::other(
+                "the type of this file or the app could not be read",
+            )
+            .into());
         }
         let script = format!(
             "ObjC.import('CoreServices'); $.LSSetDefaultRoleHandlerForContentType($('{}'), 0xFFFFFFFF, $('{}'))",
             uti.replace('\'', ""),
             bundle.replace('\'', "")
         );
-        let done = Command::new("osascript").args(["-l", "JavaScript", "-e", &script]).output()?;
+        let done = Command::new("osascript")
+            .args(["-l", "JavaScript", "-e", &script])
+            .output()?;
         if !done.status.success() {
             return Err(std::io::Error::other(
                 String::from_utf8_lossy(&done.stderr).trim().to_owned(),
@@ -824,11 +845,7 @@ impl Shell for SystemShell {
         }
     }
 
-    fn fill_new_file(
-        &self,
-        path: &Path,
-        fill: &crate::shell::NewFill,
-    ) -> Result<(), ShellError> {
+    fn fill_new_file(&self, path: &Path, fill: &crate::shell::NewFill) -> Result<(), ShellError> {
         match fill {
             crate::shell::NewFill::Data(bytes) => std::fs::write(path, bytes)?,
             crate::shell::NewFill::Template(template) => {

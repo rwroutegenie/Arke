@@ -14,8 +14,8 @@
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
-use routgenie_core::filetype::FileKind;
 use gpui::{BoxShadow, FontWeight, Hsla, Pixels, Rgba, point, px};
+use routgenie_core::filetype::FileKind;
 
 use crate::assets::Icon;
 
@@ -986,7 +986,10 @@ fn pack(c: Rgba) -> u32 {
 /// Same contrast against the paper also means text on the wash reads the same. `routgenie` is the
 /// strength Routgenie Explorer orange has there.
 fn wash_strength(signal: Rgba, palette: &Palette, routgenie: f32) -> f32 {
-    let target = contrast(mix(palette.surface, palette.signal, routgenie), palette.surface);
+    let target = contrast(
+        mix(palette.surface, palette.signal, routgenie),
+        palette.surface,
+    );
     let (mut low, mut high) = (routgenie * 0.5, routgenie * 2.);
     for _ in 0..16 {
         let mid = f32::midpoint(low, high);
@@ -1360,7 +1363,11 @@ pub fn colors_are_dark(colors: &crate::themes::Colors) -> bool {
 /// muted text come from the light or the dark palette, whichever the theme is.
 fn palette_of(colors: &crate::themes::Colors) -> Palette {
     use crate::themes::{BASE, BRIGHT_TEXT, HIGHLIGHT, HIGHLIGHT_TEXT, TEXT, TOOLTIP_BASE, WINDOW};
-    let base = if colors_are_dark(colors) { &DARK } else { &LIGHT };
+    let base = if colors_are_dark(colors) {
+        &DARK
+    } else {
+        &LIGHT
+    };
     let surface = rgb(colors[BASE]);
     let danger = rgb(colors[BRIGHT_TEXT]);
     Palette {
@@ -2500,7 +2507,8 @@ mod tests {
                     "{rgb:06x} text on it is too faint: {:.2}",
                     contrast(on, signal)
                 );
-                for (routgenie, least) in [(palette.a_signal_wash, 9.5), (palette.a_selected, 7.5)] {
+                for (routgenie, least) in [(palette.a_signal_wash, 9.5), (palette.a_selected, 7.5)]
+                {
                     let washed = mix(
                         palette.surface,
                         signal,

@@ -195,7 +195,10 @@ extern "C" fn pressed(_next: *mut c_void, event: *mut c_void, _user: *mut c_void
     if status != 0 {
         return NOT_HANDLED;
     }
-    let sender = LISTENERS.lock().as_ref().and_then(|m| m.get(&id.id).cloned());
+    let sender = LISTENERS
+        .lock()
+        .as_ref()
+        .and_then(|m| m.get(&id.id).cloned());
     match sender {
         Some(sender) => {
             let _ = sender.send(());
@@ -231,7 +234,9 @@ fn install_handler() -> Result<(), HotkeyError> {
     if ok {
         Ok(())
     } else {
-        Err(HotkeyError::Failed("the key handler could not start".to_owned()))
+        Err(HotkeyError::Failed(
+            "the key handler could not start".to_owned(),
+        ))
     }
 }
 
@@ -334,11 +339,11 @@ fn install_tap() -> Result<(), HotkeyError> {
         ));
     }
     // SAFETY: a listen-only tap on key presses (type 10) with a plain function as callback.
-    let tap = unsafe {
-        CGEventTapCreate(1, 0, 1, 1 << 10, tapped, std::ptr::null_mut())
-    };
+    let tap = unsafe { CGEventTapCreate(1, 0, 1, 1 << 10, tapped, std::ptr::null_mut()) };
     if tap.is_null() {
-        return Err(HotkeyError::Failed("the key listener could not start".to_owned()));
+        return Err(HotkeyError::Failed(
+            "the key listener could not start".to_owned(),
+        ));
     }
     // SAFETY: `tap` is the live port just made; the source goes on the main loop, which GPUI runs.
     unsafe {

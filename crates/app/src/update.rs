@@ -1692,11 +1692,17 @@ mod tests {
             package_manager_for(Path::new(p), &roots)
         };
         assert_eq!(
-            pm(r"C:\Users\me\scoop\apps\routgenie\current\routgenie.exe", &[]),
+            pm(
+                r"C:\Users\me\scoop\apps\routgenie\current\routgenie.exe",
+                &[]
+            ),
             Some(PackageManager::Scoop)
         );
         assert_eq!(
-            pm(r"D:\Tools\apps\routgenie\0.2.0\routgenie.exe", &[r"D:\Tools\"]),
+            pm(
+                r"D:\Tools\apps\routgenie\0.2.0\routgenie.exe",
+                &[r"D:\Tools\"]
+            ),
             Some(PackageManager::Scoop)
         );
         assert_eq!(
@@ -1706,7 +1712,10 @@ mod tests {
             ),
             Some(PackageManager::Winget)
         );
-        assert_eq!(pm(r"C:\Users\me\Downloads\routgenie.exe", &[r"D:\Tools"]), None);
+        assert_eq!(
+            pm(r"C:\Users\me\Downloads\routgenie.exe", &[r"D:\Tools"]),
+            None
+        );
         assert_eq!(pm(r"D:\Tools-old\apps\routgenie.exe", &[r"D:\Tools"]), None);
     }
 
@@ -1920,18 +1929,25 @@ mod tests {
             &["Accept: application/vnd.github+json"],
         )
         .unwrap();
-        let feed =
-            crate::platform::http::get_text("https://github.com/rwroutegenie/Routgenie-Explorer/releases.atom", &[])
-                .unwrap();
+        let feed = crate::platform::http::get_text(
+            "https://github.com/rwroutegenie/Routgenie-Explorer/releases.atom",
+            &[],
+        )
+        .unwrap();
         for (current, channel) in [
             (v("0.3.0"), Channel::Stable),
             (v("0.3.0"), Channel::Rc),
             (v("0.5.2"), Channel::Stable),
         ] {
             let api = pick_for(&json, channel, &current, "-setup.exe").unwrap();
-            let from_feed =
-                pick_from_feed_for(&feed, "rwroutegenie/Routgenie-Explorer", channel, &current, "-setup.exe")
-                    .unwrap();
+            let from_feed = pick_from_feed_for(
+                &feed,
+                "rwroutegenie/Routgenie-Explorer",
+                channel,
+                &current,
+                "-setup.exe",
+            )
+            .unwrap();
             assert_eq!(
                 (&from_feed.version, &from_feed.exe_url, &from_feed.sha_url),
                 (&api.version, &api.exe_url, &api.sha_url),
@@ -2158,9 +2174,13 @@ mod tests {
             )
             .is_none()
         );
-        assert!(is_tarball(Path::new("/u/routgenie-0.14.0-linux-x86_64.tar.gz")));
+        assert!(is_tarball(Path::new(
+            "/u/routgenie-0.14.0-linux-x86_64.tar.gz"
+        )));
         assert!(!is_tarball(Path::new(r"C:\u\routgenie-0.14.0.exe")));
-        assert!(!is_setup(Path::new("/u/routgenie-0.14.0-linux-x86_64.tar.gz")));
+        assert!(!is_setup(Path::new(
+            "/u/routgenie-0.14.0-linux-x86_64.tar.gz"
+        )));
     }
 
     /// A Linux copy that a distribution package put in place leaves updates to the package
@@ -2274,7 +2294,11 @@ mod tests {
     #[test]
     fn nixos_tells_a_profile_from_the_system() {
         let tmp_dir = tempfile::tempdir().unwrap();
-        let store = tmp_dir.path().join("store").join("0abc-routgenie").join("bin");
+        let store = tmp_dir
+            .path()
+            .join("store")
+            .join("0abc-routgenie")
+            .join("bin");
         std::fs::create_dir_all(&store).unwrap();
         let exe = store.join("routgenie");
         std::fs::write(&exe, b"").unwrap();
@@ -2300,7 +2324,10 @@ mod tests {
             let gz = flate2::write::GzEncoder::new(file, flate2::Compression::fast());
             let mut builder = tar::Builder::new(gz);
             for (path, data) in [
-                ("./routgenie.app/share/doc/routgenie/LICENSE", &b"license"[..]),
+                (
+                    "./routgenie.app/share/doc/routgenie/LICENSE",
+                    &b"license"[..],
+                ),
                 ("./routgenie.app/bin/routgenie", &b"new program"[..]),
                 ("./routgenie.app/bin/routgenie-video-host", &b"new host"[..]),
             ] {
@@ -2479,7 +2506,10 @@ mod tests {
         swapped.unwrap();
         assert!(still_runs);
         assert_eq!(std::fs::read(&exe).unwrap(), b"0.6.0");
-        assert_eq!(while_running, 3, "routgenie.exe, the download, what still runs");
+        assert_eq!(
+            while_running, 3,
+            "routgenie.exe, the download, what still runs"
+        );
         // The installer's name for it goes too.
         std::fs::write(dir.join("routgenie.exe.kept"), b"x").unwrap();
         delete_old(&exe);
@@ -2510,7 +2540,11 @@ mod tests {
         };
         let gone = |file: &Path| !file.exists() && !signature_path(file).exists();
 
-        let good = signed("routgenie-0.9.0.exe", b"new routgenie", ("routgenie-0.9.0.exe", "0.9.0"));
+        let good = signed(
+            "routgenie-0.9.0.exe",
+            b"new routgenie",
+            ("routgenie-0.9.0.exe", "0.9.0"),
+        );
         let held = check_download_with(&good, ".exe", &verify).unwrap();
         #[cfg(windows)]
         {
@@ -2547,7 +2581,11 @@ mod tests {
         assert!(check_download_with(&good, ".exe", &verify).is_err());
         assert!(gone(&good));
         // Signed, but for another version than its name says.
-        let renamed = signed("routgenie-2.0.0.exe", b"new routgenie", ("routgenie-0.9.0.exe", "0.9.0"));
+        let renamed = signed(
+            "routgenie-2.0.0.exe",
+            b"new routgenie",
+            ("routgenie-0.9.0.exe", "0.9.0"),
+        );
         assert!(check_download_with(&renamed, ".exe", &verify).is_err());
         assert!(gone(&renamed));
         // Not a download of this copy's kind.

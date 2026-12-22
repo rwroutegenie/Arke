@@ -1,8 +1,8 @@
 //! GPUI tests for the cards of the Properties window: where the space goes, the checksum, unblock,
 //! the quick actions, the picture at the top, and the window's size and place.
 
-use routgenie_core::dirsize::Category;
 use gpui::{px, size};
+use routgenie_core::dirsize::Category;
 
 use super::properties_window::{
     PLACEHOLDER, at, click, file_fs, info, props, read, ready, services, texts, wait_for,

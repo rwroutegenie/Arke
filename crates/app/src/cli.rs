@@ -230,7 +230,8 @@ mod arg_tests {
         let mut wide: Vec<u16> = r"C:\a".encode_utf16().collect();
         wide.push(0xD800);
         let folder = crate::platform::sys::os_string_from_wide(&wide);
-        let flags = text_args_from(["routgenie.exe".into(), "--api".into(), folder.clone()].into_iter());
+        let flags =
+            text_args_from(["routgenie.exe".into(), "--api".into(), folder.clone()].into_iter());
         assert_eq!(flags[1], "--api");
         assert_eq!(flags[2], "C:\\a\u{FFFD}");
         let args = parse_args_from([folder].into_iter());

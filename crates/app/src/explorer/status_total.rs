@@ -14,9 +14,9 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use gpui::Context;
 use routgenie_core::EntryKind;
 use routgenie_core::format::format_size;
-use gpui::Context;
 use rust_i18n::t;
 
 use super::sizes::{Total, TotalWalk};

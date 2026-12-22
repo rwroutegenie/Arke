@@ -9,12 +9,12 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use routgenie_core::archive_path::{holding_file, in_archive};
-use routgenie_core::filetype::FileKind;
 use gpui::{
     AnimationExt, AnyElement, App, ClickEvent, Context, MouseButton, MouseDownEvent, Pixels,
     SharedString, div, prelude::*, relative, svg,
 };
+use routgenie_core::archive_path::{holding_file, in_archive};
+use routgenie_core::filetype::FileKind;
 use rust_i18n::t;
 
 use super::sections::{section_id, section_rule};

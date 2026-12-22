@@ -173,7 +173,9 @@ fn inside_skipped(path: &Path) -> bool {
     parts.next_back();
     parts.any(|part| {
         matches!(part, std::path::Component::Normal(_))
-            && routgenie_core::index::is_skipped_dir(&part.as_os_str().to_string_lossy().to_lowercase())
+            && routgenie_core::index::is_skipped_dir(
+                &part.as_os_str().to_string_lossy().to_lowercase(),
+            )
     })
 }
 

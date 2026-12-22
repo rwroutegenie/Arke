@@ -114,7 +114,11 @@ fn a_long_copy_done_in_the_background_is_notified(cx: &mut TestAppContext) {
     };
     cx.update(|window, _| window.activate_window());
     cx.run_until_parked();
-    assert_eq!(end(cx, 30, &Ok(OpOutcome::Done)), [], "Routgenie Explorer is in front");
+    assert_eq!(
+        end(cx, 30, &Ok(OpOutcome::Done)),
+        [],
+        "Routgenie Explorer is in front"
+    );
 
     cx.deactivate_window();
     assert_eq!(end(cx, 3, &Ok(OpOutcome::Done)), [], "too short");

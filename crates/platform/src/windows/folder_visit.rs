@@ -71,8 +71,8 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 
-use routgenie_core::fs::{Change, ChangeEvent, Fs as _, RealFs};
 use parking_lot::{Condvar, Mutex};
+use routgenie_core::fs::{Change, ChangeEvent, Fs as _, RealFs};
 use windows::Win32::Foundation::{
     DISP_E_BADINDEX, DISP_E_MEMBERNOTFOUND, DISP_E_UNKNOWNNAME, E_NOINTERFACE, E_NOTIMPL,
     E_POINTER, HANDLE, HWND, LPARAM, LRESULT, SHANDLE_PTR, VARIANT_BOOL, VARIANT_FALSE,

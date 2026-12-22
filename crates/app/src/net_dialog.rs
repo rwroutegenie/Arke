@@ -24,13 +24,13 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use routgenie_core::remote::{RemoteUrl, Scheme};
-use routgenie_remote::{HostKey, RemoteError, Remotes};
 use gpui::{
     AnyElement, App, Bounds, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable,
     KeyBinding, KeyDownEvent, MouseDownEvent, Pixels, ScrollStrategy, SharedString, Subscription,
     UniformListScrollHandle, Window, actions, canvas, div, prelude::*, svg, uniform_list,
 };
+use routgenie_core::remote::{RemoteUrl, Scheme};
+use routgenie_remote::{HostKey, RemoteError, Remotes};
 use rust_i18n::t;
 
 use crate::a11y::A11yExt as _;
@@ -183,14 +183,17 @@ impl NetDialog {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let folder = cx.new(|cx| TextInput::new(
+        let folder = cx.new(|cx| {
+            TextInput::new(
                 if cfg!(target_os = "macos") {
                     "smb://server/share"
                 } else {
                     r"\\server\share"
                 },
                 cx,
-            ).key_stop());
+            )
+            .key_stop()
+        });
         let host = cx.new(|cx| TextInput::new(t!("net.host_hint").to_string(), cx).key_stop());
         let port = cx.new(|cx| TextInput::new("22", cx).key_stop());
         let path = cx.new(|cx| TextInput::new("/", cx).key_stop());
@@ -208,9 +211,10 @@ impl NetDialog {
         let letter = match &kind {
             // Pick from the end (Z, Y, ...) like Windows does.
             // A Mac mounts a share under /Volumes: no letter.
-            NetDialogKind::Map { letters } => {
-                letters.last().copied().filter(|_| !cfg!(target_os = "macos"))
-            }
+            NetDialogKind::Map { letters } => letters
+                .last()
+                .copied()
+                .filter(|_| !cfg!(target_os = "macos")),
             _ => None,
         };
         let mut protocol = Protocol::Smb;
@@ -361,15 +365,15 @@ impl NetDialog {
                 let text = self.folder.read(cx).committed_text();
                 let text = text.trim().trim_matches('"').trim();
                 // A Mac writes smb://server/share (or //server/share); a Windows PC \\server\share.
-                let text = if text.get(..6).is_some_and(|p| p.eq_ignore_ascii_case("smb://")) {
+                let text = if text
+                    .get(..6)
+                    .is_some_and(|p| p.eq_ignore_ascii_case("smb://"))
+                {
                     &text[6..]
                 } else {
                     text
                 };
-                let parts: Vec<&str> = text
-                    .split(['/', '\\'])
-                    .filter(|p| !p.is_empty())
-                    .collect();
+                let parts: Vec<&str> = text.split(['/', '\\']).filter(|p| !p.is_empty()).collect();
                 // On a Mac the server alone is enough: macOS asks which share.
                 let enough = if cfg!(target_os = "macos") { 1 } else { 2 };
                 if parts.len() < enough {
@@ -556,7 +560,9 @@ impl NetDialog {
         let trust = self
             .pending_key
             .take()
-            .filter(|p| p.key.host == routgenie_remote::known_hosts::host_pattern(&url.host, url.port))
+            .filter(|p| {
+                p.key.host == routgenie_remote::known_hosts::host_pattern(&url.host, url.port)
+            })
             .map(|p| p.key);
         // The user said "Allow for this location" for exactly this server (editing the address
         // in the meantime asks again).

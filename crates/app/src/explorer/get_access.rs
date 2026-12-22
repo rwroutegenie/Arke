@@ -19,8 +19,8 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use routgenie_core::NavKind;
 use gpui::Context;
+use routgenie_core::NavKind;
 use rust_i18n::t;
 
 use super::{AppEvent, ErrorAction, Explorer, short_path, spawn_thread};

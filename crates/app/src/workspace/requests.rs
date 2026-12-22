@@ -5,8 +5,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use routgenie_core::NavKind;
 use gpui::{App, Context, Window};
+use routgenie_core::NavKind;
 
 use super::{Pane, Workspace};
 use crate::explorer::Explorer;
@@ -89,7 +89,11 @@ impl Workspace {
     /// The newest mark here ([`Self::mark_early`]) a File Explorer window on `target` would use,
     /// to compare windows: the newest of all of them wins (`merge_into_early_tab` in
     /// `open_request.rs`).
-    pub(crate) fn early_mark(&self, target: &routgenie_core::takeover::Target, cx: &App) -> Option<u64> {
+    pub(crate) fn early_mark(
+        &self,
+        target: &routgenie_core::takeover::Target,
+        cx: &App,
+    ) -> Option<u64> {
         use routgenie_core::takeover::Target;
         match target {
             Target::Folder(path) => self.early_pane(path, cx).map(|(_, _, mark)| mark),

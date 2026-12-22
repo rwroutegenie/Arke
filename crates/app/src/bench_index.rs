@@ -21,11 +21,11 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use parking_lot::Mutex;
 use routgenie_core::RealFs;
 use routgenie_core::format::format_count;
 use routgenie_core::index_service::IndexService;
 use routgenie_core::journal::{Cursor, Journal, JournalCallback, ListSink};
-use parking_lot::Mutex;
 
 use crate::settings::Settings;
 

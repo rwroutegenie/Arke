@@ -187,7 +187,8 @@ fn falls_back_to_the_older_file_when_the_newer_is_damaged() {
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn an_index_saved_in_the_previous_format_is_rebuilt() {
-    let dir = std::env::temp_dir().join(format!("routgenie-index-oldformat-{}", std::process::id()));
+    let dir =
+        std::env::temp_dir().join(format!("routgenie-index-oldformat-{}", std::process::id()));
     let cache = dir.join("index.bin");
     let fs = FakeFs::new();
     fs.insert_dir(

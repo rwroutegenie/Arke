@@ -8,15 +8,15 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
+use gpui::{
+    AnyElement, App, Entity, MouseButton, ObjectFit, Pixels, RenderImage, SharedString, Window,
+    anchored, deferred, div, img, prelude::*, px, svg,
+};
 use routgenie_core::Entry;
 use routgenie_core::file_look::Look;
 use routgenie_core::filetype::{FileKind, file_kind};
 use routgenie_core::format::format_size_column;
 use routgenie_core::path::NameError;
-use gpui::{
-    AnyElement, App, Entity, MouseButton, ObjectFit, Pixels, RenderImage, SharedString, Window,
-    anchored, deferred, div, img, prelude::*, px, svg,
-};
 
 use super::super::told_highlight;
 use crate::a11y::A11yExt as _;
@@ -720,7 +720,11 @@ pub(crate) fn path_icon(path: &Path, size: Pixels) -> AnyElement {
     let ext = path
         .extension()
         .map_or_default(|e| e.to_string_lossy().to_lowercase());
-    typed_icon(routgenie_core::filetype::kind_for_extension(&ext), &ext, size)
+    typed_icon(
+        routgenie_core::filetype::kind_for_extension(&ext),
+        &ext,
+        size,
+    )
 }
 
 /// Folder icons at or below this size count as small (list, Ctrl+T, menus)
@@ -743,7 +747,10 @@ pub(crate) fn location_box(width: Pixels) -> gpui::Div {
 
 /// Where a search hit is, as its Location column shows it. `base` is the folder searched when
 /// that isn't the one shown ("Search in this folder").
-pub(in crate::explorer) fn hit_location(base: Option<&Path>, hit: &routgenie_core::SearchHit) -> String {
+pub(in crate::explorer) fn hit_location(
+    base: Option<&Path>,
+    hit: &routgenie_core::SearchHit,
+) -> String {
     let parent = Path::new(&*hit.rel)
         .parent()
         .filter(|p| !p.as_os_str().is_empty());

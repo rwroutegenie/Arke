@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use routgenie_core::{History, ListOptions, Location, NavKind, NavPage, Selection};
 use gpui::{App, Context, ScrollStrategy, SharedString, Window};
+use routgenie_core::{History, ListOptions, Location, NavKind, NavPage, Selection};
 
 use super::{
     AppEvent, ErrorAction, Explorer, ExplorerEvent, GoBack, GoForward, GoUp, HISTORY_MENU_MAX,
@@ -46,7 +46,8 @@ impl Explorer {
     /// The folder shown isn't one on this PC's file system: it is on a server or a phone, or in
     /// an archive.
     pub(crate) fn off_disk(&self) -> bool {
-        self.display_path().is_some_and(routgenie_core::site::off_disk)
+        self.display_path()
+            .is_some_and(routgenie_core::site::off_disk)
     }
 
     /// Whether `path` is in an archive that can't be changed: says why on the pane then. For what
@@ -610,9 +611,10 @@ impl Explorer {
     /// nearest folder still there (`Self::ask_if_gone`). Its own watcher can't say: on Windows it
     /// stops with an error when the folder it watches is deleted.
     pub(crate) fn relist_if_gone(&mut self, gone: &[PathBuf], cx: &mut Context<Self>) {
-        let inside = self
-            .current_path()
-            .is_some_and(|here| gone.iter().any(|g| routgenie_core::path::is_within(here, g)));
+        let inside = self.current_path().is_some_and(|here| {
+            gone.iter()
+                .any(|g| routgenie_core::path::is_within(here, g))
+        });
         if inside && self.pending.is_none() {
             self.reload(cx);
         }

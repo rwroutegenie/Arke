@@ -22,9 +22,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use parking_lot::{Condvar, Mutex};
 use routgenie_core::EntryKind;
 use routgenie_core::fs::{Fs, WatchEvent};
-use parking_lot::{Condvar, Mutex};
 
 use crate::windows::fast_recycle::{HEAD_LEN, Head, VERSION, head};
 

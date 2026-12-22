@@ -8,9 +8,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
+use parking_lot::Mutex;
 use routgenie_core::remote::{RemoteUrl, Scheme};
 use routgenie_core::{Entry, EntryKind};
-use parking_lot::Mutex;
 use sha2::Digest as _;
 
 use crate::creds::SecretStore;
@@ -644,7 +644,8 @@ impl Remotes {
             Ok(out) => (out, None),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && !dest.is_dir() => {
                 let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                let part = dest.with_file_name(format!("routgenie-new-{}-{n}.tmp", std::process::id()));
+                let part =
+                    dest.with_file_name(format!("routgenie-new-{}-{n}.tmp", std::process::id()));
                 (new(&part)?, Some(part))
             }
             Err(e) => return Err(e.into()),
@@ -942,7 +943,8 @@ mod tests {
         let front = Arc::new(CdnFront {
             gets: parking_lot::Mutex::default(),
         });
-        let cache = std::env::temp_dir().join(format!("routgenie-hub-redirect-{}", std::process::id()));
+        let cache =
+            std::env::temp_dir().join(format!("routgenie-hub-redirect-{}", std::process::id()));
         let hub = Remotes::new(RemotesConfig {
             known_hosts: None,
             cache_dir: cache.clone(),

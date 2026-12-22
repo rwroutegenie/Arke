@@ -21,9 +21,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+use parking_lot::Mutex;
 use routgenie_core::archive_path::in_archive;
 use routgenie_core::site::{Site, off_disk, site_of};
-use parking_lot::Mutex;
 use serde_json::{Map, Value, json};
 
 use crate::explorer::Explorer;
@@ -690,7 +690,10 @@ impl Env for NotRunning {
 
     fn search(&self, _: &str, _: usize) -> Result<Vec<Hit>, ApiError> {
         // The computer index lives in a running Routgenie Explorer (and `routgenie.exe --api` never reads it).
-        Err(ApiError::new(ErrorCode::Unavailable, "Routgenie Explorer is not running"))
+        Err(ApiError::new(
+            ErrorCode::Unavailable,
+            "Routgenie Explorer is not running",
+        ))
     }
 }
 
@@ -700,7 +703,10 @@ pub(crate) fn serve(request: &[u8], target: Target, queue: &flume::Sender<Action
     if let Some(action) = answer.action
         && queue.send(action).is_err()
     {
-        return error_reply(&ApiError::new(ErrorCode::Unavailable, "Routgenie Explorer is quitting"));
+        return error_reply(&ApiError::new(
+            ErrorCode::Unavailable,
+            "Routgenie Explorer is quitting",
+        ));
     }
     answer.reply
 }
@@ -1171,7 +1177,8 @@ mod tests {
         let json = r#"{"v":1,"cmd":"state"}"#;
         assert_eq!(command_line_request(json, "ignored"), json);
         // Windows PowerShell 5.1: the quotes are gone from the argument, not from the line.
-        let raw = r#""C:\Program Files\Routgenie Explorer\routgenie.exe" --api {"v":1,"cmd":"state"}"#;
+        let raw =
+            r#""C:\Program Files\Routgenie Explorer\routgenie.exe" --api {"v":1,"cmd":"state"}"#;
         assert_eq!(command_line_request("{v:1,cmd:state}", raw), json);
         // ... and with a space in it, the whole request is wrapped in one more pair.
         let open = r#"{"v":1,"cmd":"open","path":"S:\\Studio\\Client work","new_tab":true}"#;
@@ -1768,7 +1775,10 @@ mod tests {
     fn existing_and_missing_paths_probe() {
         let here = std::env::current_dir().unwrap();
         assert_eq!(probe(&here), Probe::Folder);
-        assert_eq!(probe(&here.join("routgenie-api-no-such-thing")), Probe::Missing);
+        assert_eq!(
+            probe(&here.join("routgenie-api-no-such-thing")),
+            Probe::Missing
+        );
         assert_eq!(probe(Path::new("sftp://host/x")), Probe::Unknown);
     }
 

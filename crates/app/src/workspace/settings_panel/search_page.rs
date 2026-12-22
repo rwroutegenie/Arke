@@ -7,8 +7,10 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
 
-use routgenie_core::index_service::{HOT_FOLDER_THRESHOLD, HOT_FOLDERS_MAX, IndexStatus, RootStatus};
 use gpui::{AnyElement, App, ClickEvent, Context, SharedString, div, prelude::*};
+use routgenie_core::index_service::{
+    HOT_FOLDER_THRESHOLD, HOT_FOLDERS_MAX, IndexStatus, RootStatus,
+};
 use rust_i18n::t;
 
 use super::exclude_box::exclude;
@@ -198,7 +200,9 @@ struct HotEntry {
 fn hot_entries(hot: Vec<(PathBuf, u32)>, excluded: &[PathBuf]) -> Vec<HotEntry> {
     hot.into_iter()
         .filter_map(|(folder, changes)| {
-            let itself = excluded.iter().any(|e| routgenie_core::path::same(e, &folder));
+            let itself = excluded
+                .iter()
+                .any(|e| routgenie_core::path::same(e, &folder));
             let inside = excluded
                 .iter()
                 .any(|e| routgenie_core::path::is_within(&folder, e));

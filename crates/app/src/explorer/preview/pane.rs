@@ -9,15 +9,15 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
+use gpui::{
+    AnyElement, Bounds, ClickEvent, Context, MouseDownEvent, MouseMoveEvent, ObjectFit, Pixels,
+    Point, SharedString, Window, div, img, prelude::*, px,
+};
 use routgenie_core::Entry;
 use routgenie_core::archive::{ArchiveListing, archive_kind};
 use routgenie_core::filetype::{FileKind, known_kind};
 use routgenie_core::format::{format_size, type_label};
 use routgenie_core::text::TextEncoding;
-use gpui::{
-    AnyElement, Bounds, ClickEvent, Context, MouseDownEvent, MouseMoveEvent, ObjectFit, Pixels,
-    Point, SharedString, Window, div, img, prelude::*, px,
-};
 use rust_i18n::t;
 
 use super::super::details::DateTexts;

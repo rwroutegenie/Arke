@@ -400,7 +400,9 @@ fn settings_export_import_and_undo(cx: &mut TestAppContext) {
     let other = sandbox.join("package.json");
     std::fs::write(&other, br#"{"name": "x"}"#).unwrap();
     browse_to_import(cx, &shell, other);
-    wait_note(cx, "rejected", &|n| n.contains(&*t!("backup.not_routgenie")));
+    wait_note(cx, "rejected", &|n| {
+        n.contains(&*t!("backup.not_routgenie"))
+    });
     assert_eq!(density(cx), Density::Comfortable);
 }
 
@@ -648,8 +650,9 @@ fn admin_programs_line_offers_a_fix_while_the_setting_is_on(cx: &mut TestAppCont
 
     let turn = |cx: &mut VisualTestContext, on: bool| {
         cx.update(|_, cx| {
-            SettingsStore::global(cx)
-                .update(cx, |s, cx| s.update(|st| st.open_folders_in_routgenie = on, cx));
+            SettingsStore::global(cx).update(cx, |s, cx| {
+                s.update(|st| st.open_folders_in_routgenie = on, cx)
+            });
         });
         cx.run_until_parked();
     };

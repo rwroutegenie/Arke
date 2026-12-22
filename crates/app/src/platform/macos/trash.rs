@@ -22,7 +22,8 @@ fn trash_dir() -> Option<PathBuf> {
 /// Where Routgenie Explorer keeps what it trashed and from where: Finder's own record of that (for Put Back) can't
 /// be asked for, so the Trash page puts items back by this one. One `trashed<TAB>original` a line.
 fn origins_file() -> Option<PathBuf> {
-    let dir = PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support/Routgenie Explorer");
+    let dir = PathBuf::from(std::env::var_os("HOME")?)
+        .join("Library/Application Support/Routgenie Explorer");
     std::fs::create_dir_all(&dir).ok()?;
     Some(dir.join("trash-origins.txt"))
 }
@@ -179,7 +180,10 @@ fn move_out(item: &RecycledItem, dest: &Path, name: &str) -> Result<(), ShellErr
     let from = Path::new(&item.now);
     let target = dest.join(name);
     if std::fs::symlink_metadata(&target).is_ok() {
-        return Err(io_error(format!("“{name}” already exists in {}", dest.display())));
+        return Err(io_error(format!(
+            "“{name}” already exists in {}",
+            dest.display()
+        )));
     }
     std::fs::create_dir_all(dest)?;
     if std::fs::rename(from, &target).is_ok() {

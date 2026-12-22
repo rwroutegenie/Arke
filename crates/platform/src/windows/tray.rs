@@ -293,7 +293,11 @@ fn add_icon(hwnd: HWND) -> bool {
             })
             .unwrap_or_default(),
     };
-    for (slot, unit) in data.szTip.iter_mut().zip("Routgenie Explorer".encode_utf16()) {
+    for (slot, unit) in data
+        .szTip
+        .iter_mut()
+        .zip("Routgenie Explorer".encode_utf16())
+    {
         *slot = unit;
     }
     // SAFETY: data's fields are valid for the call.

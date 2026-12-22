@@ -9,16 +9,16 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Instant, SystemTime};
 
-use routgenie_core::archive_path::in_archive;
-use routgenie_core::filetype::{FileKind, file_kind, maybe_transport_stream};
-use routgenie_core::format::format_size;
-use routgenie_core::path::NameError;
-use routgenie_core::{Entry, NavKind, SearchHit};
 use gpui::{
     AnyElement, App, ClickEvent, Context, Div, Entity, FocusHandle, KeyBinding, MouseButton,
     MouseDownEvent, Pixels, RenderImage, SharedString, Window, div, prelude::*, px, svg,
     uniform_list,
 };
+use routgenie_core::archive_path::in_archive;
+use routgenie_core::filetype::{FileKind, file_kind, maybe_transport_stream};
+use routgenie_core::format::format_size;
+use routgenie_core::path::NameError;
+use routgenie_core::{Entry, NavKind, SearchHit};
 
 use super::super::details::shown_extension;
 use super::super::drop_policy::Role;

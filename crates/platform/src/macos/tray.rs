@@ -34,15 +34,14 @@ pub type LabelFn = fn(Option<&str>) -> Labels;
 unsafe extern "C" {
     fn objc_allocateClassPair(superclass: Object, name: *const c_char, extra: usize) -> Object;
     fn objc_registerClassPair(class: Object);
-    fn class_addMethod(
-        class: Object,
-        sel: Object,
-        imp: *const c_void,
-        types: *const c_char,
-    ) -> u8;
+    fn class_addMethod(class: Object, sel: Object, imp: *const c_void, types: *const c_char) -> u8;
     fn pthread_main_np() -> i32;
     static _dispatch_main_q: u8;
-    fn dispatch_async_f(queue: *const c_void, context: *mut c_void, work: extern "C" fn(*mut c_void));
+    fn dispatch_async_f(
+        queue: *const c_void,
+        context: *mut c_void,
+        work: extern "C" fn(*mut c_void),
+    );
 }
 
 /// What the icon shows now, and the objects that show it (pointers kept as numbers).
@@ -110,7 +109,9 @@ fn make_target() -> Object {
     static CLASS: OnceLock<usize> = OnceLock::new();
     let class_ptr = *CLASS.get_or_init(|| {
         // SAFETY: a NUL-terminated name for a new subclass of NSObject.
-        let new = unsafe { objc_allocateClassPair(class(c"NSObject"), c"RoutgenieTrayTarget".as_ptr(), 0) };
+        let new = unsafe {
+            objc_allocateClassPair(class(c"NSObject"), c"RoutgenieTrayTarget".as_ptr(), 0)
+        };
         if new.is_null() {
             return 0;
         }
@@ -228,7 +229,13 @@ fn refresh() {
         let takeover = menu_item(&labels.takeover, TAG_TAKEOVER, target);
         let set_state: unsafe extern "C" fn(Object, Object, isize) = send_fn();
         // SAFETY: `setState:` takes an integer: 1 is "on".
-        unsafe { set_state(takeover, selector(c"setState:"), isize::from(state.takeover)) };
+        unsafe {
+            set_state(
+                takeover,
+                selector(c"setState:"),
+                isize::from(state.takeover),
+            )
+        };
         add(takeover);
         if let Some(text) = &labels.update {
             add(menu_item(text, TAG_UPDATE, target));
@@ -302,7 +309,11 @@ pub fn notify(title: &str, text: &str) {
         out.push('"');
         out
     };
-    let script = format!("display notification {} with title {}", quote(text), quote(title));
+    let script = format!(
+        "display notification {} with title {}",
+        quote(text),
+        quote(title)
+    );
     let _ = std::process::Command::new("osascript")
         .arg("-e")
         .arg(script)

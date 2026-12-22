@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use routgenie_core::sort::{SortColumn, SortSpec};
 use gpui::{App, AppContext, Context, Entity, Global, Subscription, Task};
+use routgenie_core::sort::{SortColumn, SortSpec};
 use serde::{Deserialize, Serialize};
 
 use crate::explorer::groups::Grouping;
@@ -1694,7 +1694,8 @@ impl Settings {
     /// Takes a share out of the Network list for good: visiting it later does not add it again,
     /// unless it is typed in the path bar (`unforget_share`).
     pub(crate) fn forget_share(&mut self, share: &Path) {
-        self.net_places.retain(|p| !routgenie_core::path::same(p, share));
+        self.net_places
+            .retain(|p| !routgenie_core::path::same(p, share));
         if !self
             .net_places_removed
             .iter()
@@ -3533,7 +3534,10 @@ mod tests {
             parse_export(b"not json"),
             Err(BackupError::NotJson(_))
         ));
-        assert!(matches!(parse_export(b"[1, 2]"), Err(BackupError::NotRoutgenie)));
+        assert!(matches!(
+            parse_export(b"[1, 2]"),
+            Err(BackupError::NotRoutgenie)
+        ));
     }
 
     /// Pinning fills the tiles first, then the list. Unpinning works from either. Entries can move
@@ -4065,7 +4069,10 @@ mod tests {
             "win_e_opens_routgenie"
         ));
         assert!(
-            !switch(br#"{"open_folders_in_routgenie":true}"#, "win_e_opens_routgenie"),
+            !switch(
+                br#"{"open_folders_in_routgenie":true}"#,
+                "win_e_opens_routgenie"
+            ),
             "off unless set"
         );
         assert!(!switch(b"{ broken", "win_e_opens_routgenie"));

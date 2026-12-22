@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use gpui::{App, Context, Window};
 use routgenie_core::EntryKind;
 use routgenie_core::takeover::Target;
-use gpui::{App, Context, Window};
 
 use super::hash::hash_file;
 use super::{CloseProperties, Counting, HashState, Msg, Properties, Tri};

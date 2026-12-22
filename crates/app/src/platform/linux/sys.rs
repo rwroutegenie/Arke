@@ -7,7 +7,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 pub(crate) use super::super::unported::sys::*;
 use crate::shell::WindowRef;
 pub(crate) use routgenie_platform::linux::gvfs_devices::Gvfs as SystemPortable;
-pub(crate) use routgenie_platform::linux::locale::{system_display_locale, ui_locale, user_locale_name};
+pub(crate) use routgenie_platform::linux::locale::{
+    system_display_locale, ui_locale, user_locale_name,
+};
 /// Remembered passwords: the desktop's keyring (Secret Service).
 pub(crate) use routgenie_platform::linux::secrets::SecretService as SystemSecrets;
 /// Closes the descriptor of a ring of frames a video host handed over (`video_host.rs`).
@@ -275,7 +277,9 @@ pub(crate) fn system_accent() -> Option<u32> {
 pub(crate) use super::instance::{
     Listener, apply_activation_token, ask, listen, quit_resident_of, resident_exists, send, serve,
 };
-pub(crate) use routgenie_platform::linux::instance::{process_exe, process_running, wait_for_process};
+pub(crate) use routgenie_platform::linux::instance::{
+    process_exe, process_running, wait_for_process,
+};
 
 // What the desktop calls a file type, its icon, and whether a thumbnailer makes its pictures.
 pub(crate) use super::icons::{

@@ -3,8 +3,8 @@
 use std::path::Path;
 use std::time::Instant;
 
-use routgenie_core::NavKind;
 use gpui::{App, Context, Entity, Window};
+use routgenie_core::NavKind;
 
 use super::{Startup, Tab, Workspace, saved};
 use crate::explorer::{Explorer, StartClock};

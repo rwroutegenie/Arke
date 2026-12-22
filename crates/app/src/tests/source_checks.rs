@@ -1467,7 +1467,10 @@ const SHARED_STATE: &[(&str, &str)] = &[
         "thumb_host.rs STATE",
         "thumbnail helper process handle; never drawn",
     ),
-    ("update.rs FOUND", "how Routgenie Explorer was installed, read once"),
+    (
+        "update.rs FOUND",
+        "how Routgenie Explorer was installed, read once",
+    ),
     (
         "update.rs MISSING",
         "whether a package install has Routgenie Explorer's repository, read once",

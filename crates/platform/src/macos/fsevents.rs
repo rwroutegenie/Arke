@@ -107,7 +107,11 @@ unsafe extern "C" {
     fn FSEventStreamRelease(stream: FSEventStreamRef);
 
     fn dispatch_queue_create(label: *const c_char, attr: *const c_void) -> DispatchQueue;
-    fn dispatch_sync_f(queue: DispatchQueue, context: *mut c_void, work: extern "C" fn(*mut c_void));
+    fn dispatch_sync_f(
+        queue: DispatchQueue,
+        context: *mut c_void,
+        work: extern "C" fn(*mut c_void),
+    );
     fn dispatch_release(object: DispatchQueue);
 }
 
@@ -210,7 +214,14 @@ impl Stream {
         }
         let values = [path];
         // SAFETY: `values` holds one live CFString, and the callbacks are the standard ones.
-        let array = unsafe { CFArrayCreate(ptr::null(), values.as_ptr(), 1, &raw const kCFTypeArrayCallBacks) };
+        let array = unsafe {
+            CFArrayCreate(
+                ptr::null(),
+                values.as_ptr(),
+                1,
+                &raw const kCFTypeArrayCallBacks,
+            )
+        };
         // SAFETY: the array holds its own reference now; this drops ours, once.
         unsafe { CFRelease(path) };
         if array.is_null() {

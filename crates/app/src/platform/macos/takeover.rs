@@ -27,8 +27,10 @@ unsafe extern "C" {
         roles: u32,
         handler: *const c_void,
     ) -> i32;
-    fn LSCopyDefaultRoleHandlerForContentType(content_type: *const c_void, roles: u32)
-    -> *const c_void;
+    fn LSCopyDefaultRoleHandlerForContentType(
+        content_type: *const c_void,
+        roles: u32,
+    ) -> *const c_void;
 }
 
 #[link(name = "CoreFoundation", kind = "framework")]
@@ -130,7 +132,14 @@ pub(crate) fn follow_registration(store: &Entity<SettingsStore>, _resident: bool
             return;
         }
         match set_handler(if wanted { ROUTGENIE } else { FINDER }) {
-            Ok(()) => log::info!("folder handler: {}", if wanted { "Routgenie Explorer" } else { "Finder" }),
+            Ok(()) => log::info!(
+                "folder handler: {}",
+                if wanted {
+                    "Routgenie Explorer"
+                } else {
+                    "Finder"
+                }
+            ),
             Err(status) => log::warn!("folder handler: the system refused (error {status})"),
         }
     };

@@ -449,7 +449,9 @@ fn end_line(end: End, target: Option<&str>, effect: u32) -> String {
         End::ReleasedEarly => {
             "drag out: cancelled, the button was released before the hand-over was seen".to_owned()
         }
-        End::HandedBack => "drag out: back over Routgenie Explorer, its own drag goes on".to_owned(),
+        End::HandedBack => {
+            "drag out: back over Routgenie Explorer, its own drag goes on".to_owned()
+        }
         End::Again => "drag out: goes on with other data".to_owned(),
         End::Open => format!(
             "drag out: ended by Windows with no drop (capture lost or another program took the \
@@ -1448,7 +1450,11 @@ mod drag_tests {
             Answer::Cancel,
             "never seen down"
         );
-        assert_eq!(lost.answer(true, || true), Answer::Go, "over Routgenie Explorer: goes on");
+        assert_eq!(
+            lost.answer(true, || true),
+            Answer::Go,
+            "over Routgenie Explorer: goes on"
+        );
         assert_eq!(lost.answer(false, || false), Answer::Drop);
 
         let ordinary = ReturnAware::new(HWND::default(), false, None);
@@ -1459,9 +1465,21 @@ mod drag_tests {
         // #1261: handed over with the pointer still on Routgenie Explorer's edge, the drag stays Windows'
         // until the pointer has been off Routgenie Explorer; then coming back hands it back.
         let edge = ReturnAware::new(HWND::default(), false, None);
-        assert_eq!(edge.answer(true, || true), Answer::Go, "not off Routgenie Explorer yet");
+        assert_eq!(
+            edge.answer(true, || true),
+            Answer::Go,
+            "not off Routgenie Explorer yet"
+        );
         assert_eq!(edge.answer(true, || true), Answer::Go);
-        assert_eq!(edge.answer(true, || false), Answer::Go, "off Routgenie Explorer");
-        assert_eq!(edge.answer(true, || true), Answer::Home, "back over Routgenie Explorer");
+        assert_eq!(
+            edge.answer(true, || false),
+            Answer::Go,
+            "off Routgenie Explorer"
+        );
+        assert_eq!(
+            edge.answer(true, || true),
+            Answer::Home,
+            "back over Routgenie Explorer"
+        );
     }
 }

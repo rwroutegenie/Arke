@@ -75,7 +75,10 @@ fn copies_go_to_the_external_copy_program_when_set(cx: &mut TestAppContext) {
         runs(&shell),
         [(program.clone(), r#"Copy "C:\q\a.txt" "C:\q2""#.to_owned())]
     );
-    assert!(shell.ops().is_empty(), "Routgenie Explorer didn't copy it as well");
+    assert!(
+        shell.ops().is_empty(),
+        "Routgenie Explorer didn't copy it as well"
+    );
     paste_one(&view, cx, &shell, true);
     assert_eq!(
         runs(&shell)[1],
@@ -138,7 +141,10 @@ fn space_goes_to_the_external_preview_program_when_set(cx: &mut TestAppContext) 
     let exe = r"C:\Users\u\AppData\Local\Programs\QuickLook\QuickLook.exe";
     set_programs(cx, "", &format!("\"{exe}\" {{file}}"));
     cx.simulate_keystrokes("space");
-    assert!(!view.update(cx, |v, _| v.quick_look.open), "on: not Routgenie Explorer's");
+    assert!(
+        !view.update(cx, |v, _| v.quick_look.open),
+        "on: not Routgenie Explorer's"
+    );
     wait_runs(cx, &shell, 1);
     let run = (PathBuf::from(exe), r#""C:\q\a b.txt""#.to_owned());
     assert_eq!(runs(&shell), std::slice::from_ref(&run));
@@ -222,7 +228,10 @@ fn space_writes_to_the_preview_pipe_without_starting_a_program(cx: &mut TestAppC
     assert_eq!(shell.pipe_writes.lock().clone(), [line.clone(), line]);
     cx.run_until_parked();
     assert!(runs(&shell).is_empty(), "the pipe was there");
-    assert!(!view.update(cx, |v, _| v.quick_look.open), "not Routgenie Explorer's");
+    assert!(
+        !view.update(cx, |v, _| v.quick_look.open),
+        "not Routgenie Explorer's"
+    );
 }
 
 /// No pipe (the program isn't running): its fallback command line starts it, and without one

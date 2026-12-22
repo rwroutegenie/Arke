@@ -157,11 +157,7 @@ pub(super) fn editor(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElemen
     )
 }
 
-fn editor_body(
-    p: &Page<'_>,
-    picked: Option<usize>,
-    cx: &mut Context<SettingsPanel>,
-) -> AnyElement {
+fn editor_body(p: &Page<'_>, picked: Option<usize>, cx: &mut Context<SettingsPanel>) -> AnyElement {
     let panel = p.panel;
     let buttons = div()
         .flex()

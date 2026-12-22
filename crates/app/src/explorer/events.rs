@@ -7,11 +7,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use gpui::{Context, ScrollStrategy};
 use routgenie_core::net::FailKind;
 use routgenie_core::{
     DeltaOutcome, DirModel, Entry, Gen, History, IoEvent, Location, NavKind, Selection, SortSpec,
 };
-use gpui::{Context, ScrollStrategy};
 
 use super::{
     AppEvent, DeltaMerge, ErrorAction, Explorer, ExplorerEvent, FailedNav, PendingNav, StartClock,
@@ -971,7 +971,10 @@ fn child_toward(dir: &Path, inner: &Path) -> Option<Arc<str>> {
         return None;
     }
     // Shown, what is in an archive is a path through the archive file.
-    let (dir, inner) = (routgenie_core::path::shown(dir), routgenie_core::path::shown(inner));
+    let (dir, inner) = (
+        routgenie_core::path::shown(dir),
+        routgenie_core::path::shown(inner),
+    );
     // By names rather than text: `inner` may be spelled unlike `dir` (`/`, `\\?\`), and the
     // prefix (drive, share) is no name.
     let depth = dir

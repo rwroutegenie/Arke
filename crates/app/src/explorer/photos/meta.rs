@@ -126,7 +126,9 @@ impl Headers {
         let missing: Vec<(usize, Arc<str>, Option<SystemTime>, u64)> = list
             .iter()
             .enumerate()
-            .filter(|(_, e)| routgenie_core::filetype::can_read_photo_header(e) && self.get(e).is_none())
+            .filter(|(_, e)| {
+                routgenie_core::filetype::can_read_photo_header(e) && self.get(e).is_none()
+            })
             .map(|(ix, e)| (ix, Arc::clone(&e.name), e.modified, e.size))
             .collect();
         if missing.is_empty() {
@@ -213,7 +215,8 @@ fn read_all(
         left -= 1;
         cursor = k + 1;
         let (_, name, modified, size) = &items[k];
-        let meta = routgenie_core::photo_meta::load(cache, fs, &dir.join(&**name), *modified, *size);
+        let meta =
+            routgenie_core::photo_meta::load(cache, fs, &dir.join(&**name), *modified, *size);
         batch.push((Arc::clone(name), *modified, *size, meta));
         if batch.len() >= BATCH_MAX || last_batch.elapsed() >= BATCH_EVERY {
             if !send(std::mem::take(&mut batch)) {

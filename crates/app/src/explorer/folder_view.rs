@@ -31,8 +31,8 @@
 
 use std::path::Path;
 
-use routgenie_core::{ListOptions, NavKind, SortColumn, SortSpec};
 use gpui::{Context, Entity};
+use routgenie_core::{ListOptions, NavKind, SortColumn, SortSpec};
 
 use super::groups::Grouping;
 use super::{Explorer, IconSize, ViewMode};

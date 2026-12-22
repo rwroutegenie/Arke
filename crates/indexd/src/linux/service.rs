@@ -20,8 +20,8 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use routgenie_core::journal::{Change, Cursor};
 use parking_lot::{Condvar, Mutex, RwLock};
+use routgenie_core::journal::{Change, Cursor};
 
 use super::changelog::Changelog;
 use super::fan::{self, Fan, Resolver};

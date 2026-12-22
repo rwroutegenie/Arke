@@ -247,7 +247,8 @@ mod tests {
     fn routing(local: Arc<dyn Fs>) -> RoutingFs {
         let remotes = Remotes::new(crate::RemotesConfig {
             known_hosts: None,
-            cache_dir: std::env::temp_dir().join(format!("routgenie-routing-{}", std::process::id())),
+            cache_dir: std::env::temp_dir()
+                .join(format!("routgenie-routing-{}", std::process::id())),
             secrets: Arc::new(crate::creds::NoSecrets),
             transport: Arc::new(NoHttp),
             portable: Arc::new(crate::mtp::NoDevices),
@@ -367,7 +368,10 @@ mod tests {
         let fs = routing(FakeFs::new());
         let error = fs.read_dir(Path::new(root)).err().unwrap();
         assert_eq!(error.kind(), io::ErrorKind::Unsupported);
-        assert_eq!(error.to_string(), routgenie_core::archive_fs::not_available());
+        assert_eq!(
+            error.to_string(),
+            routgenie_core::archive_fs::not_available()
+        );
     }
 
     /// A folder in an archive is listed again when the archive file changes on the disk, and only

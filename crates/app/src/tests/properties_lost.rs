@@ -34,9 +34,12 @@ fn transfer_both<'a>(
     view.update(cx, |v, cx| {
         v.run_transfer(sources, PathBuf::from(USB), is_move, cx);
     });
-    wait_until(cx, &view, "the operation is over, and Routgenie Explorer asks", |v| {
-        v.running.count() == 0 && v.confirm_title().is_some()
-    });
+    wait_until(
+        cx,
+        &view,
+        "the operation is over, and Routgenie Explorer asks",
+        |v| v.running.count() == 0 && v.confirm_title().is_some(),
+    );
     let runs = settled(shell);
     assert_eq!(runs.len(), 1, "{runs:?}");
     assert!(!runs[0].drop_properties, "the first run keeps them");

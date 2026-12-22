@@ -7,8 +7,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use routgenie_core::{SearchHit, SearchResults, SearchService, SearchSort};
 use gpui::{Context, ScrollStrategy, UniformListScrollHandle};
+use routgenie_core::{SearchHit, SearchResults, SearchService, SearchSort};
 
 use super::{Explorer, similar};
 

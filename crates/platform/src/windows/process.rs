@@ -262,7 +262,9 @@ pub fn end_with_routgenie(child: &Child) {
             AssignProcessToJobObject(HANDLE(job as *mut _), HANDLE(child.as_raw_handle().cast()))
         };
         if let Err(err) = assigned {
-            log::info!("thumbnail host: not in a job ({err}); it may outlive Routgenie Explorer if stuck");
+            log::info!(
+                "thumbnail host: not in a job ({err}); it may outlive Routgenie Explorer if stuck"
+            );
         }
     }
 }

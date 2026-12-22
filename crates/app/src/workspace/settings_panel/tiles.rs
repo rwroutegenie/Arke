@@ -455,7 +455,14 @@ pub(super) fn color_theme_tiles(s: &Settings, focus: &FocusHandle, held: Held) -
             .into_any_element();
             let pick = pick(move |st| st.color_theme.clone_from(&value), held, selected);
             picks.push(Rc::clone(&pick.0));
-            tile(("ctheme", ix), label, selected, (width, height), preview, &pick)
+            tile(
+                ("ctheme", ix),
+                label,
+                selected,
+                (width, height),
+                preview,
+                &pick,
+            )
         })
         .collect();
     radio_group(

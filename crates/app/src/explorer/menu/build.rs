@@ -4,10 +4,10 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
+use gpui::{App, Context, MouseDownEvent, Pixels, Point, Window, point};
 use routgenie_core::archive::{archive_kind, folder_name_for};
 use routgenie_core::path::shown_name;
 use routgenie_remote::mtp::Access;
-use gpui::{App, Context, MouseDownEvent, Pixels, Point, Window, point};
 use rust_i18n::t;
 
 use super::access::{Cues, add_rows, own_access};
@@ -717,7 +717,11 @@ impl Explorer {
                 ),
                 MenuEntry::Separator,
                 item(pin_label(pinned), None, C::TogglePin),
-                item(t!("menu.view_tree_size").into_owned(), None, C::ViewTreeSize),
+                item(
+                    t!("menu.view_tree_size").into_owned(),
+                    None,
+                    C::ViewTreeSize,
+                ),
                 // The folder's own, as Alt+Enter with nothing selected; Windows' would open
                 // Explorer's dialog from "Show more options" otherwise.
                 item(
@@ -941,7 +945,11 @@ impl Explorer {
             entries.push(item(file_pin_label(pinned), None, C::TogglePin));
         }
         if single && *is_dir {
-            entries.push(item(t!("menu.view_tree_size").into_owned(), None, C::ViewTreeSize));
+            entries.push(item(
+                t!("menu.view_tree_size").into_owned(),
+                None,
+                C::ViewTreeSize,
+            ));
         }
         entries.push(item(
             lab("shelf", t!("menu.add_to_shelf")),
@@ -1272,7 +1280,9 @@ fn pref_key(entry: &MenuEntry) -> Option<&'static str> {
             | C::OpenFileLocation
             | C::OpenHitLocation
             | C::OpenHitLocationInNewTab => Some("target"),
-            C::OpenWith(_) | C::OpenWithType(_) | C::ChooseApp | C::ChangeDefaultApp => Some("open_with"),
+            C::OpenWith(_) | C::OpenWithType(_) | C::ChooseApp | C::ChangeDefaultApp => {
+                Some("open_with")
+            }
             C::CopyPath => Some("copy_path"),
             C::CopyRelativePath => Some("relative_path"),
             C::SearchInFolder => Some("search_folder"),

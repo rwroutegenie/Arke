@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
-use routgenie_core::{Entry, NavKind, SearchHit, Selection};
 use gpui::{App, Context, KeyDownEvent, MouseDownEvent, Pixels, ScrollStrategy, Window};
+use routgenie_core::{Entry, NavKind, SearchHit, Selection};
 
 use super::enter::{EnterIn, as_folder, opens_here};
 use super::{
@@ -808,7 +808,12 @@ impl Explorer {
         self.open_file_sorted(path, None, cx);
     }
 
-    fn open_file_sorted(&self, path: PathBuf, sort: Option<routgenie_core::SortSpec>, cx: &mut App) {
+    fn open_file_sorted(
+        &self,
+        path: PathBuf,
+        sort: Option<routgenie_core::SortSpec>,
+        cx: &mut App,
+    ) {
         if routgenie_core::archive_path::in_archive(&path) {
             self.open_packed(vec![path], cx);
             return;
@@ -841,7 +846,10 @@ impl Explorer {
                 log::info!("open {}: program checked in {checked:?}", path.display());
             }
             if routgenie {
-                log::info!("{} opens with Routgenie Explorer: not handed to Windows", path.display());
+                log::info!(
+                    "{} opens with Routgenie Explorer: not handed to Windows",
+                    path.display()
+                );
                 let error = crate::shell::ShellError::OpensWithRoutgenie;
                 let _ = tx.send(AppEvent::OpenFailed { path, error });
                 return;
@@ -914,8 +922,9 @@ impl Explorer {
                 let _ = tx.send(AppEvent::EnterArchives { folders, how });
             }
             // As in `open_file`: what opens with Routgenie Explorer itself isn't handed over (#913).
-            let (ours, files): (Vec<_>, Vec<_>) =
-                files.into_iter().partition(|p| shell.opens_with_routgenie(p));
+            let (ours, files): (Vec<_>, Vec<_>) = files
+                .into_iter()
+                .partition(|p| shell.opens_with_routgenie(p));
             for path in ours {
                 let error = crate::shell::ShellError::OpensWithRoutgenie;
                 let _ = tx.send(AppEvent::OpenFailed { path, error });

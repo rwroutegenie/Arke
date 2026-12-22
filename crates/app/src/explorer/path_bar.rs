@@ -28,16 +28,16 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use routgenie_core::NavKind;
-use routgenie_core::archive_path::ArchivePath;
-use routgenie_core::entry::Entry;
-use routgenie_core::filetype::FileKind;
-use routgenie_core::path::{folder_of, shown_name, shown_text};
 use gpui::{
     AnimationExt as _, AnyElement, App, Bounds, ClickEvent, Context, Entity, FocusHandle,
     KeyBinding, MouseDownEvent, Pixels, SharedString, Window, actions, anchored, canvas, deferred,
     div, point, prelude::*, px, svg,
 };
+use routgenie_core::NavKind;
+use routgenie_core::archive_path::ArchivePath;
+use routgenie_core::entry::Entry;
+use routgenie_core::filetype::FileKind;
+use routgenie_core::path::{folder_of, shown_name, shown_text};
 use rust_i18n::t;
 
 use super::drop_policy::{Role, Target as DropTarget};

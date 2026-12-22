@@ -6,13 +6,13 @@ use rust_i18n::t;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use routgenie_core::format::format_count;
-use routgenie_core::search::MAX_HITS;
-use routgenie_remote::mtp::Access;
 use gpui::{
     AnyElement, App, ClickEvent, Context, MouseButton, MouseDownEvent, Pixels, SharedString,
     Window, div, prelude::*, px, svg,
 };
+use routgenie_core::format::format_count;
+use routgenie_core::search::MAX_HITS;
+use routgenie_remote::mtp::Access;
 
 use super::super::enter::{into_zip, is_zip};
 use super::super::fold::{self, Info, RowLayout, RowParts, SelectionLayout, SelectionParts};

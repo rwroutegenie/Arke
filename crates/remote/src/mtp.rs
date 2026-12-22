@@ -24,8 +24,8 @@ use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::time::SystemTime;
 
-use routgenie_core::{Entry, EntryKind};
 use parking_lot::Mutex;
+use routgenie_core::{Entry, EntryKind};
 
 use crate::error::{RemoteError, RemoteResult};
 use crate::hub::TransferSink;

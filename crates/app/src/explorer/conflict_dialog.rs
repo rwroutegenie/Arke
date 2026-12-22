@@ -24,13 +24,13 @@ use std::collections::{HashMap, VecDeque};
 use std::ops::Range;
 use std::rc::Rc;
 
-use routgenie_core::filetype::FileKind;
-use routgenie_core::format::{format_count, format_size};
 use gpui::{
     App, ClickEvent, Context, FocusHandle, KeyBinding, KeyDownEvent, KeyUpEvent, ScrollStrategy,
     SharedString, UniformListScrollHandle, Window, actions, anchored, deferred, div, point,
     prelude::*, px, uniform_list,
 };
+use routgenie_core::filetype::FileKind;
+use routgenie_core::format::{format_count, format_size};
 use rust_i18n::t;
 
 use super::Explorer;
@@ -178,7 +178,9 @@ impl Asks {
 fn question(ask: &Ask) -> (String, String) {
     let scan = &ask.scan;
     let dest = match &scan.op {
-        FileOp::Copy { dest, .. } | FileOp::Move { dest, .. } => routgenie_core::path::shown_name(dest),
+        FileOp::Copy { dest, .. } | FileOp::Move { dest, .. } => {
+            routgenie_core::path::shown_name(dest)
+        }
         _ => String::new(),
     };
     let mut body = match scan.conflicts.as_slice() {

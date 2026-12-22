@@ -21,13 +21,13 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use routgenie_core::tree::{self as core_tree, Expansion, TreeRow};
-use routgenie_core::{
-    DeltaOutcome, DirModel, DirService, Entry, Gen, IoEvent, ListOptions, Selection, service,
-};
 use gpui::{
     AnyElement, Context, ElementId, MouseButton, MouseDownEvent, Pixels, ScrollStrategy, Window,
     div, point, prelude::*, px, svg,
+};
+use routgenie_core::tree::{self as core_tree, Expansion, TreeRow};
+use routgenie_core::{
+    DeltaOutcome, DirModel, DirService, Entry, Gen, IoEvent, ListOptions, Selection, service,
 };
 use rust_i18n::t;
 

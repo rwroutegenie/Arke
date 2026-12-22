@@ -19,6 +19,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
+use gpui::{
+    AnimationExt as _, AnyElement, Bounds, ClickEvent, Context, Focusable as _, MouseButton,
+    MouseDownEvent, Pixels, Task, Window, canvas, div, prelude::*, svg,
+};
 use routgenie_core::content::{ContentMatcher, worth_reading};
 use routgenie_core::filter::{NameHits, filter_by_query};
 use routgenie_core::index_query::{
@@ -26,10 +30,6 @@ use routgenie_core::index_query::{
 };
 use routgenie_core::site::{Site, site_of};
 use routgenie_core::{Entry, Gen, SortSpec};
-use gpui::{
-    AnimationExt as _, AnyElement, Bounds, ClickEvent, Context, Focusable as _, MouseButton,
-    MouseDownEvent, Pixels, Task, Window, canvas, div, prelude::*, svg,
-};
 use rust_i18n::t;
 
 use super::scope::{PanelItem, Scope};

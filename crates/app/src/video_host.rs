@@ -42,9 +42,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
+use parking_lot::Mutex;
 pub(crate) use routgenie_video::protocol::{Command, PlayState, Report};
 use routgenie_video::protocol::{decode, encode};
-use parking_lot::Mutex;
 
 /// Starts routgenie.exe as the video host only: no window, no tray, no settings (Windows; Linux's host
 /// is a program of its own).

@@ -35,7 +35,12 @@ static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
 /// release must not pile up.
 const KEPT: usize = 16;
 
-fn item(id: usize, label: &str, icon: Option<routgenie_core::thumbs::Thumbnail>, default: bool) -> ShellMenuEntry {
+fn item(
+    id: usize,
+    label: &str,
+    icon: Option<routgenie_core::thumbs::Thumbnail>,
+    default: bool,
+) -> ShellMenuEntry {
     ShellMenuEntry::Item {
         id: u32::try_from(id).unwrap_or(u32::MAX),
         verb: None,

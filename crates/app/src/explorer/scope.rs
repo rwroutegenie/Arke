@@ -21,15 +21,15 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use routgenie_core::format::format_count;
-use routgenie_core::index_query as iq;
-use routgenie_core::index_query::Facet;
-use routgenie_core::{Entry, EntryKind, SearchHit, SearchResults};
 use gpui::{
     AnyElement, App, ClickEvent, Context, FocusHandle, Focusable, KeyBinding, KeyDownEvent,
     MouseButton, MouseDownEvent, Pixels, SharedString, Window, actions, anchored, deferred, div,
     prelude::*, svg,
 };
+use routgenie_core::format::format_count;
+use routgenie_core::index_query as iq;
+use routgenie_core::index_query::Facet;
+use routgenie_core::{Entry, EntryKind, SearchHit, SearchResults};
 use rust_i18n::t;
 
 use super::filters::PanelGeometry;

@@ -9,6 +9,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use parking_lot::Mutex;
 use routgenie_platform::linux::apps::{self, DesktopEntry};
 use routgenie_platform::linux::desktop_entry;
 use routgenie_platform::linux::file_actions::{self, Catalog, Launch, Probe};
@@ -18,7 +19,6 @@ use routgenie_platform::linux::mounts::{self, Mount};
 use routgenie_platform::linux::terminal::Terminal;
 use routgenie_platform::linux::time::{LocalTime, local_time};
 use routgenie_platform::linux::user_dirs::{UserDir, user_dir};
-use parking_lot::Mutex;
 use rust_i18n::t;
 
 use crate::shell::{
@@ -245,7 +245,9 @@ fn note_opened(entry: &DesktopEntry, files: &[PathBuf]) {
         .iter()
         .filter(|p| records_as_recent(p, &std::env::temp_dir()))
     {
-        if let Err(err) = routgenie_platform::linux::recent::add(path, &db.type_of(path), &entry.exec) {
+        if let Err(err) =
+            routgenie_platform::linux::recent::add(path, &db.type_of(path), &entry.exec)
+        {
             log::debug!("recent files: {} not added: {err}", path.display());
         }
     }
@@ -622,14 +624,21 @@ impl Shell for SystemShell {
             }
             ask("zenity", args)
         } else if apps::find_program("kdialog").is_some() {
-            let mut args = vec!["--title".to_owned(), title, "--menu".to_owned(), mime.clone()];
+            let mut args = vec![
+                "--title".to_owned(),
+                title,
+                "--menu".to_owned(),
+                mime.clone(),
+            ];
             for e in &entries {
                 args.push(e.id.clone());
                 args.push(e.name.clone());
             }
             ask("kdialog", args)
         } else {
-            return Err(fail("zenity or kdialog is needed to show the list of apps".to_owned()));
+            return Err(fail(
+                "zenity or kdialog is needed to show the list of apps".to_owned(),
+            ));
         };
         let Some(output) = output.filter(|o| o.status.success()) else {
             // Cancelled.
@@ -1014,7 +1023,9 @@ impl Shell for SystemShell {
     /// (not Routgenie Explorer itself).
     fn reveal_in_explorer(&self, path: &Path, select: bool) -> Result<(), ShellError> {
         if super::takeover::file_manager_is_routgenie() {
-            log::info!("the bus's file manager is Routgenie Explorer: the folder opens with another app");
+            log::info!(
+                "the bus's file manager is Routgenie Explorer: the folder opens with another app"
+            );
         } else {
             let asked = if select {
                 file_manager::show_items(&[path.to_path_buf()])
@@ -1245,6 +1256,9 @@ mod tests {
         assert!(!records_as_recent(Path::new("/home/me/app.desktop"), temp));
         let remote = temp.join(crate::paths::APP_DIR).join("remote/host/a.txt");
         assert!(!records_as_recent(&remote, temp));
-        assert!(!records_as_recent(&temp.join("Routgenie Explorer drops/1/a.txt"), temp));
+        assert!(!records_as_recent(
+            &temp.join("Routgenie Explorer drops/1/a.txt"),
+            temp
+        ));
     }
 }

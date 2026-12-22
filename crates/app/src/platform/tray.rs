@@ -11,10 +11,10 @@ pub(crate) use super::port::tray::{remove, set_takeover, set_update, set_visible
 pub(crate) use super::windows::tray::{remove, set_takeover, set_update, set_visible};
 
 // A notification of the system's (a title and a line of text), shown from the icon
-#[cfg(not(any(windows, target_os = "macos")))]
-pub(crate) use super::unported::tray::notify;
 #[cfg(target_os = "macos")]
 pub(crate) use super::port::tray::notify;
+#[cfg(not(any(windows, target_os = "macos")))]
+pub(crate) use super::unported::tray::notify;
 #[cfg(windows)]
 pub(crate) use super::windows::tray::notify;
 

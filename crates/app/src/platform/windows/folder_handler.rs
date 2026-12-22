@@ -7,8 +7,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use routgenie_core::folder_handler::{self, BackupStore, FileBackup, Registry, VerbMode};
 use gpui::{App, Entity};
+use routgenie_core::folder_handler::{self, BackupStore, FileBackup, Registry, VerbMode};
 
 use super::machine_class;
 use crate::settings::SettingsStore;
@@ -379,8 +379,8 @@ pub(crate) fn handled_by_this_exe() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use routgenie_core::folder_handler::{MemoryBackup, MemoryRegistry, RegValue};
     use gpui::TestAppContext;
+    use routgenie_core::folder_handler::{MemoryBackup, MemoryRegistry, RegValue};
     use std::time::{Duration, Instant};
 
     const DIR_CMD: &str = r"Software\Classes\Folder\shell\open\command";
@@ -432,7 +432,10 @@ mod tests {
             !saved.contains(r#""open_folders_in_routgenie": true"#),
             "{saved}"
         );
-        assert!(!saved.contains(r#""open_folders_in_routgenie":true"#), "{saved}");
+        assert!(
+            !saved.contains(r#""open_folders_in_routgenie":true"#),
+            "{saved}"
+        );
     }
 
     #[gpui::test]

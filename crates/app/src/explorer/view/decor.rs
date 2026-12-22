@@ -14,14 +14,14 @@ use std::ops::Range;
 use std::path::Path;
 use std::sync::Arc;
 
-use routgenie_core::Entry;
-use routgenie_core::entry::CloudStatus;
-use routgenie_core::index_query::{Clock, Query};
-use routgenie_core::name_words::NameWords;
 use gpui::{
     AnyElement, App, Context, Div, Pixels, RenderImage, SharedString, Stateful, div, prelude::*,
     svg,
 };
+use routgenie_core::Entry;
+use routgenie_core::entry::CloudStatus;
+use routgenie_core::index_query::{Clock, Query};
+use routgenie_core::name_words::NameWords;
 use rust_i18n::t;
 
 use super::super::Explorer;

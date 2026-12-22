@@ -37,17 +37,17 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use routgenie_core::archive_path::in_archive;
-use routgenie_core::archive_service::fixed_by_name;
-use routgenie_core::filetype::{FileKind, MAX_THUMBNAIL_SOURCE, can_thumbnail, wants_system_icon};
-use routgenie_core::site::{Site, off_disk, site_of};
-use routgenie_core::thumbs::{THUMBNAIL_SIZE, Thumbnail, decode_thumbnail};
 use gpui::{
     AnyElement, App, Bounds, Context, DispatchPhase, DragMoveEvent, Entity, ExternalPaths,
     InteractiveElement, IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
     MouseUpEvent, ParentElement, Pixels, PlatformInput, Point, Render, RenderImage, SharedString,
     StyleRefinement, Styled, WeakEntity, Window, canvas, div,
 };
+use routgenie_core::archive_path::in_archive;
+use routgenie_core::archive_service::fixed_by_name;
+use routgenie_core::filetype::{FileKind, MAX_THUMBNAIL_SOURCE, can_thumbnail, wants_system_icon};
+use routgenie_core::site::{Site, off_disk, site_of};
+use routgenie_core::thumbs::{THUMBNAIL_SIZE, Thumbnail, decode_thumbnail};
 use rust_i18n::t;
 
 use super::drop_policy::{
@@ -1011,7 +1011,10 @@ pub(crate) fn dest_kind(path: &Path) -> DestKind {
 }
 
 /// [`dest_kind`], with what a device allows where `path` is from `allows`.
-fn kind_of(path: &Path, allows: impl Fn(&Path) -> Option<routgenie_remote::mtp::Access>) -> DestKind {
+fn kind_of(
+    path: &Path,
+    allows: impl Fn(&Path) -> Option<routgenie_remote::mtp::Access>,
+) -> DestKind {
     match site_of(path) {
         Site::Server(url) if url.scheme.is_mtp() => {
             let fixed = allows(path).is_some_and(|access| !access.create);

@@ -327,7 +327,9 @@ impl Workspace {
         }
         self.show_home(new_tab, window, cx);
         let view = self.active_view().clone();
-        if view.update(cx, |e, _| e.enter_page(routgenie_core::NavPage::Home, start)) {
+        if view.update(cx, |e, _| {
+            e.enter_page(routgenie_core::NavPage::Home, start)
+        }) {
             self.note_navigation(view.entity_id(), cx);
         }
     }
@@ -460,7 +462,9 @@ impl Workspace {
         match event {
             HomeEvent::OpenFolder(path) => {
                 let path = path.clone();
-                view.update(cx, |e, cx| e.navigate(path, routgenie_core::NavKind::New, cx));
+                view.update(cx, |e, cx| {
+                    e.navigate(path, routgenie_core::NavKind::New, cx)
+                });
             }
             HomeEvent::OpenRecycle => self.open_recycle(false, window, cx),
             HomeEvent::OpenInNewTab { .. }
@@ -475,7 +479,12 @@ impl Workspace {
                     return;
                 };
                 view.update(cx, |e, cx| {
-                    e.navigate_selecting(parent, routgenie_core::NavKind::New, Some(name.into()), cx);
+                    e.navigate_selecting(
+                        parent,
+                        routgenie_core::NavKind::New,
+                        Some(name.into()),
+                        cx,
+                    );
                 });
             }
         }
@@ -494,7 +503,9 @@ impl Workspace {
             self.run_home_event(&HomeEvent::OpenFolder(path.to_path_buf()), window, cx);
         } else {
             let path = path.to_path_buf();
-            source.update(cx, |e, cx| e.navigate(path, routgenie_core::NavKind::New, cx));
+            source.update(cx, |e, cx| {
+                e.navigate(path, routgenie_core::NavKind::New, cx)
+            });
         }
     }
 

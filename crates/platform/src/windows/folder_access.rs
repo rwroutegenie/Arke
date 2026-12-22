@@ -468,7 +468,8 @@ mod tests {
     /// A folder that lists, or isn't there, isn't refused.
     #[test]
     fn what_lists_or_is_gone_is_not_denied() {
-        let dir = std::env::temp_dir().join(format!("routgenie-folder-open-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("routgenie-folder-open-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(check(&dir), Access::NotDenied);
         assert_eq!(check(&dir.join("not there")), Access::NotDenied);

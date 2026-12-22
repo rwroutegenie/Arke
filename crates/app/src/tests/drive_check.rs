@@ -147,7 +147,10 @@ fn a_folder_deleted_on_a_drive_that_is_there_goes_up(cx: &mut TestAppContext) {
     come_back(cx, &shell);
     let read = shell.drives_read.load(Ordering::SeqCst);
     fs.remove_dir(Path::new(r"Z:\t\a"));
-    fs.emit(Path::new(r"Z:\t\a\b"), &routgenie_core::fs::WatchEvent::Rescan);
+    fs.emit(
+        Path::new(r"Z:\t\a\b"),
+        &routgenie_core::fs::WatchEvent::Rescan,
+    );
     wait_until(cx, &view, "up to Z:\\t", loaded(r"Z:\t"));
     assert!(view.update(cx, |v, _| lists(r"Z:\")(v)), "Z: stays");
     assert_eq!(

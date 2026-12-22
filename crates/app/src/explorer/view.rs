@@ -12,11 +12,11 @@ use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use routgenie_core::SortColumn;
 use gpui::{
     AnyElement, Context, MouseButton, MouseDownEvent, MouseUpEvent, NavigationDirection, Pixels,
     Window, div, prelude::*, px,
 };
+use routgenie_core::SortColumn;
 
 use super::drop_policy::Role;
 use super::fold::RowLayout;

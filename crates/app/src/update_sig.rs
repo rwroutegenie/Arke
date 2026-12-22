@@ -115,7 +115,13 @@ pub(crate) mod tests {
         let sig = key.sign(b"new routgenie", "routgenie-0.9.0.exe", "0.9.0");
         let public = key.public();
         assert_eq!(
-            verify_with(&[&public], b"new routgenie", &sig, "routgenie-0.9.0.exe", "0.9.0"),
+            verify_with(
+                &[&public],
+                b"new routgenie",
+                &sig,
+                "routgenie-0.9.0.exe",
+                "0.9.0"
+            ),
             Ok(())
         );
     }
@@ -128,12 +134,24 @@ pub(crate) mod tests {
         let sig = key.sign(b"new routgenie", "routgenie-0.9.0.exe", "0.9.0");
         let public = key.public();
         assert_eq!(
-            verify_with(&[&public], b"new arkE", &sig, "routgenie-0.9.0.exe", "0.9.0"),
+            verify_with(
+                &[&public],
+                b"new arkE",
+                &sig,
+                "routgenie-0.9.0.exe",
+                "0.9.0"
+            ),
             Err(SigError::Invalid)
         );
         let forged = other.sign(b"new routgenie", "routgenie-0.9.0.exe", "0.9.0");
         assert_eq!(
-            verify_with(&[&public], b"new routgenie", &forged, "routgenie-0.9.0.exe", "0.9.0"),
+            verify_with(
+                &[&public],
+                b"new routgenie",
+                &forged,
+                "routgenie-0.9.0.exe",
+                "0.9.0"
+            ),
             Err(SigError::Invalid)
         );
         assert_eq!(
@@ -155,7 +173,13 @@ pub(crate) mod tests {
         let public = key.public();
         let old = key.sign(b"old routgenie", "routgenie-0.8.1.exe", "0.8.1");
         assert_eq!(
-            verify_with(&[&public], b"old routgenie", &old, "routgenie-0.9.0.exe", "0.9.0"),
+            verify_with(
+                &[&public],
+                b"old routgenie",
+                &old,
+                "routgenie-0.9.0.exe",
+                "0.9.0"
+            ),
             Err(SigError::Mismatch)
         );
         let setup = key.sign(b"setup", "routgenie-0.9.0-setup.exe", "0.9.0");
@@ -185,8 +209,8 @@ pub(crate) mod tests {
         let dir = std::path::PathBuf::from(
             std::env::var_os("ROUTGENIE_TEST_RELEASE_DIR").expect("ROUTGENIE_TEST_RELEASE_DIR"),
         );
-        let version =
-            std::env::var("ROUTGENIE_TEST_RELEASE_VERSION").expect("ROUTGENIE_TEST_RELEASE_VERSION");
+        let version = std::env::var("ROUTGENIE_TEST_RELEASE_VERSION")
+            .expect("ROUTGENIE_TEST_RELEASE_VERSION");
         let mut checked = Vec::new();
         for entry in std::fs::read_dir(&dir).unwrap().flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();

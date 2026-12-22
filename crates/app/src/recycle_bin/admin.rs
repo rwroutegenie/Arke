@@ -10,9 +10,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
+use gpui::{AnyElement, ClickEvent, Context, SharedString, div, prelude::*};
 use routgenie_core::failure::FailReason;
 use routgenie_core::path::{key, key_within};
-use gpui::{AnyElement, ClickEvent, Context, SharedString, div, prelude::*};
 use rust_i18n::t;
 
 use super::{Job, PURGE_VERB, RecycleBin, RecycleEvent, Running};

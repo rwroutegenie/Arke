@@ -3,11 +3,11 @@
 //! way to modules of macOS's own, as Linux's port did.
 
 mod file_ops;
-mod trash;
 mod menu;
 pub(crate) mod shell;
 pub(crate) mod sys;
 pub(crate) mod takeover;
+mod trash;
 pub(crate) mod tray;
 
 pub(crate) use super::unported::{Extraction, SharedTexture, VirtualDrop, http};

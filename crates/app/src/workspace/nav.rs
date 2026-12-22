@@ -10,9 +10,9 @@
 
 use std::time::{Duration, Instant};
 
+use gpui::{App, Context, EntityId, ScrollDelta, ScrollEvent, Window};
 use routgenie_core::NavKind;
 use routgenie_core::timeline::{Step, Timeline};
-use gpui::{App, Context, EntityId, ScrollDelta, ScrollEvent, Window};
 
 use super::Workspace;
 use crate::explorer::{GoBack, GoForward};

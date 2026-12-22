@@ -19,14 +19,14 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
-use routgenie_core::Entry;
-use routgenie_core::dirsize::{Category, Space};
-use routgenie_core::exif::PhotoInfo;
-use routgenie_core::path::shown_name as leaf;
 use gpui::{
     App, Context, Entity, FocusHandle, Focusable, KeyBinding, RenderImage, Subscription, Window,
     actions, prelude::*,
 };
+use routgenie_core::Entry;
+use routgenie_core::dirsize::{Category, Space};
+use routgenie_core::exif::PhotoInfo;
+use routgenie_core::path::shown_name as leaf;
 use rust_i18n::t;
 
 use crate::explorer::{Services, spawn_thread};

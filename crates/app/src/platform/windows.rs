@@ -1526,7 +1526,8 @@ impl Shell for WinShell {
         );
         // Not on a network share (its server's permissions), nor when Routgenie Explorer already runs as
         // administrator (there is nothing more to ask for); not a drive's root either.
-        if !self.can_elevate(&[path.to_path_buf()]) || routgenie_core::path::parent(path).is_none() {
+        if !self.can_elevate(&[path.to_path_buf()]) || routgenie_core::path::parent(path).is_none()
+        {
             return FolderAccess::NotDenied;
         }
         match check(path) {
@@ -3427,9 +3428,18 @@ mod tests {
     #[test]
     fn routgenie_temp_copies_are_not_recorded_as_recent() {
         let temp = Path::new(r"C:\Users\u\AppData\Local\Temp");
-        assert!(in_routgenie_temp(&temp.join(r"Routgenie Explorer\remote\h\a.txt"), temp));
-        assert!(in_routgenie_temp(&temp.join(r"ROUTGENIE EXPLORER\Remote\a.txt"), temp));
-        assert!(in_routgenie_temp(&temp.join(r"Routgenie Explorer drops\1\a.txt"), temp));
+        assert!(in_routgenie_temp(
+            &temp.join(r"Routgenie Explorer\remote\h\a.txt"),
+            temp
+        ));
+        assert!(in_routgenie_temp(
+            &temp.join(r"ROUTGENIE EXPLORER\Remote\a.txt"),
+            temp
+        ));
+        assert!(in_routgenie_temp(
+            &temp.join(r"Routgenie Explorer drops\1\a.txt"),
+            temp
+        ));
         assert!(!in_routgenie_temp(&temp.join("a.txt"), temp));
         assert!(!in_routgenie_temp(&temp.join(r"Arkeology\a.txt"), temp));
         assert!(!in_routgenie_temp(Path::new(r"C:\Docs\a.txt"), temp));
@@ -3552,10 +3562,12 @@ fn records_as_recent(path: &Path) -> bool {
 /// Pure.
 fn in_routgenie_temp(path: &Path, temp: &Path) -> bool {
     let path = routgenie_core::path::key(path);
-    [crate::paths::APP_DIR, "Routgenie Explorer drops"].iter().any(|name| {
-        let root = routgenie_core::path::key(&temp.join(name));
-        path != root && routgenie_core::path::key_within(&path, &root)
-    })
+    [crate::paths::APP_DIR, "Routgenie Explorer drops"]
+        .iter()
+        .any(|name| {
+            let root = routgenie_core::path::key(&temp.join(name));
+            path != root && routgenie_core::path::key_within(&path, &root)
+        })
 }
 
 fn is_lnk(path: &Path) -> bool {

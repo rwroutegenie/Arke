@@ -6,8 +6,8 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use routgenie_platform::linux::instance::{self as socket, Connection, Endpoint, Unreachable};
 use parking_lot::Mutex;
+use routgenie_platform::linux::instance::{self as socket, Connection, Endpoint, Unreachable};
 
 use crate::instance::{
     Asked, CLIENT_TIMEOUT, QUITS_LATER, Quit, Reply, Request, SendOutcome, decode, encode,
@@ -501,7 +501,11 @@ mod tests {
             SendOutcome::NoServer
         );
         assert_eq!(
-            quit_at(&endpoint, Path::new("/x/routgenie"), Duration::from_millis(10)),
+            quit_at(
+                &endpoint,
+                Path::new("/x/routgenie"),
+                Duration::from_millis(10)
+            ),
             Quit::Gone,
             "nothing to quit"
         );

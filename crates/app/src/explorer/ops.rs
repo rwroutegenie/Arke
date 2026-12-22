@@ -11,14 +11,14 @@ use std::ffi::OsString;
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
-use routgenie_core::Selection;
-use routgenie_core::archive_path::{holding_file, in_archive};
-use routgenie_core::path::NameError;
-use routgenie_core::site::off_disk;
 use gpui::{
     App, AppContext, Context, Entity, Focusable, Global, KeyBinding, ScrollStrategy, Subscription,
     Window, actions,
 };
+use routgenie_core::Selection;
+use routgenie_core::archive_path::{holding_file, in_archive};
+use routgenie_core::path::NameError;
+use routgenie_core::site::off_disk;
 
 use super::dnd::Writable;
 use super::extract_undo::Made;
@@ -1320,7 +1320,10 @@ fn kept_from_bin(failure: &crate::shell::ItemFailure) -> Option<super::confirm::
 fn reruns(rerun: &SettledOp, failure: &crate::shell::ItemFailure) -> bool {
     failure.reason == routgenie_core::failure::FailReason::PropertiesLost
         && rerun.items.iter().any(|item| {
-            routgenie_core::path::is_within(&routgenie_core::path::unverbatim(&failure.path), &item.source)
+            routgenie_core::path::is_within(
+                &routgenie_core::path::unverbatim(&failure.path),
+                &item.source,
+            )
         })
 }
 
@@ -1745,7 +1748,9 @@ fn external_copy(line: &str) -> Option<crate::external::Command> {
     match crate::external::Command::parse(line, crate::external::Use::Copy)? {
         Ok(program) => Some(program),
         Err(err) => {
-            log::warn!("the external copy program setting can't be used, copying in Routgenie Explorer: {err}");
+            log::warn!(
+                "the external copy program setting can't be used, copying in Routgenie Explorer: {err}"
+            );
             None
         }
     }
@@ -2946,7 +2951,8 @@ impl Explorer {
             .iter()
             .zip(batch_names(&stem, &exts))
             .filter_map(|((name, _), new_name)| {
-                (new_name != routgenie_core::tree::leaf(name)).then(|| (dir.join(&***name), new_name))
+                (new_name != routgenie_core::tree::leaf(name))
+                    .then(|| (dir.join(&***name), new_name))
             })
             .collect();
         if items.is_empty() {
@@ -2995,9 +3001,9 @@ impl Explorer {
             .map(|e| e.name.to_lowercase())
             .collect();
         let name = match kind {
-            NewItem::Folder => {
-                routgenie_core::path::unique_name(&t!("ops.new_folder_name"), |n| existing.contains(n))
-            }
+            NewItem::Folder => routgenie_core::path::unique_name(&t!("ops.new_folder_name"), |n| {
+                existing.contains(n)
+            }),
             NewItem::TextFile | NewItem::File => {
                 routgenie_core::path::unique_file_name(&t!("ops.new_text_file_name"), "txt", |n| {
                     existing.contains(n)
@@ -4366,7 +4372,8 @@ mod tests {
         assert!(absent(&fs, Path::new("file-test.bin")));
         // A phone's or a server's file copied in Routgenie Explorer: there, though not an absolute path.
         let fake = routgenie_core::fake::FakeFs::new();
-        let photo = routgenie_core::Entry::new("a.jpg", routgenie_core::EntryKind::File, 1, None, 0);
+        let photo =
+            routgenie_core::Entry::new("a.jpg", routgenie_core::EntryKind::File, 1, None, 0);
         fake.insert_dir("mtp://phone/Internal", vec![photo]);
         assert!(!absent(&*fake, Path::new("mtp://phone/Internal/a.jpg")));
         assert!(absent(&*fake, Path::new("mtp://phone/Internal/gone.jpg")));
@@ -4456,7 +4463,10 @@ mod tests {
         );
     }
 
-    fn failure(path: &str, reason: routgenie_core::failure::FailReason) -> crate::shell::ItemFailure {
+    fn failure(
+        path: &str,
+        reason: routgenie_core::failure::FailReason,
+    ) -> crate::shell::ItemFailure {
         crate::shell::ItemFailure::new(PathBuf::from(path), reason, "Some reason".into())
     }
 

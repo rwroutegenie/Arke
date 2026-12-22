@@ -9,9 +9,9 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use routgenie_core::{ListAhead, RealFs};
 use gpui::{App, Context, Global};
 use parking_lot::Mutex;
+use routgenie_core::{ListAhead, RealFs};
 
 use super::folder_view::opening_options;
 use super::{Explorer, Services, spawn_thread};

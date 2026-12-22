@@ -255,7 +255,9 @@ fn connect(custom: Option<&str>) -> Result<OwnedHandle, ConnectError> {
         // SAFETY: pipe is a valid pipe handle; server is a valid out pointer.
         let ok = unsafe { GetNamedPipeServerProcessId(pipe.0, &raw mut server) }.is_ok();
         if !ok || service_pid(service) != Some(server) {
-            log::warn!("Routgenie Explorer index service pipe was not created by the service; not using it");
+            log::warn!(
+                "Routgenie Explorer index service pipe was not created by the service; not using it"
+            );
             return Err(ConnectError::Failed);
         }
     }
@@ -584,7 +586,10 @@ mod list_tests {
     /// not after the connect timeout.
     #[test]
     fn giving_up_while_connecting_ends_the_listing() {
-        let pipe = format!(r"\\.\pipe\routgenie-indexd-test.nobody.{}", std::process::id());
+        let pipe = format!(
+            r"\\.\pipe\routgenie-indexd-test.nobody.{}",
+            std::process::id()
+        );
         let journal = ServiceJournal::at(&pipe);
         let started = Instant::now();
         let listed = journal.list(Path::new(r"C:\"), &mut |_| false);
@@ -612,6 +617,9 @@ mod version_tests {
             version.chars().next().is_some_and(|c| c.is_ascii_digit()),
             "{version}"
         );
-        assert_eq!(product_version(Path::new(r"C:\no\such\routgenie.exe")), None);
+        assert_eq!(
+            product_version(Path::new(r"C:\no\such\routgenie.exe")),
+            None
+        );
     }
 }

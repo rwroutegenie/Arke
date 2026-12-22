@@ -8,10 +8,10 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use routgenie_core::index_service::IndexService;
 use gpui::{
     AnyElement, App, Context, Entity, Focusable as _, Subscription, Task, Window, div, prelude::*,
 };
+use routgenie_core::index_service::IndexService;
 use rust_i18n::t;
 
 use super::SettingsPanel;
@@ -178,7 +178,11 @@ impl SettingsPanel {
     /// and has the keyboard, for the next one (the button pressed is gone).
     pub(super) fn sync_exclude_box(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let excluded = &SettingsStore::global(cx).read(cx).settings.search_excluded;
-        let taken = |folder: &PathBuf| excluded.iter().any(|e| routgenie_core::path::same(e, folder));
+        let taken = |folder: &PathBuf| {
+            excluded
+                .iter()
+                .any(|e| routgenie_core::path::same(e, folder))
+        };
         if self.exclude_box.found().iter().any(taken) {
             self.clear_exclude_box(cx);
             window.focus(&self.exclude_box.input.focus_handle(cx), cx);

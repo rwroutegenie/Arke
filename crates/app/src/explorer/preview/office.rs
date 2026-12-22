@@ -14,15 +14,15 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::Arc;
 
+use gpui::{
+    AnyElement, Bounds, ClickEvent, Context, FontStyle, FontWeight, HighlightStyle, ObjectFit,
+    Pixels, Point, RenderImage, Rgba, SharedString, div, img, point, prelude::*, px,
+};
 use routgenie_core::office::{
     self, Block, CellLook, Document, HAlign, Line, LineKind, Merge, OfficeError, OfficeKind,
     Presentation, Sheet, Slide, Span, VAlign, Workbook, column_name,
 };
 use routgenie_core::{Entry, Fs};
-use gpui::{
-    AnyElement, Bounds, ClickEvent, Context, FontStyle, FontWeight, HighlightStyle, ObjectFit,
-    Pixels, Point, RenderImage, Rgba, SharedString, div, img, point, prelude::*, px,
-};
 use rust_i18n::t;
 
 use super::super::{AppEvent, kind_icon, spawn_thread};

@@ -206,7 +206,8 @@ pub(super) fn win_e(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement 
             "win-e",
             p.s.win_e_opens_routgenie && p.s.open_folders_in_routgenie,
             |st| {
-                st.win_e_opens_routgenie = !(st.win_e_opens_routgenie && st.open_folders_in_routgenie);
+                st.win_e_opens_routgenie =
+                    !(st.win_e_opens_routgenie && st.open_folders_in_routgenie);
                 // Only means something while Routgenie Explorer opens folders.
                 if st.win_e_opens_routgenie {
                     st.open_folders_in_routgenie = true;

@@ -24,12 +24,12 @@ use std::sync::Arc;
 use std::sync::Weak;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use gpui::{App, AppContext, Context, Entity, Global, Subscription, Task};
 use routgenie_core::Fs;
 use routgenie_core::index::{IndexHit, ItemSink, RootDrive};
 use routgenie_core::index_query::{self as iq, NameMatch};
 use routgenie_core::index_service::{IndexOptions, IndexService, IndexStatus};
 use routgenie_core::journal::Journal;
-use gpui::{App, AppContext, Context, Entity, Global, Subscription, Task};
 
 use crate::settings::SettingsStore;
 use crate::shell::{PlaceKind, Shell};

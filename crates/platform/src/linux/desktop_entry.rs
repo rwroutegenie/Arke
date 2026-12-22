@@ -398,14 +398,19 @@ mod tests {
         );
         assert_eq!(
             h.icon_file(128),
-            Path::new("/h/.local/share/icons/hicolor/128x128/apps/io.github.rwroutegenie.Routgenie.png")
+            Path::new(
+                "/h/.local/share/icons/hicolor/128x128/apps/io.github.rwroutegenie.Routgenie.png"
+            )
         );
     }
 
     #[test]
     fn exec_words_are_quoted_when_reserved_characters_need_it() {
         assert_eq!(exec_word("/usr/bin/routgenie"), "/usr/bin/routgenie");
-        assert_eq!(exec_word("/opt/My Apps/routgenie"), "\"/opt/My Apps/routgenie\"");
+        assert_eq!(
+            exec_word("/opt/My Apps/routgenie"),
+            "\"/opt/My Apps/routgenie\""
+        );
         assert_eq!(exec_word("/a/it's"), "\"/a/it's\"");
         assert_eq!(exec_word("/a/\"q\""), "\"/a/\\\"q\\\"\"");
         assert_eq!(exec_word("/a/$HOME`x`"), "\"/a/\\$HOME\\`x\\`\"");
@@ -440,7 +445,8 @@ mod tests {
 
     #[test]
     fn the_menu_entry_has_what_the_spec_asks() {
-        let text = menu_entry(Path::new("/opt/Routgenie Explorer App/routgenie"), &words()).unwrap();
+        let text =
+            menu_entry(Path::new("/opt/Routgenie Explorer App/routgenie"), &words()).unwrap();
         assert!(text.starts_with("[Desktop Entry]\nType=Application\n"));
         assert!(text.contains("\nName=Routgenie Explorer\n"));
         assert!(text.contains("\nGenericName=File Manager\nGenericName[de]=Dateimanager\n"));
@@ -454,7 +460,9 @@ mod tests {
         assert!(text.contains("\nStartupWMClass=io.github.rwroutegenie.Routgenie\n"));
         assert!(text.contains("\nActions=new-window;\n"));
         assert!(text.contains("\n[Desktop Action new-window]\n"));
-        assert!(text.contains("\nExec=\"/opt/Routgenie Explorer App/routgenie\" --new-window %U\n"));
+        assert!(
+            text.contains("\nExec=\"/opt/Routgenie Explorer App/routgenie\" --new-window %U\n")
+        );
         // The action's keys come after its header.
         let (main, action) = text.split_once("[Desktop Action new-window]").unwrap();
         assert!(!main.contains("--new-window"));
@@ -544,7 +552,10 @@ mod tests {
         script(&app.join("bin"), "routgenie", "echo routgenie 0.0.0");
         for (file, text) in [
             (icon.clone(), "png"),
-            (format!("applications/{APP_ID}.desktop"), "Exec=routgenie %U\n"),
+            (
+                format!("applications/{APP_ID}.desktop"),
+                "Exec=routgenie %U\n",
+            ),
         ] {
             let path = app.join("share").join(file);
             fs::create_dir_all(path.parent().unwrap()).unwrap();

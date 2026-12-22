@@ -1285,7 +1285,10 @@ mod tests {
             expand_env(r"%SystemRoot%\system32\x.dll"),
             format!(r"{root}\system32\x.dll")
         );
-        assert_eq!(expand_env("%NO_SUCH_VAR_ROUTGENIE%"), "%NO_SUCH_VAR_ROUTGENIE%");
+        assert_eq!(
+            expand_env("%NO_SUCH_VAR_ROUTGENIE%"),
+            "%NO_SUCH_VAR_ROUTGENIE%"
+        );
         assert_eq!(expand_env("100%"), "100%");
     }
 }

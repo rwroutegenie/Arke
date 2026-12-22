@@ -300,7 +300,9 @@ pub(crate) fn settle(window: &mut Window, cx: &mut App) {
     if let Some((view, path)) = state.origin
         && let Some(view) = view.upgrade()
     {
-        view.update(cx, |e, cx| e.navigate(path, routgenie_core::NavKind::New, cx));
+        view.update(cx, |e, cx| {
+            e.navigate(path, routgenie_core::NavKind::New, cx)
+        });
     }
     for (ws, path, favorite) in state.expanded.into_iter().rev() {
         if let Some(ws) = ws.upgrade() {

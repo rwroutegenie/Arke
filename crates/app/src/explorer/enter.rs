@@ -10,10 +10,10 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use gpui::Context;
 use routgenie_core::NavKind;
 use routgenie_core::archive::Unchangeable;
 use routgenie_core::archive_path::{ArchivePath, in_archive};
-use gpui::Context;
 
 use super::search_select::MAX_LOCATION_TABS;
 use super::{AppEvent, Explorer, ExplorerEvent, spawn_thread};

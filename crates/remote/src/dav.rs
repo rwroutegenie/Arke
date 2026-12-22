@@ -8,10 +8,10 @@
 use std::io::{self, Read, Write};
 use std::time::{Duration, SystemTime};
 
-use routgenie_core::remote::{RemoteUrl, Scheme};
-use routgenie_core::{Entry, EntryKind};
 use base64::Engine as _;
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, percent_decode_str, utf8_percent_encode};
+use routgenie_core::remote::{RemoteUrl, Scheme};
+use routgenie_core::{Entry, EntryKind};
 
 use crate::error::{RemoteError, RemoteResult};
 

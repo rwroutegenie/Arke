@@ -129,7 +129,6 @@ mod platform;
 mod prefs;
 mod press_guard;
 mod properties;
-mod size_tree;
 mod quick_access;
 mod recycle_bin;
 mod redraw;
@@ -144,6 +143,7 @@ mod shelf;
 mod shell;
 #[cfg(windows)]
 mod shell_host;
+mod size_tree;
 mod spring;
 mod texts;
 #[cfg(windows)]
@@ -177,9 +177,9 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use routgenie_core::RealFs;
 use gpui::{App, QuitMode};
 use gpui_platform::application;
+use routgenie_core::RealFs;
 
 use crate::api_host::{run_api_cli, start_api};
 use crate::app_windows::open_explorer;
@@ -278,7 +278,9 @@ pub fn run() -> std::process::ExitCode {
             // Home, This PC and Quick access are where File Explorer starts from Start or the
             // taskbar: File Explorer started on purpose stays File Explorer unless Win+E is meant to
             // open Routgenie Explorer too.
-            routgenie_core::takeover::Route::Routgenie(Target::Home) if !settings::home_opens_routgenie() => {
+            routgenie_core::takeover::Route::Routgenie(Target::Home)
+                if !settings::home_opens_routgenie() =>
+            {
                 hand_to_explorer(target);
                 return std::process::ExitCode::SUCCESS;
             }
@@ -388,7 +390,9 @@ fn app_main(mut args: Args) {
         };
         match instance::quit_resident_of(&exe, Duration::from_secs(10)) {
             instance::Quit::Gone => log::info!("--quit: resident Routgenie Explorer gone"),
-            instance::Quit::StillRunning => log::info!("--quit: resident Routgenie Explorer still running"),
+            instance::Quit::StillRunning => {
+                log::info!("--quit: resident Routgenie Explorer still running")
+            }
             instance::Quit::OtherCopy(other) => log::info!(
                 "--quit: the resident Routgenie Explorer is another copy ({}), left running",
                 other.display()
@@ -798,7 +802,9 @@ fn open_urls_from_system(cx: &mut gpui::App, services: Services, rx: flume::Rece
                             .into_iter()
                             .collect();
                         (
-                            path.parent().map(std::path::Path::to_path_buf).unwrap_or(path),
+                            path.parent()
+                                .map(std::path::Path::to_path_buf)
+                                .unwrap_or(path),
                             name,
                         )
                     };

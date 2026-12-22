@@ -123,7 +123,10 @@ fn validate(new: &NewLang) -> Result<()> {
         !new.native.trim().is_empty() && !new.native.contains('\n'),
         "--native is what the language is called in its own words"
     );
-    if let Some(same) = routgenie_lang::LANGS.iter().find(|l| l.native == new.native) {
+    if let Some(same) = routgenie_lang::LANGS
+        .iter()
+        .find(|l| l.native == new.native)
+    {
         bail!("{} is the name of {} already", new.native, same.code);
     }
     ensure!(

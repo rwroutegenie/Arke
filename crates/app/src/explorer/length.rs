@@ -13,8 +13,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use routgenie_core::Entry;
 use gpui::SharedString;
+use routgenie_core::Entry;
 
 use super::Explorer;
 use super::reads::Reads;

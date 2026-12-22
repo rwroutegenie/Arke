@@ -4,8 +4,8 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use routgenie_core::archive_path::ArchivePath;
 use gpui::{App, Context};
+use routgenie_core::archive_path::ArchivePath;
 
 use super::Workspace;
 use crate::settings::SettingsStore;

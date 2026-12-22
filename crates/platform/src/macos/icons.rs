@@ -60,7 +60,13 @@ pub(super) fn string(text: &str) -> Object {
         // SAFETY: the signature of `stringWithUTF8String:`.
         unsafe { std::mem::transmute(objc_msgSend as unsafe extern "C" fn()) };
     // SAFETY: `NSString` is a class, and the argument is a NUL-terminated string.
-    unsafe { f(class(c"NSString"), selector(c"stringWithUTF8String:"), c.as_ptr()) }
+    unsafe {
+        f(
+            class(c"NSString"),
+            selector(c"stringWithUTF8String:"),
+            c.as_ptr(),
+        )
+    }
 }
 
 /// The picture of an `NSImage`, drawn at `px` × `px`.

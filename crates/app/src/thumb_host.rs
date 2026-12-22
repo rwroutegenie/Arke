@@ -25,9 +25,9 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use parking_lot::Mutex;
 use routgenie_core::media_info::MediaDetails;
 use routgenie_core::thumbs::Thumbnail;
-use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 
 use crate::shell::CloudThumb;

@@ -1227,7 +1227,8 @@ pub fn run_helper() -> ExitCode {
     // SAFETY: `geteuid` has no preconditions and can't fail.
     let euid = unsafe { libc::geteuid() };
     let Some(requester) = requester(euid, std::env::var_os("PKEXEC_UID").as_deref()) else {
-        let _ = io::stderr().write_all(b"routgenie: --admin-helper runs only as root, through pkexec\n");
+        let _ = io::stderr()
+            .write_all(b"routgenie: --admin-helper runs only as root, through pkexec\n");
         return ExitCode::from(EXIT_REFUSED);
     };
     serve_stdio(requester)
@@ -2053,7 +2054,11 @@ mod tests {
         assert!(text.contains("<allow_active>auth_admin_keep</allow_active>"));
         assert!(text.contains(">/usr/bin/routgenie</annotate>"));
         assert!(text.contains(">--admin-helper</annotate>"));
-        assert!(text.contains("<message>Routgenie Explorer needs &lt;permission&gt; &amp; more</message>"));
+        assert!(
+            text.contains(
+                "<message>Routgenie Explorer needs &lt;permission&gt; &amp; more</message>"
+            )
+        );
         assert!(text.contains("<description xml:lang=\"zh_TW\">"));
     }
 

@@ -6,8 +6,8 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use routgenie_core::takeover::{REPEAT_LIMIT, REPEAT_WINDOW, Repeat, Repeats, Target, target_key};
 use gpui::App;
+use routgenie_core::takeover::{REPEAT_LIMIT, REPEAT_WINDOW, Repeat, Repeats, Target, target_key};
 
 use crate::app_windows::{
     Asked, bring_to_front, home_folder, last_window, open_explorer_window, open_in_front,

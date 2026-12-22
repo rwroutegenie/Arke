@@ -21,11 +21,11 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
+use gpui::{App, Entity};
+use parking_lot::Mutex;
 use routgenie_platform::linux::DESKTOP_ID;
 use routgenie_platform::linux::file_manager_service::{self as bus, Asked, Call, Service};
 use routgenie_platform::linux::folder_handler::{self, Places};
-use gpui::{App, Entity};
-use parking_lot::Mutex;
 
 pub(crate) use super::super::unported::takeover::{
     KeyHook, ShowInFolder, Watcher, admin_programs_status, catch_show_in_folder,

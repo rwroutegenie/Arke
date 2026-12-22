@@ -4,8 +4,8 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use routgenie_core::takeover::Target;
 use gpui::App;
+use routgenie_core::takeover::Target;
 
 use crate::app_windows::{bring_to_front, last_window};
 use crate::explorer::Services;

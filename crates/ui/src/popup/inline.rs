@@ -16,9 +16,7 @@ use gpui::{
     Window, canvas, deferred, div, point, px,
 };
 
-use super::{
-    Anchor, Cell, Content, Dismiss, Group, Monitor, PopupState, rect_to_screen,
-};
+use super::{Anchor, Cell, Content, Dismiss, Group, Monitor, PopupState, rect_to_screen};
 
 struct Entry {
     owner: AnyWindowHandle,
@@ -102,7 +100,13 @@ impl Render for Host {
                 .borrow()
                 .iter()
                 .filter(|e| e.owner == owner)
-                .map(|e| (Rc::clone(&e.state), Rc::clone(&e.content), Rc::clone(&e.dismiss)))
+                .map(|e| {
+                    (
+                        Rc::clone(&e.state),
+                        Rc::clone(&e.content),
+                        Rc::clone(&e.dismiss),
+                    )
+                })
                 .collect()
         });
         if levels.is_empty() {

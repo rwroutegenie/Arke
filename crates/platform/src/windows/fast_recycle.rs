@@ -689,7 +689,12 @@ fn place(path: &Path, bin: &Path, size: u64) -> Option<Placed> {
         return None;
     };
     let deleted = now_filetime();
-    let record = encode(VERSION, size, deleted, &routgenie_core::path::unverbatim(path));
+    let record = encode(
+        VERSION,
+        size,
+        deleted,
+        &routgenie_core::path::unverbatim(path),
+    );
     // The whole record must be in place before anything moves: after it is closed (when
     // antivirus may still take it away) it is still there at full length. Only its metadata
     // is read: reading it back opened it again right after it was written, which real-time
@@ -1842,8 +1847,10 @@ pub mod test_support {
     /// machine such as a CI runner has an empty bin. The file comes from a folder of its own, so
     /// it never shows among what a test finds from its sandbox.
     fn prime_bin() -> Vec<crate::types::RecycledItem> {
-        let dir = crate::windows::long_temp_dir()
-            .join(format!("routgenie-test-fastbin-prime-{}", std::process::id()));
+        let dir = crate::windows::long_temp_dir().join(format!(
+            "routgenie-test-fastbin-prime-{}",
+            std::process::id()
+        ));
         let _ = fs::remove_dir_all(&dir);
         if fs::create_dir_all(&dir).is_err() {
             return Vec::new();
@@ -3134,7 +3141,12 @@ mod tests {
             path
         };
         let (engine_item, fast_item) = twin(&sb, deep);
-        assert!(routgenie_core::path::unverbatim(&fast_item).as_os_str().len() > 260);
+        assert!(
+            routgenie_core::path::unverbatim(&fast_item)
+                .as_os_str()
+                .len()
+                > 260
+        );
         let engine_result = engine(vec![routgenie_core::path::unverbatim(&engine_item)]);
         let engine_moved = !engine_item.exists();
         let fast_now = recycle(&routgenie_core::path::unverbatim(&fast_item));

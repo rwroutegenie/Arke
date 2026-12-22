@@ -28,9 +28,9 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::SystemTime;
 
+use gpui::{AnyElement, ClickEvent, Context, SharedString, div, prelude::*, px, svg};
 use routgenie_core::time::days_from_civil;
 use routgenie_core::{Entry, SortColumn, SortSpec};
-use gpui::{AnyElement, ClickEvent, Context, SharedString, div, prelude::*, px, svg};
 use rust_i18n::t;
 
 use super::{Explorer, ViewMode};

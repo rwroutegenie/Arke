@@ -19,9 +19,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::ThreadId;
 use std::time::Duration;
 
-use routgenie_platform::linux::clipboard as formats;
 use gpui::App;
 use parking_lot::Mutex;
+use routgenie_platform::linux::clipboard as formats;
 
 use crate::shell::{ClipboardData, ClipboardFiles, ShellError};
 

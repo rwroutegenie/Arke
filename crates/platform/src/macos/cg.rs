@@ -135,11 +135,7 @@ pub(super) fn image_to_thumbnail(image: *const c_void, max_side: u32) -> Option<
     render(tw, th, |context| {
         // SAFETY: `context` is live for this call and `image` is a live CGImage.
         unsafe {
-            CGContextDrawImage(
-                context,
-                CGRect::new(0.0, 0.0, tw as f64, th as f64),
-                image,
-            );
+            CGContextDrawImage(context, CGRect::new(0.0, 0.0, tw as f64, th as f64), image);
         }
     })
 }

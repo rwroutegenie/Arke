@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use routgenie_core::NavKind;
 use gpui::{Context, Entity, Window};
+use routgenie_core::NavKind;
 
 use super::{Workspace, home, sidebar};
 use crate::explorer::{Explorer, ExplorerEvent};

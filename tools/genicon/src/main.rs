@@ -87,7 +87,10 @@ fn main() {
 
     // In-app marks at 2x: the sidebar's 16 px mark uses the small design, the About page's 48 px
     // mark the detailed one.
-    for (name, source, size) in [("routgenie-32.png", &small, 32), ("routgenie-96.png", &tree, 96)] {
+    for (name, source, size) in [
+        ("routgenie-32.png", &small, 32),
+        ("routgenie-96.png", &tree, 96),
+    ] {
         let png = render(source, size);
         let image = ico::IconImage::from_rgba_data(size, size, straight_rgba(&png));
         let file = std::fs::File::create(root.join(name)).expect("write PNG");
@@ -110,7 +113,8 @@ fn linux_icons(tree: &usvg::Tree) {
     for size in LINUX_ICON_SIZES {
         let png = render(tree, size);
         let image = ico::IconImage::from_rgba_data(size, size, straight_rgba(&png));
-        let file = std::fs::File::create(out.join(format!("routgenie-{size}.png"))).expect("write PNG");
+        let file =
+            std::fs::File::create(out.join(format!("routgenie-{size}.png"))).expect("write PNG");
         image.write_png(file).expect("write PNG");
     }
 }

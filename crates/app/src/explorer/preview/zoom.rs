@@ -280,7 +280,9 @@ impl PreviewPane {
                 } else {
                     fs.read(&path, routgenie_core::filetype::MAX_THUMBNAIL_SOURCE)
                         .ok()
-                        .and_then(|bytes| routgenie_core::thumbs::decode_photo(&bytes, ZOOM_SIDE).ok())
+                        .and_then(|bytes| {
+                            routgenie_core::thumbs::decode_photo(&bytes, ZOOM_SIDE).ok()
+                        })
                 };
                 let image = photo.and_then(|photo| crate::media::to_render_image(photo.image));
                 let _ = tx.send(AppEvent::ZoomImage { generation, image });

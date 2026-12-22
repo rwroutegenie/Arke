@@ -9,11 +9,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use routgenie_core::filetype::{FileKind, kind_for_extension};
 use gpui::{
     AnimationExt, AnyElement, App, ClickEvent, Context, MouseButton, MouseDownEvent, SharedString,
     Window, div, prelude::*, svg,
 };
+use routgenie_core::filetype::{FileKind, kind_for_extension};
 use rust_i18n::t;
 
 use super::Workspace;
@@ -603,7 +603,8 @@ fn item_indent() -> gpui::Pixels {
 
 /// The folder an item is in, as a path (a drive root keeps its full name, `D:\`).
 fn location(path: &Path) -> String {
-    routgenie_core::path::folder_of(path).map_or_default(|parent| routgenie_core::path::shown_text(&parent))
+    routgenie_core::path::folder_of(path)
+        .map_or_default(|parent| routgenie_core::path::shown_text(&parent))
 }
 
 #[cfg(test)]

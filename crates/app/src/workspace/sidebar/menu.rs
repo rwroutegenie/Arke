@@ -5,12 +5,12 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use routgenie_core::archive_path::{in_archive, is_archive_root};
-use routgenie_remote::mtp::Access as DeviceAccess;
 use gpui::{
     AnimationExt, AnyElement, App, ClickEvent, Context, KeyDownEvent, MouseDownEvent,
     MouseMoveEvent, Pixels, Point, SharedString, Window, canvas, div, prelude::*, px, svg,
 };
+use routgenie_core::archive_path::{in_archive, is_archive_root};
+use routgenie_remote::mtp::Access as DeviceAccess;
 use rust_i18n::t;
 
 use super::submenu::{HoverWait, RowBounds, opens_submenu};

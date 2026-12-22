@@ -50,16 +50,16 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
+use gpui::{
+    AnyElement, Context, Entity, MouseDownEvent, MouseMoveEvent, Pixels, RenderImage, SharedString,
+    Window, div, prelude::*, px,
+};
 use routgenie_core::Entry;
 use routgenie_core::archive::ArchiveListing;
 use routgenie_core::exif::PhotoInfo;
 use routgenie_core::format::format_size;
 use routgenie_core::highlight::Token;
 use routgenie_core::text::TextEncoding;
-use gpui::{
-    AnyElement, Context, Entity, MouseDownEvent, MouseMoveEvent, Pixels, RenderImage, SharedString,
-    Window, div, prelude::*, px,
-};
 use rust_i18n::t;
 
 use super::{AppEvent, Explorer, kind_icon, spawn_thread};

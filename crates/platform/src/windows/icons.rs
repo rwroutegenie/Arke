@@ -356,7 +356,8 @@ fn cache_first(
 fn cached_side_wanted(path: &Path, size: u32) -> u32 {
     let video = path.extension().is_some_and(|ext| {
         let ext = ext.to_string_lossy().to_lowercase();
-        routgenie_core::filetype::kind_for_extension(&ext) == routgenie_core::filetype::FileKind::Video
+        routgenie_core::filetype::kind_for_extension(&ext)
+            == routgenie_core::filetype::FileKind::Video
     });
     if video { 0 } else { size / 4 * 3 }
 }

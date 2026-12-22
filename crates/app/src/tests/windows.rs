@@ -1417,7 +1417,11 @@ fn a_taken_over_folder_asked_for_again_and_again_always_opens(cx: &mut TestAppCo
         })
         .collect();
     let got: Vec<bool> = replies.iter().map(|reply| answer(cx, reply)).collect();
-    assert_eq!(got, vec![true; asked], "every one opened in Routgenie Explorer");
+    assert_eq!(
+        got,
+        vec![true; asked],
+        "every one opened in Routgenie Explorer"
+    );
     cx.run_until_parked();
     // Each late window went to the tab its launch opened early: one window per launch.
     assert_eq!(workspaces(cx).len(), 1 + asked / 2);

@@ -93,13 +93,16 @@ pub(super) fn phase(phase: impl FnOnce() -> Phase) {
 /// happens then.
 pub(super) fn stall_for_testing(paths: &[std::path::PathBuf]) {
     #[cfg(debug_assertions)]
-    if let Some((ext, secs)) = std::env::var("ROUTGENIE_TEST_MENU_STALL").ok().and_then(|v| {
-        v.split_once(':')
-            .map(|(e, s)| (e.to_owned(), s.parse().ok()))
-    }) && paths
-        .first()
-        .and_then(|p| p.extension())
-        .is_some_and(|e| e.eq_ignore_ascii_case(&ext))
+    if let Some((ext, secs)) = std::env::var("ROUTGENIE_TEST_MENU_STALL")
+        .ok()
+        .and_then(|v| {
+            v.split_once(':')
+                .map(|(e, s)| (e.to_owned(), s.parse().ok()))
+        })
+        && paths
+            .first()
+            .and_then(|p| p.extension())
+            .is_some_and(|e| e.eq_ignore_ascii_case(&ext))
     {
         std::thread::sleep(std::time::Duration::from_secs(secs.unwrap_or(15)));
     }

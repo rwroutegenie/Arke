@@ -142,7 +142,10 @@ pub(crate) fn is_windows_default(file: &Path, index: i32, windows: &Path) -> boo
     if index >= 0 {
         return false;
     }
-    let (file, windows) = (routgenie_core::path::key(file), routgenie_core::path::key(windows));
+    let (file, windows) = (
+        routgenie_core::path::key(file),
+        routgenie_core::path::key(windows),
+    );
     file != windows && routgenie_core::path::key_within(&file, &windows)
 }
 

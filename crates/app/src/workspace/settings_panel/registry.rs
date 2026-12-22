@@ -14,8 +14,8 @@ use rust_i18n::t;
 
 use super::rows::{group_with, needs};
 use super::{
-    Page, SettingsPanel, about, appearance, arrangement, color_themes, context_menu, files, general, reset,
-    search, search_page, shortcuts, sorting, startup, tabs_sidebar,
+    Page, SettingsPanel, about, appearance, arrangement, color_themes, context_menu, files,
+    general, reset, search, search_page, shortcuts, sorting, startup, tabs_sidebar,
 };
 use crate::assets::Icon;
 use crate::settings::{HomePart, Settings};
@@ -596,7 +596,16 @@ pub(super) static ROWS: &[Row] = &[
         "settings.color_theme",
         color_themes::dropdown,
     )
-    .words(&["colour", "color", "palette", "dracula", "nord", "solarized", "monokai", "gruvbox"])
+    .words(&[
+        "colour",
+        "color",
+        "palette",
+        "dracula",
+        "nord",
+        "solarized",
+        "monokai",
+        "gruvbox",
+    ])
     .holds(plain!(color_theme, |s| color_themes::label(s))),
     Row::new(
         (P::Appearance, G::Colors, 24),

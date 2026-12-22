@@ -514,7 +514,9 @@ impl Disk {
             .open(self.dir.join(LOCK_NAME))
             .ok()?;
         if lock.try_lock().is_err() {
-            log::info!("thumbnail cache in use by another Routgenie Explorer: thumbnails stay in memory");
+            log::info!(
+                "thumbnail cache in use by another Routgenie Explorer: thumbnails stay in memory"
+            );
             return None;
         }
         self.drop_old_layout();
@@ -1540,8 +1542,8 @@ mod tests {
     )]
     fn thumb_cache_disk_speed() {
         const COUNT: usize = 5000;
-        let base =
-            std::env::var_os("ROUTGENIE_THUMB_BENCH_DIR").map_or_else(std::env::temp_dir, PathBuf::from);
+        let base = std::env::var_os("ROUTGENIE_THUMB_BENCH_DIR")
+            .map_or_else(std::env::temp_dir, PathBuf::from);
         let guard = tempfile::Builder::new()
             .prefix("routgenie-thumb-bench-")
             .tempdir_in(&base)

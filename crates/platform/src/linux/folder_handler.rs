@@ -539,7 +539,8 @@ mod tests {
         assert_eq!(user_default(&places).as_deref(), Some(ROUTGENIE));
         assert!(service_is_ours(&places));
         assert!(
-            read(&places.service_file()).contains("Exec=/opt/routgenie/routgenie --file-manager-service\n")
+            read(&places.service_file())
+                .contains("Exec=/opt/routgenie/routgenie --file-manager-service\n")
         );
         // Again: nothing to write, and the record still holds the first values.
         assert_eq!(
@@ -632,7 +633,10 @@ mod tests {
 
     #[test]
     fn exec_words_are_quoted_when_the_bus_would_split_them() {
-        assert_eq!(exec_word(OsStr::new("/usr/bin/routgenie")), "/usr/bin/routgenie");
+        assert_eq!(
+            exec_word(OsStr::new("/usr/bin/routgenie")),
+            "/usr/bin/routgenie"
+        );
         assert_eq!(
             exec_word(OsStr::new("/home/a b/it's/routgenie")),
             r"'/home/a b/it'\''s/routgenie'"

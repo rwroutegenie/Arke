@@ -24,9 +24,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use gpui::{Context, Task, Window};
 use routgenie_core::Gen;
 use routgenie_core::entry::{CloudSync, Entry, EntryKind, unsynced_by_attributes};
-use gpui::{Context, Task, Window};
 
 use super::{AppEvent, Explorer, spawn_thread};
 use crate::shell::WindowRef;

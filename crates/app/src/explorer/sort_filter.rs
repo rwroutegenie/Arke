@@ -5,11 +5,11 @@ use rust_i18n::t;
 use std::path::Path;
 use std::sync::Arc;
 
+use gpui::{Context, Entity, Focusable, ScrollStrategy, Window};
 use routgenie_core::filter::filter_by_query;
 use routgenie_core::index_query::{Clock, Query};
 use routgenie_core::service::resort;
 use routgenie_core::{Entry, Gen, GroupKey, SortColumn, SortSpec};
-use gpui::{Context, Entity, Focusable, ScrollStrategy, Window};
 
 use super::filters::Filtered;
 use super::{

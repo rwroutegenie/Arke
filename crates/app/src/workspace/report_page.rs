@@ -172,7 +172,10 @@ fn environment() -> String {
 /// Where this copy came from, so a report about a package made elsewhere can be told apart: the
 /// package manager that owns it, or Routgenie Explorer's own download, which updates itself.
 fn installed_from(manager: Option<crate::update::PackageManager>) -> &'static str {
-    manager.map_or("Routgenie Explorer's download (updates itself)", |manager| manager.name())
+    manager.map_or(
+        "Routgenie Explorer's download (updates itself)",
+        |manager| manager.name(),
+    )
 }
 
 /// The system's version for the report and the issue form's version field: Windows' build, or on
@@ -723,7 +726,12 @@ impl Workspace {
                         let dir = dir.to_path_buf();
                         let _ = this.update(cx, |ws, cx| {
                             ws.active_view().clone().update(cx, |v, cx| {
-                                v.navigate_selecting(dir, routgenie_core::NavKind::New, Some(name), cx);
+                                v.navigate_selecting(
+                                    dir,
+                                    routgenie_core::NavKind::New,
+                                    Some(name),
+                                    cx,
+                                );
                             });
                         });
                     }
@@ -976,7 +984,10 @@ mod tests {
     fn a_report_names_where_routgenie_was_installed_from() {
         assert_eq!(installed_from(Some(PackageManager::Aur)), "AUR");
         assert_eq!(installed_from(Some(PackageManager::Apt)), "APT");
-        assert_eq!(installed_from(None), "Routgenie Explorer's download (updates itself)");
+        assert_eq!(
+            installed_from(None),
+            "Routgenie Explorer's download (updates itself)"
+        );
     }
 
     #[test]
@@ -1040,7 +1051,9 @@ mod tests {
     #[test]
     fn a_very_long_log_still_fits_the_url() {
         let lines: Vec<String> = (0..3000)
-            .map(|i| format!("[2026-11-16T00:00:00Z INFO  routgenie] line number {i} with some words"))
+            .map(|i| {
+                format!("[2026-11-16T00:00:00Z INFO  routgenie] line number {i} with some words")
+            })
             .collect();
         let report = format!(
             "## Environment\n\n- Routgenie Explorer: x\n\n## {}\n\n```\n{}\n```\n",
@@ -1065,7 +1078,9 @@ mod tests {
     #[test]
     fn a_copied_report_fits_a_github_issue() {
         let mut lines: Vec<String> = (0..3000)
-            .map(|i| format!(r"[2026-12-15T00:00:00Z INFO  routgenie] 第 {i} 行 C:\使用者\文件\報告"))
+            .map(|i| {
+                format!(r"[2026-12-15T00:00:00Z INFO  routgenie] 第 {i} 行 C:\使用者\文件\報告")
+            })
             .collect();
         lines[40] = "[crash] exception 0xC0000005 at 0x1 in module routgenie.exe+0x1".into();
         lines[41] = "[crash] called from routgenie.exe+0x2".into();
@@ -1198,7 +1213,9 @@ mod tests {
     #[test]
     fn a_long_log_keeps_its_newest_lines() {
         let lines: Vec<String> = (0..400)
-            .map(|i| format!("[2026-11-16T00:00:00Z INFO  routgenie] line number {i} with some words"))
+            .map(|i| {
+                format!("[2026-11-16T00:00:00Z INFO  routgenie] line number {i} with some words")
+            })
             .collect();
         let report = format!(
             "## Environment\n\n- Routgenie Explorer: x\n\n## {}\n\n```\n{}\n```\n",

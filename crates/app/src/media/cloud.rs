@@ -15,10 +15,10 @@ use std::sync::LazyLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
+use parking_lot::Mutex;
 use routgenie_core::loader::Loader;
 use routgenie_core::once::Seen;
 use routgenie_core::thumb_cache::ThumbKey;
-use parking_lot::Mutex;
 
 use super::{MediaEvent, MediaKey, thumb_cache};
 use crate::explorer::Services;

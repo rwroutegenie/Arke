@@ -59,7 +59,10 @@ fn linux() -> ExitCode {
     let rest: Vec<_> = args.collect();
     match first.as_ref().and_then(|a| a.to_str()) {
         None => {
-            routgenie_video::host::serve::<player::GstPlayer>(IDLE, routgenie_video::host::stdout());
+            routgenie_video::host::serve::<player::GstPlayer>(
+                IDLE,
+                routgenie_video::host::stdout(),
+            );
             ExitCode::SUCCESS
         }
         Some("--details") if rest.len() == 1 => details::run(std::path::Path::new(&rest[0])),
@@ -72,7 +75,9 @@ fn linux() -> ExitCode {
             )
         }
         _ => {
-            say("usage: routgenie-video-host [--details <file> | --thumbnail <file> <out.png> <size>]");
+            say(
+                "usage: routgenie-video-host [--details <file> | --thumbnail <file> <out.png> <size>]",
+            );
             ExitCode::from(2)
         }
     }

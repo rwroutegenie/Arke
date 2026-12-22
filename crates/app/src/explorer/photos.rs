@@ -26,9 +26,11 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use crate::motion::Slide;
-use routgenie_core::Entry;
-use routgenie_core::filetype::{FileKind, can_read_photo_header, file_kind, maybe_transport_stream};
 use gpui::{Bounds, Context, Pixels, ScrollStrategy, SharedString, Window, point, px};
+use routgenie_core::Entry;
+use routgenie_core::filetype::{
+    FileKind, can_read_photo_header, file_kind, maybe_transport_stream,
+};
 
 use super::{Explorer, IconSize, Step, ViewMode, ViewPhotos};
 use crate::theme;

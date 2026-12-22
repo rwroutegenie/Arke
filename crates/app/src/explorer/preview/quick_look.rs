@@ -4,15 +4,15 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use routgenie_core::Entry;
-use routgenie_core::filetype::{FileKind, file_kind, known_kind};
-use routgenie_core::format::{format_size, type_label};
-use routgenie_core::text::TextEncoding;
 use gpui::{
     AnyElement, Bounds, ClickEvent, Context, DispatchPhase, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, Pixels, Point, ScrollEvent, SharedString, Window, anchored,
     canvas, deferred, div, img, point, prelude::*, px,
 };
+use routgenie_core::Entry;
+use routgenie_core::filetype::{FileKind, file_kind, known_kind};
+use routgenie_core::format::{format_size, type_label};
+use routgenie_core::text::TextEncoding;
 use rust_i18n::t;
 
 use super::super::AppEvent;
@@ -689,8 +689,9 @@ impl PreviewPane {
                             .child(
                                 t!(
                                     "preview.position",
-                                    index =
-                                        routgenie_core::format::format_count(index.map_or(0, |i| i + 1)),
+                                    index = routgenie_core::format::format_count(
+                                        index.map_or(0, |i| i + 1)
+                                    ),
                                     total = routgenie_core::format::format_count(total)
                                 )
                                 .into_owned(),

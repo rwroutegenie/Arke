@@ -744,7 +744,9 @@ impl Drop for OwnedHandle {
 /// the device is on, read back from it.
 fn device_on(luid: u64) -> Result<(ID3D11Device, u64), VideoError> {
     if luid == 0 {
-        return Err(VideoError::Adapter("Routgenie Explorer's adapter isn't known".into()));
+        return Err(VideoError::Adapter(
+            "Routgenie Explorer's adapter isn't known".into(),
+        ));
     }
     // SAFETY: plain factory creation.
     let factory: IDXGIFactory4 = unsafe { CreateDXGIFactory1() }.map_err(adapter("DXGI"))?;
@@ -753,8 +755,8 @@ fn device_on(luid: u64) -> Result<(ID3D11Device, u64), VideoError> {
         HighPart: (luid >> 32) as i32,
     };
     // SAFETY: plain lookup on the factory.
-    let gpu: IDXGIAdapter =
-        unsafe { factory.EnumAdapterByLuid(luid) }.map_err(adapter("Routgenie Explorer's adapter"))?;
+    let gpu: IDXGIAdapter = unsafe { factory.EnumAdapterByLuid(luid) }
+        .map_err(adapter("Routgenie Explorer's adapter"))?;
     let mut device: Option<ID3D11Device> = None;
     let mut context: Option<ID3D11DeviceContext> = None;
     // SAFETY: the adapter is valid; the out pointers are valid locals.

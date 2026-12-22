@@ -14,9 +14,9 @@ use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
+use parking_lot::Mutex;
 use routgenie_core::failure::FailReason;
 use routgenie_core::site::Site;
-use parking_lot::Mutex;
 
 use crate::types::{Holder, ItemFailure};
 

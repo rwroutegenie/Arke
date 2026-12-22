@@ -13,8 +13,8 @@
 
 use std::time::Duration;
 
-use routgenie_core::Gen;
 use gpui::{Context, Styled, Task, Window};
+use routgenie_core::Gen;
 
 use super::Explorer;
 

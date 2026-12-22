@@ -7,8 +7,8 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use routgenie_core::Entry;
 use gpui::{Context, SharedString};
+use routgenie_core::Entry;
 
 use super::Explorer;
 

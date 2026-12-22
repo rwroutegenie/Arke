@@ -56,7 +56,10 @@ fn an_rsa_key_signs_in_to_openssh() {
     let hub = remotes(&cache);
     let url =
         RemoteUrl::from_path(Path::new(&std::env::var_os("ROUTGENIE_TEST_SFTP").unwrap())).unwrap();
-    hub.set_key_file(&url, std::env::var_os("ROUTGENIE_TEST_KEY").map(PathBuf::from));
+    hub.set_key_file(
+        &url,
+        std::env::var_os("ROUTGENIE_TEST_KEY").map(PathBuf::from),
+    );
     match hub.list(&url) {
         Err(RemoteError::HostKeyUnknown(key)) => hub.trust(&key).unwrap(),
         other => panic!("expected an unknown host key, got {other:?}"),
@@ -487,7 +490,11 @@ fn browses_and_changes_an_ftp_server_in_every_listing_layout() {
         )
         .unwrap();
         let commands = server.commands();
-        assert!(commands.iter().any(|c| c.starts_with("STOR /docs/.routgenie-")));
+        assert!(
+            commands
+                .iter()
+                .any(|c| c.starts_with("STOR /docs/.routgenie-"))
+        );
         assert!(commands.iter().any(|c| c == "RNTO /docs/up.bin"));
         assert!(!commands.iter().any(|c| c == "STOR /docs/up.bin"));
         let mut data: &[u8] = b"second";

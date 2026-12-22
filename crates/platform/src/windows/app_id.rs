@@ -25,8 +25,8 @@
 
 use std::path::{Path, PathBuf};
 
-use routgenie_core::wide;
 use parking_lot::Mutex;
+use routgenie_core::wide;
 use windows::Win32::Foundation::{E_OUTOFMEMORY, HWND, PROPERTYKEY};
 use windows::Win32::Storage::EnhancedStorage::{
     PKEY_AppUserModel_ID, PKEY_AppUserModel_RelaunchCommand,
@@ -496,7 +496,10 @@ mod tests {
         ] {
             std::fs::write(&file, b"").unwrap();
         }
-        assert_eq!(shortcuts_in(&taskbar, false), [taskbar.join("Routgenie.lnk")]);
+        assert_eq!(
+            shortcuts_in(&taskbar, false),
+            [taskbar.join("Routgenie.lnk")]
+        );
         assert_eq!(
             shortcuts_in(&implicit, true),
             [
@@ -566,7 +569,12 @@ mod tests {
         std::fs::write(&other, b"").unwrap();
         let link = |name: &str| root.join(name);
         make_link(&link("plain.lnk"), &exe, "", None);
-        make_link(&link("old.lnk"), &exe, "", Some("Rwroutegenie.Routgenie.old"));
+        make_link(
+            &link("old.lnk"),
+            &exe,
+            "",
+            Some("Rwroutegenie.Routgenie.old"),
+        );
         make_link(&link("background.lnk"), &exe, "--background", None);
         make_link(&link("folder.lnk"), &exe, r#""C:\Work""#, None);
         make_link(&link("current.lnk"), &exe, "", Some(INSTALLED));
@@ -625,19 +633,31 @@ mod tests {
     #[test]
     fn the_installed_copy_has_the_installers_id() {
         assert_eq!(
-            for_exe(Path::new(r"C:\Program Files\Routgenie Explorer\routgenie.exe"), true),
+            for_exe(
+                Path::new(r"C:\Program Files\Routgenie Explorer\routgenie.exe"),
+                true
+            ),
             "Rwroutegenie.Routgenie"
         );
     }
 
     #[test]
     fn another_copy_has_an_id_of_its_own_from_its_path() {
-        let portable = for_exe(Path::new(r"D:\Tools\Routgenie Explorer\routgenie.exe"), false);
-        assert!(portable.starts_with("Rwroutegenie.Routgenie."), "{portable}");
+        let portable = for_exe(
+            Path::new(r"D:\Tools\Routgenie Explorer\routgenie.exe"),
+            false,
+        );
+        assert!(
+            portable.starts_with("Rwroutegenie.Routgenie."),
+            "{portable}"
+        );
         assert_ne!(portable, INSTALLED);
         assert_eq!(
             portable,
-            for_exe(Path::new(r"d:\tools\ROUTGENIE EXPLORER\Routgenie.exe"), false),
+            for_exe(
+                Path::new(r"d:\tools\ROUTGENIE EXPLORER\Routgenie.exe"),
+                false
+            ),
             "the same exe however it is spelled"
         );
         assert_ne!(
@@ -664,11 +684,17 @@ mod tests {
     #[test]
     fn a_pin_starts_the_exe_alone() {
         let exe = Path::new(r"C:\Program Files\Routgenie Explorer\routgenie.exe");
-        assert_eq!(relaunch_command(exe), r#""C:\Program Files\Routgenie Explorer\routgenie.exe""#);
+        assert_eq!(
+            relaunch_command(exe),
+            r#""C:\Program Files\Routgenie Explorer\routgenie.exe""#
+        );
         assert!(
             !relaunch_command(exe).contains("--"),
             "never the resident process's flags"
         );
-        assert_eq!(icon_resource(exe), r"C:\Program Files\Routgenie Explorer\routgenie.exe,0");
+        assert_eq!(
+            icon_resource(exe),
+            r"C:\Program Files\Routgenie Explorer\routgenie.exe,0"
+        );
     }
 }

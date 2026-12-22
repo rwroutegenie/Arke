@@ -2081,7 +2081,10 @@ fn takeover_preview(takeover: Takeover, (width, height): (f32, f32)) -> gpui::Di
         .bg(c.frame);
     match takeover {
         Takeover::Off => base.child(glyph(Icon::Explorer)),
-        Takeover::Folders => base.child(glyph(Icon::Folder)).child(arrow).child(routgenie),
+        Takeover::Folders => base
+            .child(glyph(Icon::Folder))
+            .child(arrow)
+            .child(routgenie),
         Takeover::FoldersAndWinE => base
             .child(
                 div()

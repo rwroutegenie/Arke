@@ -22,8 +22,6 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use routgenie_video::host::{Event, OpenError, OpenRequest, Opened, Player};
-use routgenie_video::ring::{Color, Matrix, Writer};
 use gstreamer as gst;
 use gstreamer::prelude::*;
 use gstreamer_app as gst_app;
@@ -31,6 +29,8 @@ use gstreamer_pbutils as gst_pbutils;
 use gstreamer_video as gst_video;
 use gstreamer_video::prelude::*;
 use parking_lot::Mutex;
+use routgenie_video::host::{Event, OpenError, OpenRequest, Opened, Player};
+use routgenie_video::ring::{Color, Matrix, Writer};
 
 use crate::hardware;
 

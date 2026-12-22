@@ -14,8 +14,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime};
 
-use routgenie_core::frecency::{Frecency, FrecencySnapshot, Visit};
 use gpui::{App, AppContext, Context, Entity, Global, Task};
+use routgenie_core::frecency::{Frecency, FrecencySnapshot, Visit};
 use serde::{Deserialize, Serialize};
 
 use crate::settings::SettingsStore;

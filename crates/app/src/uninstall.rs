@@ -393,7 +393,12 @@ pub(crate) fn check_folder(folder: &Path) -> Result<(), Refused> {
         .is_some_and(|n| n.eq_ignore_ascii_case("Users"));
     let is_profile = std::env::var_os("USERPROFILE")
         .is_some_and(|p| routgenie_core::path::same(Path::new(&p), folder));
-    if !folder.is_absolute() || !named_routgenie || base_is_root || base_holds_profiles || is_profile {
+    if !folder.is_absolute()
+        || !named_routgenie
+        || base_is_root
+        || base_holds_profiles
+        || is_profile
+    {
         return Err(refuse());
     }
     Ok(())
@@ -781,7 +786,9 @@ pub(crate) fn start_from_app(keep_settings: bool) -> std::io::Result<()> {
     // the test binary as the uninstaller and quit the app under the test: it gets the error
     // instead, which the dialog shows.
     if cfg!(test) {
-        return Err(std::io::Error::other("tests never remove Routgenie Explorer"));
+        return Err(std::io::Error::other(
+            "tests never remove Routgenie Explorer",
+        ));
     }
     let exe = std::env::current_exe()?;
     if crate::update::installed_by_setup()
@@ -879,8 +886,12 @@ mod tests {
                 ),
                 Step::ForgetPasswords,
                 Step::ClearJumpList,
-                Step::DeleteData(PathBuf::from(r"C:\Users\me\AppData\Local\Routgenie Explorer")),
-                Step::DeleteSettings(PathBuf::from(r"C:\Users\me\AppData\Roaming\Routgenie Explorer")),
+                Step::DeleteData(PathBuf::from(
+                    r"C:\Users\me\AppData\Local\Routgenie Explorer"
+                )),
+                Step::DeleteSettings(PathBuf::from(
+                    r"C:\Users\me\AppData\Roaming\Routgenie Explorer"
+                )),
                 Step::DeleteExe(PathBuf::from(r"C:\Users\me\AppData\Tools\routgenie.exe")),
             ]
         );
@@ -891,7 +902,8 @@ mod tests {
     #[test]
     fn another_copy_keeps_what_is_shared() {
         let root = Path::new(r"C:\Users\me\AppData");
-        let other = PathBuf::from(r"C:\Users\me\AppData\Local\Programs\Routgenie Explorer\routgenie.exe");
+        let other =
+            PathBuf::from(r"C:\Users\me\AppData\Local\Programs\Routgenie Explorer\routgenie.exe");
         let mut m = machine(root);
         m.service = true;
         m.others = vec![other.clone()];
@@ -933,7 +945,11 @@ mod tests {
         m.setup = true;
         assert_eq!(
             plan(&m, false),
-            vec![Step::QuitRoutgenie, Step::KeepShared(other), Step::LeaveToSetup]
+            vec![
+                Step::QuitRoutgenie,
+                Step::KeepShared(other),
+                Step::LeaveToSetup
+            ]
         );
     }
 
@@ -976,7 +992,8 @@ mod tests {
     fn leaves_an_installed_copy_to_its_uninstaller() {
         let root = Path::new(r"C:\Users\me\AppData");
         let mut m = machine(root);
-        m.exe = PathBuf::from(r"C:\Users\me\AppData\Local\Programs\Routgenie Explorer\routgenie.exe");
+        m.exe =
+            PathBuf::from(r"C:\Users\me\AppData\Local\Programs\Routgenie Explorer\routgenie.exe");
         m.setup = true;
         let steps = plan(&m, false);
         assert_eq!(steps.last(), Some(&Step::LeaveToSetup));
@@ -986,7 +1003,9 @@ mod tests {
                 .any(|s| matches!(s, Step::DeleteShortcut(Shortcut::StartMenu, _))),
             "the installer's shortcut goes with its uninstaller"
         );
-        assert!(steps.contains(&Step::DeleteSettings(root.join("Roaming").join("Routgenie Explorer"))));
+        assert!(steps.contains(&Step::DeleteSettings(
+            root.join("Roaming").join("Routgenie Explorer")
+        )));
         assert!(
             steps
                 .iter()
@@ -1100,7 +1119,9 @@ mod tests {
         let exe = Path::new(r"C:\Program Files (x86)\My Tools & Co\routgenie.exe");
         assert!(check_exe(exe).is_ok());
         let command = delete_exe_command(exe);
-        assert!(command.contains(r#"del /f /q "C:\Program Files (x86)\My Tools & Co\routgenie.exe""#));
+        assert!(
+            command.contains(r#"del /f /q "C:\Program Files (x86)\My Tools & Co\routgenie.exe""#)
+        );
         assert!(command.contains(r#""C:\Program Files (x86)\My Tools & Co\routgenie.exe.old""#));
         assert!(command.contains("for /l %i in (1,1,60)"));
         assert!(check_exe(Path::new(r"C:\x\100%\routgenie.exe")).is_err());
@@ -1148,9 +1169,14 @@ mod tests {
             after_restore(Step::DeleteData(data.clone()), true),
             Step::DeleteData(data)
         );
-        assert!(label(&Step::KeepForRetry(settings.clone())).contains(r"Roaming\Routgenie Explorer"));
+        assert!(
+            label(&Step::KeepForRetry(settings.clone())).contains(r"Roaming\Routgenie Explorer")
+        );
         assert!(matches!(
-            run_step(&Step::KeepForRetry(settings), Path::new(r"C:\x\routgenie.exe")),
+            run_step(
+                &Step::KeepForRetry(settings),
+                Path::new(r"C:\x\routgenie.exe")
+            ),
             Outcome::Skipped(_)
         ));
     }

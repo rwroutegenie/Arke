@@ -32,13 +32,13 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use routgenie_core::filetype::FileKind;
-use routgenie_core::{DeltaOutcome, DirModel, DirService, Entry, IoEvent, NavKind, service};
 use gpui::{
     AnyElement, ClickEvent, Context, Div, ElementId, Entity, MouseDownEvent, Pixels, ScrollHandle,
     ScrollStrategy, SharedString, Stateful, UniformListScrollHandle, Window, div, point,
     prelude::*, px, svg, uniform_list,
 };
+use routgenie_core::filetype::FileKind;
+use routgenie_core::{DeltaOutcome, DirModel, DirService, Entry, IoEvent, NavKind, service};
 use rust_i18n::t;
 
 use super::drop_policy::Role;

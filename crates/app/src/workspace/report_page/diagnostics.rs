@@ -565,7 +565,10 @@ mod tests {
     #[test]
     fn the_exe_path_shows_its_place_and_hides_names() {
         assert_eq!(
-            exe_place(r"C:\Program Files\Routgenie Explorer\routgenie.exe", &roots()),
+            exe_place(
+                r"C:\Program Files\Routgenie Explorer\routgenie.exe",
+                &roots()
+            ),
             (
                 ExePlace::ProgramFiles,
                 r"%ProgramFiles%\Routgenie Explorer\routgenie.exe".to_owned()
@@ -607,7 +610,10 @@ mod tests {
             (ExePlace::Other, r"D:\***\***\***.exe".to_owned())
         );
         assert_eq!(
-            exe_place(r"C:\Users\alice\scoop\apps\routgenie\current\routgenie.exe", &roots()),
+            exe_place(
+                r"C:\Users\alice\scoop\apps\routgenie\current\routgenie.exe",
+                &roots()
+            ),
             (
                 ExePlace::Other,
                 r"C:\Users\***\scoop\apps\routgenie\current\routgenie.exe".to_owned()

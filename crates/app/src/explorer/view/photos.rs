@@ -17,13 +17,13 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
 
-use routgenie_core::Entry;
-use routgenie_core::filetype::{FileKind, file_kind, maybe_transport_stream};
 use gpui::{
     AnyElement, ClickEvent, Context, MouseButton, MouseDownEvent, ObjectFit, Pixels, RenderImage,
     SharedString, Window, anchored, deferred, div, img, linear_color_stop, linear_gradient, point,
     prelude::*, px, svg, uniform_list,
 };
+use routgenie_core::Entry;
+use routgenie_core::filetype::{FileKind, file_kind, maybe_transport_stream};
 use rust_i18n::t;
 
 use super::super::drop_policy::Role;
@@ -312,8 +312,8 @@ impl Explorer {
         leaving
             .into_iter()
             .map(|(entry, cell, t)| {
-                let px_size =
-                    thumbnails.then(|| routgenie_core::thumbs::source_size(cell.w.max(cell.h), scale));
+                let px_size = thumbnails
+                    .then(|| routgenie_core::thumbs::source_size(cell.w.max(cell.h), scale));
                 let image = allowed
                     .then(|| MediaKey::sized(&dir, &entry, px_size))
                     .flatten()
@@ -470,7 +470,8 @@ impl Explorer {
         };
         let key_of = |entry: &Entry, ix: usize| -> Option<MediaKey> {
             let cell = laid.wall.cells.get(ix)?;
-            let px = thumbnails.then(|| routgenie_core::thumbs::source_size(cell.w.max(cell.h), scale));
+            let px =
+                thumbnails.then(|| routgenie_core::thumbs::source_size(cell.w.max(cell.h), scale));
             let key = if allowed {
                 MediaKey::sized(&dir, entry, px)
             } else {

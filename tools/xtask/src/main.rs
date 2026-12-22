@@ -930,7 +930,10 @@ fn latest_names(version: &str) -> Vec<(String, String)> {
                 setup_name(version, *arch),
                 format!("routgenie{}-setup.exe", arch.suffix),
             ),
-            (exe_name(version, *arch), format!("routgenie{}.exe", arch.suffix)),
+            (
+                exe_name(version, *arch),
+                format!("routgenie{}.exe", arch.suffix),
+            ),
         ]
     });
     let linux = LINUX_ARCHES.iter().map(|arch| {
@@ -1059,7 +1062,9 @@ fn signing_key() -> Result<minisign::SecretKey> {
     let text = std::env::var("MINISIGN_SECRET_KEY")
         .ok()
         .filter(|t| !t.trim().is_empty())
-        .context("MINISIGN_SECRET_KEY must be set: Routgenie Explorer only installs signed updates")?;
+        .context(
+            "MINISIGN_SECRET_KEY must be set: Routgenie Explorer only installs signed updates",
+        )?;
     secret_key_from(&text)
 }
 
@@ -1233,7 +1238,12 @@ fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
     // Linux plays Quick Look's videos in a program of its own, which links GStreamer and goes
     // next to `routgenie` (crates/video-host).
     if linux {
-        command.args(["-p", "routgenie-video-host", "--bin", "routgenie-video-host"]);
+        command.args([
+            "-p",
+            "routgenie-video-host",
+            "--bin",
+            "routgenie-video-host",
+        ]);
     }
     for arch in &arches {
         command.args(["--target", arch.target]);
@@ -1259,7 +1269,10 @@ fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
         }
         let file_name = exe_name(&version, arch);
         let exe = dist.join(&file_name);
-        let built = target_dir.join(arch.target).join(profile).join("routgenie.exe");
+        let built = target_dir
+            .join(arch.target)
+            .join(profile)
+            .join("routgenie.exe");
         std::fs::copy(&built, &exe)
             .with_context(|| format!("copying {} to {}", built.display(), exe.display()))?;
         let (hash, len) = write_sha256(&exe)?;
@@ -1649,7 +1662,10 @@ mod tests {
         let args = |a: &[&str]| a.iter().map(ToString::to_string).collect::<Vec<_>>();
         let all = arches(&args(&["nightly"])).unwrap();
         let names: Vec<String> = all.iter().map(|a| exe_name("0.3.0-rc.1", *a)).collect();
-        assert_eq!(names, ["routgenie-0.3.0-rc.1.exe", "routgenie-0.3.0-rc.1-arm64.exe"]);
+        assert_eq!(
+            names,
+            ["routgenie-0.3.0-rc.1.exe", "routgenie-0.3.0-rc.1-arm64.exe"]
+        );
         let arm = arches(&args(&["stable", "--arch", "arm64"])).unwrap();
         let targets: Vec<&str> = arm.iter().map(|a| a.target).collect();
         assert_eq!(targets, ["aarch64-pc-windows-msvc"]);
@@ -1667,7 +1683,10 @@ mod tests {
                     "routgenie-0.12.0-setup.exe".to_owned(),
                     "routgenie-setup.exe".to_owned()
                 ),
-                ("routgenie-0.12.0.exe".to_owned(), "routgenie.exe".to_owned()),
+                (
+                    "routgenie-0.12.0.exe".to_owned(),
+                    "routgenie.exe".to_owned()
+                ),
                 (
                     "routgenie-0.12.0-arm64-setup.exe".to_owned(),
                     "routgenie-arm64-setup.exe".to_owned()
@@ -2108,7 +2127,11 @@ mod tests {
         let _ = std::fs::remove_file(&file);
         let err = signed.unwrap_err().to_string();
         assert!(err.contains("doesn't match"), "{err}");
-        assert!(!root().join("dist/routgenie-0.0.1-notes.md.minisig").exists());
+        assert!(
+            !root()
+                .join("dist/routgenie-0.0.1-notes.md.minisig")
+                .exists()
+        );
     }
 
     /// An unencrypted key saved as text and read back (the repository secret) signs what its

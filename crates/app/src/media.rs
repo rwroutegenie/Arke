@@ -48,6 +48,11 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, OnceLock};
 use std::time::{Duration, Instant, SystemTime};
 
+use gpui::{
+    App, AppContext, Context, DevicePixels, Entity, EntityId, Global, ImageId, RenderImage,
+    Subscription, SvgRenderer, SvgSize, Task, WindowId,
+};
+use parking_lot::Mutex;
 use routgenie_core::Entry;
 use routgenie_core::filetype::{
     FileKind, MAX_THUMBNAIL_SOURCE, can_audio_thumbnail, can_design_thumbnail,
@@ -62,11 +67,6 @@ use routgenie_core::thumbs::{
     PICTURE_HEAD, SOURCE_SIZES, Thumbnail, decode_thumbnail, exif_preview_unscaled,
     picture_thumbnail,
 };
-use gpui::{
-    App, AppContext, Context, DevicePixels, Entity, EntityId, Global, ImageId, RenderImage,
-    Subscription, SvgRenderer, SvgSize, Task, WindowId,
-};
-use parking_lot::Mutex;
 
 use crate::disk_turns::DiskTurns;
 use crate::explorer::Services;
@@ -321,7 +321,10 @@ const LINK_HOPS: usize = 8;
 
 /// Whether `entry` is a symbolic link to a file, which shows what it leads to (#1854).
 pub(crate) const fn is_file_link(entry: &Entry) -> bool {
-    matches!(entry.kind, routgenie_core::EntryKind::Link { is_dir: false })
+    matches!(
+        entry.kind,
+        routgenie_core::EntryKind::Link { is_dir: false }
+    )
 }
 
 /// The file the symbolic link at `link` leads to, if it may be read for its picture
@@ -397,12 +400,14 @@ fn read_shortcut_target(
         return None;
     }
     let entry = fs.stat(&path).ok()?;
-    (entry.kind == routgenie_core::EntryKind::File && entry.size > 0 && !entry.is_cloud_placeholder())
-        .then_some(ShortcutTarget {
-            path,
-            entry,
-            read: true,
-        })
+    (entry.kind == routgenie_core::EntryKind::File
+        && entry.size > 0
+        && !entry.is_cloud_placeholder())
+    .then_some(ShortcutTarget {
+        path,
+        entry,
+        read: true,
+    })
 }
 
 /// The network lane (#1606): what is read over the line for thumbnails goes through it, so a share
@@ -444,7 +449,8 @@ fn over_network_limit(ext: &str, size: u64) -> bool {
 /// Whether `entry` gets no thumbnail where thumbnails are read over the network: too big
 /// ([`over_network_limit`]). The photo wall shows its type's icon for it, not an empty tile.
 pub(crate) fn skips_network_thumbnail(entry: &Entry) -> bool {
-    entry.kind == routgenie_core::EntryKind::File && over_network_limit(entry.extension(), entry.size)
+    entry.kind == routgenie_core::EntryKind::File
+        && over_network_limit(entry.extension(), entry.size)
 }
 
 /// Whether making `key` reads a file (a thumbnail, a frame, a page, a program's own icon), which
@@ -692,7 +698,8 @@ impl MediaKey {
     pub(crate) fn unread(dir: &Path, entry: &Entry, thumbnails: bool) -> Option<Self> {
         if thumbnails
             && can_device_thumbnail(entry)
-            && routgenie_core::remote::RemoteUrl::from_path(dir).is_some_and(|url| url.scheme.is_mtp())
+            && routgenie_core::remote::RemoteUrl::from_path(dir)
+                .is_some_and(|url| url.scheme.is_mtp())
         {
             let path = dir.join(&*entry.name);
             if !has_no_preview(&path, entry) {

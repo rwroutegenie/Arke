@@ -6,12 +6,12 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
+use gpui::Context;
+use parking_lot::Mutex;
 use routgenie_core::archive::{
     self, ExtractOptions, ExtractProgress, ExtractSummary, archive_kind, folder_name_for,
 };
 use routgenie_core::archive_path::{ArchivePath, in_archive};
-use gpui::Context;
-use parking_lot::Mutex;
 use rust_i18n::t;
 
 use crate::explorer::extract_undo::{self, ExtractUndo};

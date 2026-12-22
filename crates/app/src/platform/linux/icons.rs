@@ -59,7 +59,8 @@ pub(crate) fn file_icon(path: &Path, px: u32) -> Option<Thumbnail> {
     let theme = Icons::system();
     if path.is_dir() {
         let home = routgenie_platform::paths::home();
-        let config = routgenie_platform::paths::roaming_root().unwrap_or_else(|| home.join(".config"));
+        let config =
+            routgenie_platform::paths::roaming_root().unwrap_or_else(|| home.join(".config"));
         let (_, icon) = theme.icon(&icons::folder_icon_names(path, &home, &config), px)?;
         return fitted(icon, px);
     }

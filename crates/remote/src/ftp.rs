@@ -23,8 +23,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
-use routgenie_core::{Entry, EntryKind};
 use parking_lot::Mutex;
+use routgenie_core::{Entry, EntryKind};
 
 use self::listing::{Item, Kind};
 use crate::error::{RemoteError, RemoteResult};

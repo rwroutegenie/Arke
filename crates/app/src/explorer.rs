@@ -11,13 +11,13 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use routgenie_core::{
-    DirModel, DirService, Entry, Fs, Gen, History, IoEvent, ListTiming, NavKind, NavPage,
-    SearchResults, SearchService, Selection, SortSpec, TypeAhead,
-};
 use gpui::{
     App, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyBinding, Pixels, ScrollStrategy,
     SharedString, Subscription, Task, UniformListScrollHandle, Window, actions, prelude::*, px,
+};
+use routgenie_core::{
+    DirModel, DirService, Entry, Fs, Gen, History, IoEvent, ListTiming, NavKind, NavPage,
+    SearchResults, SearchService, Selection, SortSpec, TypeAhead,
 };
 
 mod menu;
@@ -552,13 +552,15 @@ pub(crate) enum AppEvent {
     },
     CompressDone {
         job: u64,
-        result: Result<routgenie_core::archive::CompressSummary, routgenie_core::archive::ArchiveError>,
+        result:
+            Result<routgenie_core::archive::CompressSummary, routgenie_core::archive::ArchiveError>,
         name: String,
         dest: PathBuf,
     },
     ExtractDone {
         job: u64,
-        result: Result<routgenie_core::archive::ExtractSummary, routgenie_core::archive::ArchiveError>,
+        result:
+            Result<routgenie_core::archive::ExtractSummary, routgenie_core::archive::ArchiveError>,
         folder: Option<String>,
         undo: extract_undo::ExtractUndo,
     },
@@ -1182,7 +1184,8 @@ pub(crate) struct Explorer {
     pub(crate) pane: PaneInfo,
     /// Dual pane folder compare: how this pane's items differ from the other side's, by name.
     /// Dropped on navigation.
-    pub(crate) compare: Option<Arc<std::collections::HashMap<Arc<str>, routgenie_core::compare::Mark>>>,
+    pub(crate) compare:
+        Option<Arc<std::collections::HashMap<Arc<str>, routgenie_core::compare::Mark>>>,
     /// What the last presses and clicks on items left for the next one: a selection to narrow
     /// on release, a slow second click's rename, point to select's timer.
     press: Press,

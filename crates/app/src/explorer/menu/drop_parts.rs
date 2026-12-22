@@ -35,7 +35,10 @@ impl Explorer {
         };
         let on_disk = drop.virtual_files.is_none()
             && !drop.sources.is_empty()
-            && !drop.sources.iter().any(|p| routgenie_core::site::off_disk(p));
+            && !drop
+                .sources
+                .iter()
+                .any(|p| routgenie_core::site::off_disk(p));
         // Only out of Routgenie Explorer's process: the handlers are third-party code.
         if !on_disk
             || !matches!(dest_kind(&dest), DestKind::Local | DestKind::Unc)

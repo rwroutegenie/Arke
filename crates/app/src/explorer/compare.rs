@@ -7,8 +7,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use routgenie_core::compare::Mark;
 use gpui::{AnyElement, App, ClickEvent, Context, SharedString, Window, div, prelude::*, svg};
+use routgenie_core::compare::Mark;
 use rust_i18n::t;
 
 use super::toolbar::ToolbarStop as _;

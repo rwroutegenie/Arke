@@ -21,12 +21,12 @@
 use std::ops::Range;
 use std::sync::Arc;
 
-use routgenie_core::index_query::{self as iq, NameMatch};
-use routgenie_core::{SearchHit, SearchSort};
 use gpui::{
     AnyElement, ClickEvent, Context, MouseButton, MouseDownEvent, Pixels, ScrollStrategy,
     SharedString, Window, div, prelude::*, px, svg,
 };
+use routgenie_core::index_query::{self as iq, NameMatch};
+use routgenie_core::{SearchHit, SearchSort};
 use rust_i18n::t;
 
 use super::groups::Groups;

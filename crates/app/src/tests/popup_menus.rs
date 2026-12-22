@@ -212,7 +212,10 @@ fn a_window_of_its_own_flashing_by_leaves_the_menu_open(cx: &mut TestAppContext)
         crate::popup::set_test_in_front(first);
         cx.deactivate_window();
         crate::popup::set_test_in_front(InFront::This);
-        assert!(later(cx), "gone, though Routgenie Explorer is in front ({first:?})");
+        assert!(
+            later(cx),
+            "gone, though Routgenie Explorer is in front ({first:?})"
+        );
         cx.simulate_keystrokes("escape");
     }
 

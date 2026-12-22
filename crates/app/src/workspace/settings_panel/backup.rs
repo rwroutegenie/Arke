@@ -73,8 +73,9 @@ impl Workspace {
                     .into_owned(),
                     None => t!("backup.file_stem").into_owned(),
                 };
-                let name =
-                    routgenie_core::path::unique_file_name(&stem, "json", |n| folder.join(n).exists());
+                let name = routgenie_core::path::unique_file_name(&stem, "json", |n| {
+                    folder.join(n).exists()
+                });
                 let path = folder.join(name);
                 std::fs::write(&path, bytes).map_err(|source| BackupError::Write {
                     path: path.clone(),

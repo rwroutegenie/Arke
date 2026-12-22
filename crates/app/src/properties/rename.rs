@@ -3,11 +3,11 @@
 //! for lack of permission is offered as administrator (#586). What there is to ask is asked in
 //! this window, in a dialog with the list's words and keys.
 
-use routgenie_core::filetype::{FileKind, file_kind};
 use gpui::{
     AnyElement, ClickEvent, Context, MouseDownEvent, Window, anchored, deferred, point, prelude::*,
     px,
 };
+use routgenie_core::filetype::{FileKind, file_kind};
 use rust_i18n::t;
 
 use super::{Msg, Properties, is_drive_root};

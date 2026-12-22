@@ -1532,7 +1532,8 @@ mod tests {
     )]
     fn folder_listing_speed() {
         const ROUNDS: usize = 15;
-        let dir = PathBuf::from(std::env::var_os("ROUTGENIE_LIST_DIR").expect("ROUTGENIE_LIST_DIR"));
+        let dir =
+            PathBuf::from(std::env::var_os("ROUTGENIE_LIST_DIR").expect("ROUTGENIE_LIST_DIR"));
         assert_eq!(rows(&dir), std_rows(&dir));
         let median = |name: &str, list: &dyn Fn() -> Vec<Entry>| {
             let mut took: Vec<Duration> = (0..ROUNDS)
@@ -1932,7 +1933,8 @@ mod tests {
     /// the folder was opened with (#645).
     #[test]
     fn a_folder_past_260_characters_is_watched() {
-        let base = std::env::temp_dir().join(format!("routgenie-winfs-long-{}", std::process::id()));
+        let base =
+            std::env::temp_dir().join(format!("routgenie-winfs-long-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let dir = base.join("a".repeat(200)).join("b".repeat(100));
         assert!(dir.as_os_str().len() > 260);

@@ -268,7 +268,8 @@ fn queries_find_the_same_on_a_generated_index() {
     let pool: usize = distinct.iter().map(|n| entry_bytes(n)).sum();
     assert_eq!(built.name_bytes(), pool);
 
-    let dir = std::env::temp_dir().join(format!("routgenie-index-generated-{}", std::process::id()));
+    let dir =
+        std::env::temp_dir().join(format!("routgenie-index-generated-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("index.bin");
     let mut bytes = Vec::new();

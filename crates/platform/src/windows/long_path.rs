@@ -295,7 +295,9 @@ mod tests {
         create(&empty, false).unwrap();
         assert_eq!(fs::metadata(verbatim(&empty)).unwrap().len(), 0);
         assert!(create(&empty, false).is_err(), "never replaced");
-        let too_long = deep.deep.join("d".repeat(routgenie_core::path::NAME_MAX + 1));
+        let too_long = deep
+            .deep
+            .join("d".repeat(routgenie_core::path::NAME_MAX + 1));
         assert!(create(&too_long, true).is_err());
         assert!(fs::symlink_metadata(verbatim(&too_long)).is_err());
     }

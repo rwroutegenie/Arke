@@ -18,9 +18,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use gpui::{App, BorrowAppContext as _, Global};
 use routgenie_core::folder_handler::Registry;
 use routgenie_core::folder_handler::machine::{self, Machine};
-use gpui::{App, BorrowAppContext as _, Global};
 
 /// `routgenie.exe --register-elevated "<exe>"`: registers the class machine-wide for `<exe>`.
 pub(crate) const REGISTER_ARG: &str = "--register-elevated";
@@ -307,8 +307,8 @@ pub(crate) fn run_cli(args: &[String]) -> Option<std::process::ExitCode> {
 #[cfg(test)]
 pub(super) mod tests {
     use super::*;
-    use routgenie_core::folder_handler::MemoryRegistry;
     use parking_lot::Mutex;
+    use routgenie_core::folder_handler::MemoryRegistry;
     use std::sync::atomic::{AtomicBool, Ordering};
 
     const EXE: &str = r"D:\APP\Tool\Routgenie Explorer\routgenie.exe";
@@ -344,7 +344,10 @@ pub(super) mod tests {
                 &["routgenie.exe", REGISTER_ARG, EXE, EXE][..],
                 Refused::Arguments,
             ),
-            (&["routgenie.exe", "--register", EXE][..], Refused::Arguments),
+            (
+                &["routgenie.exe", "--register", EXE][..],
+                Refused::Arguments,
+            ),
             (
                 &["routgenie.exe", REGISTER_ARG, other_program][..],
                 Refused::NotThisExe,
@@ -357,8 +360,14 @@ pub(super) mod tests {
                 &["routgenie.exe", REGISTER_ARG, "routgenie.exe"][..],
                 Refused::NotAnExe,
             ),
-            (&["routgenie.exe", REGISTER_ARG, script][..], Refused::NotAnExe),
-            (&["routgenie.exe", REGISTER_ARG, injected][..], Refused::NotAnExe),
+            (
+                &["routgenie.exe", REGISTER_ARG, script][..],
+                Refused::NotAnExe,
+            ),
+            (
+                &["routgenie.exe", REGISTER_ARG, injected][..],
+                Refused::NotAnExe,
+            ),
             (&["routgenie.exe", REGISTER_ARG, ""][..], Refused::NotAnExe),
         ] {
             assert_eq!(parse(list), Err(why), "{list:?}");
@@ -463,8 +472,11 @@ pub(super) mod tests {
         let fake = FakeMachine::new(true);
         let class = r"Software\Classes\CLSID\{8F3B6C21-4E7A-4D2B-9C5E-A1D04F7E3340}";
         let app_id = r"Software\Classes\AppID\{8F3B6C21-4E7A-4D2B-9C5E-A1D04F7E3340}";
-        fake.reg
-            .put(class, "AppID", routgenie_core::folder_handler::ROUTGENIE_CLSID);
+        fake.reg.put(
+            class,
+            "AppID",
+            routgenie_core::folder_handler::ROUTGENIE_CLSID,
+        );
         fake.reg.put(app_id, "RunAs", machine::RUN_AS);
         for exe in [EXE, r"C:\Program Files\Routgenie Explorer\routgenie.exe"] {
             fake.reg.put(SERVER, "", &format!("\"{exe}\""));

@@ -4,8 +4,8 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use routgenie_core::NavKind;
 use gpui::{App, Context, Entity, Focusable, KeyDownEvent, Window};
+use routgenie_core::NavKind;
 
 use super::{CloseTab, NewTab, NewWindow, NextTab, PrevTab, ReopenClosedTab, Tab, Workspace, home};
 use crate::explorer::Explorer;
@@ -626,7 +626,10 @@ impl Workspace {
                 {
                     return None;
                 }
-                tab.view().read(cx).display_path().map(routgenie_core::path::key)
+                tab.view()
+                    .read(cx)
+                    .display_path()
+                    .map(routgenie_core::path::key)
             })
             .collect();
         let stays = |ix: usize, tab: &Tab| tab.pinned || ix == self.active;

@@ -4,10 +4,10 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use gpui::{Context, Window};
 use routgenie_core::archive_path::in_archive;
 use routgenie_core::path::{shown, shown_text};
 use routgenie_core::site::{Site, off_disk, site_of};
-use gpui::{Context, Window};
 use rust_i18n::t;
 
 use super::archive::is_archive;

@@ -24,8 +24,8 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use routgenie_core::Entry;
 use gpui::{Bounds, Context, Pixels, ScrollStrategy, SharedString, Size, Window, px};
+use routgenie_core::Entry;
 
 use super::groups::ListOf;
 use super::{Explorer, Step, ViewList, ViewMode};

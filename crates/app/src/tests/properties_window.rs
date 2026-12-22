@@ -1,8 +1,8 @@
 //! GPUI tests for the Properties window (`properties.rs`): what it shows for one item, several
 //! items, folders and drives, and that every change applies at once and reports failures.
 
-use routgenie_core::format::format_size;
 use gpui::Modifiers;
+use routgenie_core::format::format_size;
 
 use super::screen::Screen;
 use super::*;

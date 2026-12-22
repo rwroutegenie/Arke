@@ -545,7 +545,10 @@ mod tests {
             socket_dir_for(Some("/run/user/1000".into()), tmp, 1000),
             Path::new("/run/user/1000/routgenie")
         );
-        assert_eq!(socket_dir_for(None, tmp, 1000), Path::new("/tmp/routgenie-1000"));
+        assert_eq!(
+            socket_dir_for(None, tmp, 1000),
+            Path::new("/tmp/routgenie-1000")
+        );
         // A relative value counts as unset.
         assert_eq!(
             socket_dir_for(Some("run/user".into()), tmp, 7),

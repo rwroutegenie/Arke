@@ -83,9 +83,10 @@ pub(crate) fn open(services: Services, folder: PathBuf, cx: &mut App) {
 }
 
 fn window_title(folder: &std::path::Path) -> String {
-    let name = folder
-        .file_name()
-        .map_or_else(|| folder.to_string_lossy().into_owned(), |n| n.to_string_lossy().into_owned());
+    let name = folder.file_name().map_or_else(
+        || folder.to_string_lossy().into_owned(),
+        |n| n.to_string_lossy().into_owned(),
+    );
     format!("{name} - {}", t!("tree.title"))
 }
 
@@ -119,7 +120,12 @@ impl Focusable for SizeTree {
 }
 
 impl SizeTree {
-    fn new(services: Services, folder: PathBuf, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    fn new(
+        services: Services,
+        folder: PathBuf,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         crate::workspace::apply_theme(window, cx);
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
@@ -283,7 +289,9 @@ impl SizeTree {
 
     /// Shows the selected item in the folder it is in, in the explorer's window used last.
     fn show_in_explorer(&mut self, cx: &mut Context<Self>) {
-        let Some(path) = self.selected_path() else { return };
+        let Some(path) = self.selected_path() else {
+            return;
+        };
         let (folder, select) = match (path.parent(), path.file_name()) {
             (Some(parent), Some(name)) => (
                 parent.to_path_buf(),
@@ -310,11 +318,17 @@ impl SizeTree {
     }
 
     fn reveal(&mut self, cx: &mut Context<Self>) {
-        let Some(path) = self.selected_path() else { return };
+        let Some(path) = self.selected_path() else {
+            return;
+        };
         let shell = Arc::clone(&self.services.shell);
         let (tx, rx) = flume::bounded::<Result<(), String>>(1);
         spawn_thread("tree-size-reveal", move || {
-            let _ = tx.send(shell.reveal_in_explorer(&path, true).map_err(|e| e.to_string()));
+            let _ = tx.send(
+                shell
+                    .reveal_in_explorer(&path, true)
+                    .map_err(|e| e.to_string()),
+            );
         });
         cx.spawn(async move |this, cx| {
             if let Ok(Err(e)) = rx.recv_async().await {
@@ -327,7 +341,10 @@ impl SizeTree {
         .detach();
     }
 
-    #[expect(clippy::too_many_lines, reason = "one row: bar, name and three columns")]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one row: bar, name and three columns"
+    )]
     fn render_rows(&mut self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let Some(tree) = self.tree.clone() else {
             return Vec::new();
@@ -465,9 +482,7 @@ impl SizeTree {
     }
 
     fn header() -> AnyElement {
-        let cell = |w: f32, label: String| {
-            div().w(px(w)).flex_none().text_right().child(label)
-        };
+        let cell = |w: f32, label: String| div().w(px(w)).flex_none().text_right().child(label);
         div()
             .flex_none()
             .h(px(ROW_H))
@@ -477,10 +492,22 @@ impl SizeTree {
             .text_color(theme::text_muted())
             .border_b_1()
             .border_color(theme::line())
-            .child(div().flex_1().pl(px(8.)).child(t!("tree.col_name").to_string()))
+            .child(
+                div()
+                    .flex_1()
+                    .pl(px(8.))
+                    .child(t!("tree.col_name").to_string()),
+            )
             .child(cell(96., t!("tree.col_size").to_string()))
             .child(cell(76., t!("tree.col_percent").to_string()))
-            .child(div().w(px(88.)).flex_none().pr(theme::s_12()).text_right().child(t!("tree.col_files").to_string()))
+            .child(
+                div()
+                    .w(px(88.))
+                    .flex_none()
+                    .pr(theme::s_12())
+                    .text_right()
+                    .child(t!("tree.col_files").to_string()),
+            )
             .into_any_element()
     }
 
@@ -528,12 +555,24 @@ impl SizeTree {
                     .min_w_0()
                     .truncate()
                     .text_size(theme::fs_12())
-                    .text_color(if self.error.is_some() { theme::danger() } else { theme::text_muted() })
+                    .text_color(if self.error.is_some() {
+                        theme::danger()
+                    } else {
+                        theme::text_muted()
+                    })
                     .child(self.error.clone().unwrap_or(status)),
             )
             .when(have, |d| {
-                d.child(button("tree-show", t!("tree.show_here").to_string(), Self::show_in_explorer))
-                    .child(button("tree-reveal", t!("tree.reveal").to_string(), Self::reveal))
+                d.child(button(
+                    "tree-show",
+                    t!("tree.show_here").to_string(),
+                    Self::show_in_explorer,
+                ))
+                .child(button(
+                    "tree-reveal",
+                    t!("tree.reveal").to_string(),
+                    Self::reveal,
+                ))
             })
             .child(if self.scanning {
                 button("tree-stop", t!("tree.stop").to_string(), |this, cx| {

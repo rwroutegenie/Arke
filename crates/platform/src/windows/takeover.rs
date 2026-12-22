@@ -60,8 +60,8 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 
-use routgenie_core::takeover::{self, Bypass, OnDisk, ShellAttrs, Target};
 use parking_lot::Mutex;
+use routgenie_core::takeover::{self, Bypass, OnDisk, ShellAttrs, Target};
 use windows::Wdk::System::Threading::{
     NtQueryInformationProcess, ProcessBasicInformation, ProcessCommandLineInformation,
 };
@@ -536,9 +536,13 @@ fn used_before_text(found: Option<(Option<u32>, Option<u32>)>, exe: Option<&str>
         Some((theirs, ours)) if !leaves_to_explorer(theirs, ours) => {
             "program in use before not above Routgenie Explorer's level".to_owned()
         }
-        Some((Some(_), Some(_))) => format!("program in use before{named} above Routgenie Explorer's level"),
+        Some((Some(_), Some(_))) => {
+            format!("program in use before{named} above Routgenie Explorer's level")
+        }
         Some(_) => {
-            format!("program in use before{named} of a level Routgenie Explorer can't read, counted as above")
+            format!(
+                "program in use before{named} of a level Routgenie Explorer can't read, counted as above"
+            )
         }
     }
 }
@@ -1015,7 +1019,9 @@ impl Watch {
         if let Target::Folder(folder) = &target
             && BYPASS.lock().take(folder, Instant::now())
         {
-            log::info!("takeover: Routgenie Explorer asked for this window, leaving {parsing} to Explorer");
+            log::info!(
+                "takeover: Routgenie Explorer asked for this window, leaving {parsing} to Explorer"
+            );
             return None;
         }
         if let Target::Folder(folder) = &target
@@ -1449,11 +1455,15 @@ impl Early {
             return None;
         }
         if leaves_to_explorer(integrity_level(*process.0), self.ours) {
-            log::info!("takeover: early: launcher above Routgenie Explorer's integrity level, leaving it");
+            log::info!(
+                "takeover: early: launcher above Routgenie Explorer's integrity level, leaving it"
+            );
             return None;
         }
         let Some(launched) = takeover::launch_target(&launch, on_disk) else {
-            log::debug!("takeover: early: leaving explorer.exe {args} (not a folder Routgenie Explorer takes)");
+            log::debug!(
+                "takeover: early: leaving explorer.exe {args} (not a folder Routgenie Explorer takes)"
+            );
             return None;
         };
         let target = &launched.target;
@@ -1464,7 +1474,9 @@ impl Early {
         }
         // Before the parent check, so Routgenie Explorer's own launcher uses the mark up.
         if self.given_back.take(target) {
-            log::info!("takeover: early: Routgenie Explorer gave {target:?} back to File Explorer, leaving it");
+            log::info!(
+                "takeover: early: Routgenie Explorer gave {target:?} back to File Explorer, leaving it"
+            );
             return None;
         }
         // "Show in File Explorer": Routgenie Explorer started it.
@@ -1610,7 +1622,9 @@ fn early_busy() -> bool {
 /// (`reveal_in_explorer` notes it for the watcher). A Recycle Bin window goes to the watcher, which
 /// asks Routgenie Explorer once more and shows the window if that fails too.
 fn reopen_in_explorer(target: &Target, select: &[String]) {
-    log::info!("takeover: early: Routgenie Explorer could not open {target:?}, opening it in File Explorer");
+    log::info!(
+        "takeover: early: Routgenie Explorer could not open {target:?}, opening it in File Explorer"
+    );
     let (path, select) = match target {
         Target::Folder(folder) => match select.first() {
             Some(name) => (folder.join(name), true),
@@ -2259,7 +2273,10 @@ mod tests {
         assert!(early.pending.is_empty());
         assert!(!early.given_back.take(&opened));
         assert!(!early.given_back.take(&silent));
-        assert!(early.given_back.take(&gone), "Routgenie Explorer dropped it: given back");
+        assert!(
+            early.given_back.take(&gone),
+            "Routgenie Explorer dropped it: given back"
+        );
     }
 
     /// #285: a network folder nobody looked at that Routgenie Explorer doesn't answer in time goes back to File
@@ -2282,7 +2299,10 @@ mod tests {
         assert!(early.pending.is_empty());
         assert!(early.given_back.take(&network), "given back");
         assert!(!early.given_back.take(&local), "only dropped");
-        assert!(network_reply.is_disconnected(), "Routgenie Explorer sees nobody waits");
+        assert!(
+            network_reply.is_disconnected(),
+            "Routgenie Explorer sees nobody waits"
+        );
         assert!(local_reply.is_disconnected());
     }
 

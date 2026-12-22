@@ -7,11 +7,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use parking_lot::{Condvar, Mutex};
 use routgenie_core::archive::ExtractProgress;
 use routgenie_core::archive_path::ArchivePath;
 use routgenie_core::archive_service::{Archives, Job, TakeError};
 use routgenie_remote::{RemoteError, Remotes, TransferSink};
-use parking_lot::{Condvar, Mutex};
 
 use super::unpack::as_remote;
 use super::{StageGuard, stage_dir};

@@ -155,6 +155,8 @@ pub(super) enum SidebarAction {
     HidePlace(PathBuf),
     /// Remove from the sidebar Network section.
     ForgetShare(PathBuf),
+    /// Change a network location's address, sign-in and description.
+    EditNetwork(PathBuf),
     /// Remove a saved SFTP/WebDAV location (and its saved password).
     ForgetRemote(PathBuf),
     /// Take back the plain-http sign-in allowed for a WebDAV location (#252).

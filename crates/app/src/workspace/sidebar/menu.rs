@@ -109,7 +109,7 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         A::FormatDrive(_) => Icon::Drive,
         A::DiskCleanup(_) | A::EmptyRecycleBin => Icon::Trash,
         A::DisconnectDrive(_) => Icon::Power,
-        A::MapDrive => Icon::NetDrive,
+        A::MapDrive | A::EditNetwork(_) => Icon::NetDrive,
         A::RequireSecure(_) => Icon::Globe,
         A::ForgetShare(_)
         | A::ForgetRemote(_)
@@ -182,7 +182,9 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         A::RestoreAllRecycled => "restore_all",
         A::MoveToList(_) => "move_list",
         A::MoveToTiles(_) => "move_tiles",
+        A::RenamePlace(_) if label == t!("sidebar.edit_description") => "edit_desc",
         A::RenamePlace(_) | A::RenameFavorite(_) => "rename",
+        A::EditNetwork(_) => "edit_network",
         A::DisconnectDrive(_) => "disconnect",
         A::EjectDrive(_) => "eject",
         A::FormatDrive(_) => "format",
@@ -296,6 +298,7 @@ const fn menu_group(action: &SidebarAction) -> u8 {
         | A::FormatDrive(_)
         | A::DiskCleanup(_)
         | A::ToggleSearchNetwork(_)
+        | A::EditNetwork(_)
         | A::ForgetShare(_)
         | A::ForgetRemote(_)
         | A::RequireSecure(_)
@@ -623,8 +626,15 @@ impl Workspace {
                 SidebarAction::RenameFavorite(place.clone()),
             ));
         } else if top && place_default_name(settings, places, path).is_some() {
+            // A network location has a description, not a name.
+            let network = settings.net_places.iter().any(|p| p == path)
+                || settings.remote_places.iter().any(|p| p.url == path);
             items.push(row(
-                t!("menu.rename"),
+                if network {
+                    t!("sidebar.edit_description")
+                } else {
+                    t!("menu.rename")
+                },
                 SidebarAction::RenamePlace(place.clone()),
             ));
         }
@@ -679,6 +689,12 @@ impl Workspace {
                         t!("sidebar.search_network")
                     },
                     SidebarAction::ToggleSearchNetwork(place.clone()),
+                ));
+            }
+            if net_place || settings.remote_places.iter().any(|p| p.url == path) {
+                items.push(row(
+                    t!("sidebar.edit_network"),
+                    SidebarAction::EditNetwork(place.clone()),
                 ));
             }
             if net_place {

@@ -258,6 +258,10 @@ impl Workspace {
             .map(|slot| slot.dialog.clone())
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one arm for each way the dialog ends"
+    )]
     fn on_net_dialog(
         &mut self,
         _: &Entity<NetDialog>,
@@ -279,9 +283,37 @@ impl Workspace {
                 );
             }
             NetDialogEvent::UseSystemDialog => self.system_drive_dialog(true, window, cx),
-            NetDialogEvent::Connected { not_remembered } => {
+            NetDialogEvent::Connected {
+                not_remembered,
+                named,
+                description,
+                replaces,
+            } => {
+                SettingsStore::global(cx).update(cx, |s, cx| {
+                    s.update(
+                        |st| {
+                            // Edited to another share: the old one goes.
+                            if let Some(old) = replaces
+                                && !routgenie_core::path::same(old, named)
+                            {
+                                st.forget_share(old);
+                            }
+                            st.unforget_share(named);
+                            if let Some(text) = description {
+                                st.rename_place(named, text, "");
+                            }
+                        },
+                        cx,
+                    );
+                });
                 // Reload the sidebar drives and reopen the path in the tab that asked to log in.
                 self.reload_all_places(cx);
+                // Edited: open it, which lists it in the sidebar's Network.
+                if replaces.is_some() && slot.after.is_none() {
+                    self.active_view().update(cx, |v, cx| {
+                        v.navigate(named.clone(), routgenie_core::NavKind::New, cx);
+                    });
+                }
                 let view = slot
                     .after
                     .as_ref()
@@ -301,7 +333,12 @@ impl Workspace {
                     });
                 }
             }
-            NetDialogEvent::RemoteConnected { place, save } => {
+            NetDialogEvent::RemoteConnected {
+                place,
+                save,
+                description,
+                replaces,
+            } => {
                 let url = place.url.clone();
                 if *save {
                     let place = place.clone();
@@ -321,6 +358,18 @@ impl Workspace {
                             },
                             cx,
                         );
+                    });
+                }
+                // Edited to another address: the old location goes, after the new one is saved
+                // (the saved password stays for a server they share).
+                if let Some(old) = replaces
+                    && *old != place.url
+                {
+                    self.forget_remote(old, cx);
+                }
+                if let Some(text) = description {
+                    SettingsStore::global(cx).update(cx, |s, cx| {
+                        s.update(|st| st.rename_place(&place.url, text, ""), cx);
                     });
                 }
                 // Reopen where sign-in was asked for (that folder, not just the server), or open

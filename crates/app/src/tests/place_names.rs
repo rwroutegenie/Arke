@@ -123,7 +123,14 @@ fn row_menu_drawn(cx: &mut VisualTestContext, row: &str) -> Vec<String> {
 /// Picks "Rename" in the menu of the sidebar row named `row`.
 fn rename_from_menu(cx: &mut VisualTestContext, row: &str) {
     open_menu(cx, &format!("sidebar {row}"));
-    side_menus::pick(cx, &t!("menu.rename"));
+    // A network place has a description to edit where a drive has a name.
+    let edit = t!("sidebar.edit_description").into_owned();
+    let label = if side_menus::labels(cx).is_some_and(|labels| labels.contains(&edit)) {
+        edit
+    } else {
+        t!("menu.rename").into_owned()
+    };
+    side_menus::pick(cx, &label);
 }
 
 /// Opens This PC's drive `C:` with its chevron, so its folders have rows.
@@ -937,9 +944,10 @@ fn network_menus_keep_the_folder_order(cx: &mut TestAppContext) {
             "open",
             "-",
             "sidebar.add_favorite",
-            "menu.rename",
+            "sidebar.edit_description",
             "-",
             "sidebar.search_network",
+            "sidebar.edit_network",
             "sidebar.forget_share",
             "-",
             "menu.open_terminal",

@@ -62,15 +62,36 @@ pub(crate) enum NetDialogKind {
         url: PathBuf,
         key_file: Option<PathBuf>,
     },
+    /// Change a network location that is already there: its address and sign-in, and its
+    /// description. Connecting again replaces it.
+    Edit {
+        place: PathBuf,
+        letters: Vec<char>,
+        description: String,
+        key_file: Option<PathBuf>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum NetDialogEvent {
     /// Connected. `not_remembered`: "Remember my credentials" was ticked and Windows refused to
     /// save them (its error code).
-    Connected { not_remembered: Option<u32> },
+    Connected {
+        not_remembered: Option<u32>,
+        /// What the share is called in the sidebar (its drive, or the share itself).
+        named: PathBuf,
+        /// The description typed; `None` where the dialog has no such field.
+        description: Option<String>,
+        /// The location this one replaces (editing).
+        replaces: Option<PathBuf>,
+    },
     /// Connected to an SFTP, WebDAV or FTP server; `save` adds it to the sidebar.
-    RemoteConnected { place: RemotePlace, save: bool },
+    RemoteConnected {
+        place: RemotePlace,
+        save: bool,
+        description: Option<String>,
+        replaces: Option<PathBuf>,
+    },
     /// Canceled or closed
     Closed,
     /// Use the Windows "Map network drive" dialog instead
@@ -152,6 +173,7 @@ pub(crate) struct NetDialog {
     port: Entity<TextInput>,
     path: Entity<TextInput>,
     key_file: Entity<TextInput>,
+    description: Entity<TextInput>,
     user: Entity<TextInput>,
     password: Entity<TextInput>,
     protocol: Protocol,
@@ -176,6 +198,10 @@ pub(crate) struct NetDialog {
 impl EventEmitter<NetDialogEvent> for NetDialog {}
 
 impl NetDialog {
+    #[expect(
+        clippy::too_many_lines,
+        reason = "the inputs, and what each kind of dialog starts with in them"
+    )]
     pub(crate) fn new(
         kind: NetDialogKind,
         shell: Arc<dyn Shell>,
@@ -198,13 +224,24 @@ impl NetDialog {
         let port = cx.new(|cx| TextInput::new("22", cx).key_stop());
         let path = cx.new(|cx| TextInput::new("/", cx).key_stop());
         let key_file = cx.new(|cx| TextInput::new(r"C:\Users\me\.ssh\id_ed25519", cx).key_stop());
+        let description =
+            cx.new(|cx| TextInput::new(t!("net.description_hint").to_string(), cx).key_stop());
         let user = cx.new(|cx| TextInput::new(t!("net.user_hint").to_string(), cx).key_stop());
         let password = cx.new(|cx| {
             let mut input = TextInput::new("", cx).key_stop();
             input.set_masked(true, cx);
             input
         });
-        let inputs = [&folder, &host, &port, &path, &key_file, &user, &password]
+        let inputs = [
+            &folder,
+            &host,
+            &port,
+            &path,
+            &key_file,
+            &description,
+            &user,
+            &password,
+        ]
             .into_iter()
             .map(|input| cx.subscribe_in(input, window, Self::on_input))
             .collect();
@@ -215,6 +252,7 @@ impl NetDialog {
                 .last()
                 .copied()
                 .filter(|_| !cfg!(target_os = "macos")),
+            // Editing keeps it a network location unless a letter is picked again.
             _ => None,
         };
         let mut protocol = Protocol::Smb;
@@ -240,11 +278,50 @@ impl NetDialog {
                 });
             }
         }
+        if let NetDialogKind::Edit {
+            place,
+            description: text,
+            key_file: key,
+            ..
+        } = &kind
+        {
+            description.update(cx, |i, cx| i.set_text(text.clone(), cx));
+            if let Some(url) = RemoteUrl::from_path(place) {
+                protocol = match url.scheme {
+                    Scheme::Sftp => Protocol::Sftp,
+                    Scheme::Ftp => Protocol::Ftp,
+                    _ => Protocol::WebDav,
+                };
+                if url.scheme.is_unencrypted() {
+                    // Plain http or FTP: the whole address, so the scheme stays.
+                    host.update(cx, |i, cx| i.set_text(place.to_string_lossy().into_owned(), cx));
+                } else {
+                    host.update(cx, |i, cx| i.set_text(url.host.clone(), cx));
+                    port.update(cx, |i, cx| i.set_text(url.port.to_string(), cx));
+                    path.update(cx, |i, cx| i.set_text(url.path.clone(), cx));
+                    if let Some(name) = &url.user {
+                        user.update(cx, |i, cx| i.set_text(name.clone(), cx));
+                    }
+                }
+                if let Some(key) = key {
+                    use_key = true;
+                    key_file.update(cx, |i, cx| {
+                        i.set_text(key.to_string_lossy().into_owned(), cx);
+                    });
+                }
+            } else {
+                folder.update(cx, |i, cx| i.set_text(place.to_string_lossy().into_owned(), cx));
+            }
+        }
         // Ready to type right away: sign-in focuses the user name (or the password when the user
         // is known), mapping focuses the folder.
         let first = match &kind {
             NetDialogKind::Login { .. } => user.focus_handle(cx),
             NetDialogKind::Map { .. } => folder.focus_handle(cx),
+            NetDialogKind::Edit { place, .. } if RemoteUrl::from_path(place).is_some() => {
+                host.focus_handle(cx)
+            }
+            NetDialogKind::Edit { .. } => folder.focus_handle(cx),
             NetDialogKind::RemoteLogin { .. } if user.read(cx).text().is_empty() => {
                 user.focus_handle(cx)
             }
@@ -267,6 +344,7 @@ impl NetDialog {
             port,
             path,
             key_file,
+            description,
             user,
             password,
             protocol,
@@ -322,6 +400,28 @@ impl NetDialog {
         self.password.update(cx, |input, cx| input.set_text("", cx));
     }
 
+    /// Adding a location, or editing one: the form with the description and the connection type.
+    const fn adding(&self) -> bool {
+        matches!(
+            self.kind,
+            NetDialogKind::Map { .. } | NetDialogKind::Edit { .. }
+        )
+    }
+
+    /// The location being edited.
+    const fn editing(&self) -> Option<&PathBuf> {
+        match &self.kind {
+            NetDialogKind::Edit { place, .. } => Some(place),
+            _ => None,
+        }
+    }
+
+    /// What was typed as the description; `None` where there is no such field.
+    fn description_text(&self, cx: &App) -> Option<String> {
+        self.adding()
+            .then(|| self.description.read(cx).committed_text().trim().to_owned())
+    }
+
     const fn is_remote(&self) -> bool {
         matches!(self.kind, NetDialogKind::RemoteLogin { .. })
             || matches!(
@@ -361,7 +461,9 @@ impl NetDialog {
     fn target(&self, cx: &App) -> Option<PathBuf> {
         match &self.kind {
             NetDialogKind::Login { share } => Some(share.clone()),
-            NetDialogKind::Map { .. } | NetDialogKind::RemoteLogin { .. } => {
+            NetDialogKind::Map { .. }
+            | NetDialogKind::Edit { .. }
+            | NetDialogKind::RemoteLogin { .. } => {
                 let text = self.folder.read(cx).committed_text();
                 let text = text.trim().trim_matches('"').trim();
                 // A Mac writes smb://server/share (or //server/share); a Windows PC \\server\share.
@@ -467,6 +569,12 @@ impl NetDialog {
             cx.notify();
             return;
         }
+        let description = self.description_text(cx);
+        let replaces = self.editing().cloned();
+        // A share with a drive letter is listed under the letter.
+        let named = self
+            .letter
+            .map_or_else(|| share.clone(), |l| PathBuf::from(format!("{l}:\\")));
         let request = NetConnect {
             share,
             drive: self.letter,
@@ -479,7 +587,7 @@ impl NetDialog {
         cx.notify();
         // No letter: the share is kept as a network location, which Windows lists under
         // Network by its name, and signs in to with the credentials it keeps (#1291).
-        let locate = matches!(self.kind, NetDialogKind::Map { .. })
+        let locate = self.adding()
             && self.letter.is_none()
             && !cfg!(target_os = "macos");
         let shell = Arc::clone(&self.shell);
@@ -507,7 +615,12 @@ impl NetDialog {
                 match result {
                     // Connected either way; when Windows wouldn't keep the credentials the window
                     // that receives this says so after it has closed the dialog.
-                    Ok(not_remembered) => cx.emit(NetDialogEvent::Connected { not_remembered }),
+                    Ok(not_remembered) => cx.emit(NetDialogEvent::Connected {
+                        not_remembered,
+                        named,
+                        description,
+                        replaces,
+                    }),
                     Err(why) => {
                         this.error = Some(
                             if why.is_empty() {
@@ -601,7 +714,9 @@ impl NetDialog {
             remotes.set_key_file(&target, key);
             let _ = tx.send(remotes.sign_in(&target, secret, remember));
         });
-        let save = matches!(self.kind, NetDialogKind::Map { .. });
+        let save = self.adding();
+        let description = self.description_text(cx);
+        let replaces = self.editing().cloned();
         cx.spawn(async move |this, cx| {
             let result = rx
                 .recv_async()
@@ -640,6 +755,8 @@ impl NetDialog {
                                 other: serde_json::Map::new(),
                             },
                             save,
+                            description,
+                            replaces,
                         });
                     }
                     Err(RemoteError::HostKeyUnknown(key)) => {
@@ -840,6 +957,22 @@ fn warning_body(id: &'static str, text: String) -> gpui::Stateful<gpui::Div> {
 }
 
 impl NetDialog {
+    fn add_title(&self) -> String {
+        if self.editing().is_some() {
+            t!("net.edit_title").into_owned()
+        } else {
+            t!("net.add_title").into_owned()
+        }
+    }
+
+    fn add_ok(&self) -> String {
+        if self.editing().is_some() {
+            t!("net.reconnect").into_owned()
+        } else {
+            t!("net.map_ok").into_owned()
+        }
+    }
+
     /// Title, intro line and OK button text.
     fn texts(&self) -> (String, String, String) {
         match &self.kind {
@@ -857,19 +990,19 @@ impl NetDialog {
                     t!("net.login_ok").into_owned(),
                 )
             }
-            NetDialogKind::Map { .. } if self.is_remote() => (
-                t!("net.add_title").into_owned(),
+            NetDialogKind::Map { .. } | NetDialogKind::Edit { .. } if self.is_remote() => (
+                self.add_title(),
                 match self.protocol {
                     Protocol::Sftp => t!("net.sftp_intro").into_owned(),
                     Protocol::Ftp => t!("net.ftp_intro").into_owned(),
                     _ => t!("net.dav_intro").into_owned(),
                 },
-                t!("net.map_ok").into_owned(),
+                self.add_ok(),
             ),
-            NetDialogKind::Map { .. } => (
-                t!("net.add_title").into_owned(),
+            NetDialogKind::Map { .. } | NetDialogKind::Edit { .. } => (
+                self.add_title(),
                 t!("net.map_intro").into_owned(),
-                t!("net.map_ok").into_owned(),
+                self.add_ok(),
             ),
         }
     }
@@ -916,7 +1049,7 @@ impl NetDialog {
     /// #1291), then the free letters.
     fn letter_options(&self) -> Vec<Option<char>> {
         let letters: &[char] = match &self.kind {
-            NetDialogKind::Map { letters } => letters,
+            NetDialogKind::Map { letters } | NetDialogKind::Edit { letters, .. } => letters,
             _ => &[],
         };
         std::iter::once(None)
@@ -1148,7 +1281,7 @@ impl NetDialog {
     }
 
     fn render_smb_fields(&self, window: &Window, cx: &mut Context<Self>) -> gpui::Div {
-        let is_map = matches!(self.kind, NetDialogKind::Map { .. });
+        let is_map = self.adding();
         div()
             .flex()
             .flex_col()
@@ -1430,7 +1563,8 @@ impl Render for NetDialog {
         };
         self.sync_letter_list(window, cx);
         let (title, intro, ok) = self.texts();
-        let is_map = matches!(self.kind, NetDialogKind::Map { .. });
+        let is_map = self.adding();
+        let system_link = matches!(self.kind, NetDialogKind::Map { .. });
         let remote = self.is_remote();
         let (ok, ok_danger) = match &self.pending_key {
             Some(p) if p.changed => (t!("net.key_replace").into_owned(), true),
@@ -1458,7 +1592,7 @@ impl Render for NetDialog {
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.submit(cx))),
         )
         .danger(ok_danger)
-        .when(is_map && !remote && !cfg!(target_os = "macos"), |d| {
+        .when(system_link && !remote && !cfg!(target_os = "macos"), |d| {
             d.child(
                 Link::new("net-system-dialog", t!("net.use_system").into_owned())
                     .key_stop()
@@ -1485,6 +1619,12 @@ impl Render for NetDialog {
             .child(div().text_color(theme::text_muted()).child(intro))
             .when(!remote, |d| d.child(self.render_smb_fields(window, cx)))
             .when(remote, |d| d.child(self.render_remote_fields(window, cx)))
+            .when(is_map, |d| {
+                d.child(labeled(
+                    t!("net.description").into_owned(),
+                    field(&self.description, window, cx),
+                ))
+            })
             .when(crate::a11y::active(), |d| {
                 d.child(crate::a11y::end_label_scope())
             })

@@ -62,9 +62,41 @@ impl Workspace {
             .update(cx, |e, cx| e.open_file_elsewhere(path, cx));
     }
 
+    /// Opens the dialog to change a network location: its address, sign-in and description.
+    fn edit_network_place(&mut self, place: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        let settings = &SettingsStore::global(cx).read(cx).settings;
+        let description = settings.place_name(&place).unwrap_or_default().to_owned();
+        let key_file = settings
+            .remote_places
+            .iter()
+            .find(|p| p.url == place)
+            .and_then(|p| p.key_file.clone());
+        let used: Vec<char> = self
+            .active_view()
+            .read(cx)
+            .places
+            .iter()
+            .filter(|p| matches!(p.kind, PlaceKind::Drive { .. }))
+            .filter_map(|p| p.path.to_string_lossy().chars().next())
+            .map(|c| c.to_ascii_uppercase())
+            .collect();
+        let letters = ('D'..='Z').filter(|c| !used.contains(c)).collect();
+        self.open_net_dialog(
+            crate::net_dialog::NetDialogKind::Edit {
+                place,
+                letters,
+                description,
+                key_file,
+            },
+            None,
+            window,
+            cx,
+        );
+    }
+
     /// Removes a saved remote location, and its saved password unless another saved location
     /// uses the same account.
-    fn forget_remote(&self, url: &Path, cx: &mut Context<Self>) {
+    pub(in crate::workspace) fn forget_remote(&self, url: &Path, cx: &mut Context<Self>) {
         SettingsStore::global(cx).update(cx, |s, cx| {
             s.update(|st| st.forget_remote_place(url), cx);
         });
@@ -333,6 +365,7 @@ impl Workspace {
                     cx,
                 );
             }
+            SidebarAction::EditNetwork(place) => self.edit_network_place(place, window, cx),
             SidebarAction::DisconnectDrive(drive) => self.disconnect_drive(drive, cx),
             SidebarAction::EjectDrive(drive) => self.eject_drive(drive, cx),
             SidebarAction::ToggleSearchNetwork(path) => {

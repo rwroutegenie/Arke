@@ -981,7 +981,7 @@ impl Workspace {
                 split = split.child(record);
                 for (ix, (kid, weight)) in kids.iter().enumerate() {
                     if ix > 0 {
-                        split = split.child(self.tree_gutter(&here, ix - 1, stacked, gap, cx));
+                        split = split.child(Self::tree_gutter(&here, ix - 1, stacked, gap, cx));
                     }
                     let mut child_path = here.clone();
                     child_path.push(u8::try_from(ix).unwrap_or(u8::MAX));
@@ -1001,7 +1001,6 @@ impl Workspace {
 
     /// The divider after child `at` of the split at `path`.
     fn tree_gutter(
-        &self,
         path: &[u8],
         at: usize,
         stacked: bool,

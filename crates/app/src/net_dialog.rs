@@ -295,7 +295,7 @@ impl NetDialog {
                 if url.scheme.is_unencrypted() {
                     // Plain http or FTP: the whole address, so the scheme stays.
                     host.update(cx, |i, cx| {
-                        i.set_text(place.to_string_lossy().into_owned(), cx)
+                        i.set_text(place.to_string_lossy().into_owned(), cx);
                     });
                 } else {
                     host.update(cx, |i, cx| i.set_text(url.host.clone(), cx));
@@ -313,7 +313,7 @@ impl NetDialog {
                 }
             } else {
                 folder.update(cx, |i, cx| {
-                    i.set_text(place.to_string_lossy().into_owned(), cx)
+                    i.set_text(place.to_string_lossy().into_owned(), cx);
                 });
             }
         }

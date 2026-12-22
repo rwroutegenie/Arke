@@ -1583,6 +1583,14 @@ const SHARED_STATE: &[(&str, &str)] = &[
         "workspace/tabghost.rs SHOWN",
         "a tab drag; GPUI refreshes the window on every move of a drag",
     ),
+    (
+        "workspace/panes.rs SPLIT_BOUNDS",
+        "where the splits were drawn, read while a divider is dragged; never drawn",
+    ),
+    (
+        "workspace/panes.rs GUTTER",
+        "the divider being dragged; set on its press, which notifies the window",
+    ),
 ];
 
 /// Every static in the app's code outside tests that can change at run time (interior

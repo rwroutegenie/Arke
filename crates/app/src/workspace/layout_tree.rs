@@ -13,7 +13,7 @@ pub(super) enum Node<K = EntityId> {
         /// The children are one above the other, not side by side.
         stacked: bool,
         /// Each child with its weight: the share of the room is its part of the sum.
-        kids: Vec<(Node<K>, f32)>,
+        kids: Vec<(Self, f32)>,
     },
 }
 

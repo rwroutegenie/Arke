@@ -713,6 +713,7 @@ fn open_with_lists_the_types_apps_when_it_opens(cx: &mut TestAppContext) {
         "Photos".to_owned(),
         "—".to_owned(),
         t!("menu.choose_another_app").into_owned(),
+        t!("menu.change_default_app").into_owned(),
     ];
     wait_until(cx, &view, "the type's apps", |v| {
         v.context_menu

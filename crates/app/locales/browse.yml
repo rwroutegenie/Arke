@@ -984,21 +984,21 @@ filter.type_app:
   pl: Aplikacje
   uk: Застосунки
 filter.size_over:
-  en: "Over %%{size}"
-  zh-TW: "大於 %%{size}"
-  zh-CN: "大于 %%{size}"
-  de: Über %%{size}
-  es: Más de %%{size}
-  pt-BR: Acima de %%{size}
-  ja: "%%{size} 以上"
-  ru: "Более %%{size}"
-  fr: "Plus de %%{size}"
-  ko: "%%{size} 이상"
-  th: "มากกว่า %%{size}"
-  vi: Lớn hơn %%{size}
-  it: Oltre %%{size}
-  pl: Ponad %%{size}
-  uk: Понад %%{size}
+  en: "Over %{size}"
+  zh-TW: "大於 %{size}"
+  zh-CN: "大于 %{size}"
+  de: Über %{size}
+  es: Más de %{size}
+  pt-BR: Acima de %{size}
+  ja: "%{size} 以上"
+  ru: "Более %{size}"
+  fr: "Plus de %{size}"
+  ko: "%{size} 이상"
+  th: "มากกว่า %{size}"
+  vi: Lớn hơn %{size}
+  it: Oltre %{size}
+  pl: Ponad %{size}
+  uk: Понад %{size}
 filter.size_empty:
   en: Empty
   zh-TW: 空白
@@ -1616,7 +1616,7 @@ sel.left_out_one:
   pl: " (bez 1 folderu)"
   uk: " (крім 1 папки)"
 sel.left_out_other:
-  en: " (not counting %%{count} folders)"
+  en: " (not counting %{count} folders)"
   zh-TW: （不含 %{count} 個資料夾）
   zh-CN: （不含 %{count} 个文件夹）
   de: " (ohne %{count} Ordner)"
@@ -1984,7 +1984,7 @@ info.unreadable_one:
   pl: Nie można odczytać 1 folderu
   uk: Не вдалося прочитати 1 папку
 info.unreadable_other:
-  en: "%%{count} folders couldn't be read"
+  en: "%{count} folders couldn't be read"
   zh-TW: "%{count} 個資料夾無法讀取"
   zh-CN: "%{count} 个文件夹无法读取"
   de: "%{count} Ordner konnten nicht gelesen werden"
@@ -2560,37 +2560,37 @@ info.hidden_short:
   pl: "Ukryte: %{count}"
   uk: "Приховано: %{count}"
 info.size_files:
-  en: "%%{size} in files"
-  zh-TW: "檔案共 %%{size}"
-  zh-CN: "文件共 %%{size}"
-  de: "%%{size} in Dateien"
-  es: "%%{size} en archivos"
-  pt-BR: "%%{size} em arquivos"
-  ja: "ファイル %%{size}"
-  ru: "В файлах: %%{size}"
-  fr: "%%{size} dans les fichiers"
-  ko: "파일 %%{size}"
-  th: "%%{size} ในไฟล์"
-  vi: "%%{size} trong các tệp"
-  it: "%%{size} nei file"
-  pl: "%%{size} w plikach"
-  uk: "У файлах: %%{size}"
+  en: "%{size} in files"
+  zh-TW: "檔案共 %{size}"
+  zh-CN: "文件共 %{size}"
+  de: "%{size} in Dateien"
+  es: "%{size} en archivos"
+  pt-BR: "%{size} em arquivos"
+  ja: "ファイル %{size}"
+  ru: "В файлах: %{size}"
+  fr: "%{size} dans les fichiers"
+  ko: "파일 %{size}"
+  th: "%{size} ในไฟล์"
+  vi: "%{size} trong các tệp"
+  it: "%{size} nei file"
+  pl: "%{size} w plikach"
+  uk: "У файлах: %{size}"
 info.size_total:
-  en: "%%{size} with subfolders"
-  zh-TW: "含子資料夾共 %%{size}"
-  zh-CN: "含子文件夹共 %%{size}"
-  de: "%%{size} mit Unterordnern"
-  es: "%%{size} con subcarpetas"
-  pt-BR: "%%{size} com subpastas"
-  ja: "サブフォルダーを含め %%{size}"
-  ru: "С вложенными папками: %%{size}"
-  fr: "%%{size} avec les sous-dossiers"
-  ko: "하위 폴더 포함 %%{size}"
-  th: "%%{size} รวมโฟลเดอร์ย่อย"
-  vi: "%%{size} gồm cả thư mục con"
-  it: "%%{size} con le sottocartelle"
-  pl: "%%{size} z podfolderami"
-  uk: "З вкладеними папками: %%{size}"
+  en: "%{size} with subfolders"
+  zh-TW: "含子資料夾共 %{size}"
+  zh-CN: "含子文件夹共 %{size}"
+  de: "%{size} mit Unterordnern"
+  es: "%{size} con subcarpetas"
+  pt-BR: "%{size} com subpastas"
+  ja: "サブフォルダーを含め %{size}"
+  ru: "С вложенными папками: %{size}"
+  fr: "%{size} avec les sous-dossiers"
+  ko: "하위 폴더 포함 %{size}"
+  th: "%{size} รวมโฟลเดอร์ย่อย"
+  vi: "%{size} gồm cả thư mục con"
+  it: "%{size} con le sottocartelle"
+  pl: "%{size} z podfolderami"
+  uk: "З вкладеними папками: %{size}"
 info.size_show:
   en: Show the folder's size
   zh-TW: 顯示資料夾大小
@@ -3364,21 +3364,21 @@ preview.encoding_legacy:
   pl: Domyślne systemowe (ANSI)
   uk: Системна (ANSI)
 preview.archive_summary:
-  en: "%%{files}, %{dirs} · %%{size} unpacked"
-  zh-TW: "%%{files}、%{dirs} · 解開後 %%{size}"
-  zh-CN: "%%{files}、%{dirs} · 解压后 %%{size}"
-  de: "%%{files}, %{dirs} · %%{size} entpackt"
-  es: "%%{files}, %{dirs} · %%{size} descomprimido"
-  pt-BR: "%%{files}, %{dirs} · %%{size} descompactados"
-  ja: "%%{files}、%{dirs} · 展開後 %%{size}"
-  ru: "%%{files}, %{dirs} · %%{size} в распакованном виде"
-  fr: "%%{files}, %{dirs} · %%{size} décompressés"
-  ko: "%%{files}, %{dirs} · 압축 해제 시 %%{size}"
-  th: "%%{files}, %{dirs} · %%{size} เมื่อแตกไฟล์"
-  vi: "%%{files}, %{dirs} · %%{size} khi giải nén"
-  it: "%%{files}, %{dirs} · %%{size} estratti"
-  pl: "%%{files}, %{dirs} · %%{size} po rozpakowaniu"
-  uk: "%%{files}, %{dirs} · розпаковано: %%{size}"
+  en: "%{files}, %{dirs} · %{size} unpacked"
+  zh-TW: "%{files}、%{dirs} · 解開後 %{size}"
+  zh-CN: "%{files}、%{dirs} · 解压后 %{size}"
+  de: "%{files}, %{dirs} · %{size} entpackt"
+  es: "%{files}, %{dirs} · %{size} descomprimido"
+  pt-BR: "%{files}, %{dirs} · %{size} descompactados"
+  ja: "%{files}、%{dirs} · 展開後 %{size}"
+  ru: "%{files}, %{dirs} · %{size} в распакованном виде"
+  fr: "%{files}, %{dirs} · %{size} décompressés"
+  ko: "%{files}, %{dirs} · 압축 해제 시 %{size}"
+  th: "%{files}, %{dirs} · %{size} เมื่อแตกไฟล์"
+  vi: "%{files}, %{dirs} · %{size} khi giải nén"
+  it: "%{files}, %{dirs} · %{size} estratti"
+  pl: "%{files}, %{dirs} · %{size} po rozpakowaniu"
+  uk: "%{files}, %{dirs} · розпаковано: %{size}"
 preview.archive_partial:
   en: " (first part only)"
   zh-TW: "（只讀取了開頭部分）"
@@ -3524,21 +3524,21 @@ preview.selected_other:
   pl: "Zaznaczone elementy: %{count}"
   uk: "Вибрано елементів: %{count}"
 preview.selected_parts:
-  en: "%%{files}, %{dirs}"
-  zh-TW: "%%{files}、%{dirs}"
-  zh-CN: "%%{files}、%{dirs}"
-  de: "%%{files}, %{dirs}"
-  es: "%%{files}, %{dirs}"
-  pt-BR: "%%{files}, %{dirs}"
-  ja: "%%{files}、%{dirs}"
-  ru: "%%{files}, %{dirs}"
-  fr: "%%{files}, %{dirs}"
-  ko: "%%{files}, %{dirs}"
-  th: "%%{files}, %{dirs}"
-  vi: "%%{files}, %{dirs}"
-  it: "%%{files}, %{dirs}"
-  pl: "%%{files}, %{dirs}"
-  uk: "%%{files}, %{dirs}"
+  en: "%{files}, %{dirs}"
+  zh-TW: "%{files}、%{dirs}"
+  zh-CN: "%{files}、%{dirs}"
+  de: "%{files}, %{dirs}"
+  es: "%{files}, %{dirs}"
+  pt-BR: "%{files}, %{dirs}"
+  ja: "%{files}、%{dirs}"
+  ru: "%{files}, %{dirs}"
+  fr: "%{files}, %{dirs}"
+  ko: "%{files}, %{dirs}"
+  th: "%{files}, %{dirs}"
+  vi: "%{files}, %{dirs}"
+  it: "%{files}, %{dirs}"
+  pl: "%{files}, %{dirs}"
+  uk: "%{files}, %{dirs}"
 preview.files_only_one:
   en: "1 file"
   zh-TW: "%{count} 個檔案"
@@ -3588,7 +3588,7 @@ preview.dirs_only_one:
   pl: 1 folder
   uk: 1 папка
 preview.dirs_only_other:
-  en: "%%{count} folders"
+  en: "%{count} folders"
   zh-TW: "%{count} 個資料夾"
   zh-CN: "%{count} 个文件夹"
   de: "%{count} Ordner"
@@ -3972,7 +3972,7 @@ props.n_folders_one:
   pl: "%{count} folder"
   uk: "%{count} папка"
 props.n_folders_other:
-  en: "%%{count} folders"
+  en: "%{count} folders"
   zh-TW: "%{count} 個資料夾"
   zh-CN: "%{count} 个文件夹"
   de: "%{count} Ordner"
@@ -3988,21 +3988,21 @@ props.n_folders_other:
   pl: "Foldery: %{count}"
   uk: "Папки: %{count}"
 props.contains:
-  en: "%%{files}, %{folders}"
-  zh-TW: "%%{files}、%{folders}"
-  zh-CN: "%%{files}、%{folders}"
-  de: "%%{files}, %{folders}"
-  es: "%%{files}, %{folders}"
-  pt-BR: "%%{files}, %{folders}"
-  ja: "%%{files}、%{folders}"
-  ru: "%%{files}, %{folders}"
-  fr: "%%{files}, %{folders}"
-  ko: "%%{files}, %{folders}"
-  th: "%%{files}, %{folders}"
-  vi: "%%{files}, %{folders}"
-  it: "%%{files}, %{folders}"
-  pl: "%%{files}, %{folders}"
-  uk: "%%{files}, %{folders}"
+  en: "%{files}, %{folders}"
+  zh-TW: "%{files}、%{folders}"
+  zh-CN: "%{files}、%{folders}"
+  de: "%{files}, %{folders}"
+  es: "%{files}, %{folders}"
+  pt-BR: "%{files}, %{folders}"
+  ja: "%{files}、%{folders}"
+  ru: "%{files}, %{folders}"
+  fr: "%{files}, %{folders}"
+  ko: "%{files}, %{folders}"
+  th: "%{files}, %{folders}"
+  vi: "%{files}, %{folders}"
+  it: "%{files}, %{folders}"
+  pl: "%{files}, %{folders}"
+  uk: "%{files}, %{folders}"
 props.contains_label:
   en: Contains
   zh-TW: 內含
@@ -4052,21 +4052,21 @@ props.unreadable_other:
   pl: "Elementy, których nie można odczytać: %{count}"
   uk: "Не вдалося прочитати елементів: %{count}"
 props.bytes:
-  en: "%%{size} (%{bytes} bytes)"
-  zh-TW: "%%{size}（%{bytes} 位元組）"
-  zh-CN: "%%{size}（%{bytes} 字节）"
-  de: "%%{size} (%{bytes} Bytes)"
-  es: "%%{size} (%{bytes} bytes)"
-  pt-BR: "%%{size} (%{bytes} bytes)"
-  ja: "%%{size} (%{bytes} バイト)"
-  ru: "%%{size} (%{bytes} байт)"
-  fr: "%%{size} (%{bytes} octets)"
-  ko: "%%{size} (%{bytes}바이트)"
-  th: "%%{size} (%{bytes} ไบต์)"
-  vi: "%%{size} (%{bytes} byte)"
-  it: "%%{size} (%{bytes} byte)"
-  pl: "%%{size} (%{bytes} bajtów)"
-  uk: "%%{size} (%{bytes} байт)"
+  en: "%{size} (%{bytes} bytes)"
+  zh-TW: "%{size}（%{bytes} 位元組）"
+  zh-CN: "%{size}（%{bytes} 字节）"
+  de: "%{size} (%{bytes} Bytes)"
+  es: "%{size} (%{bytes} bytes)"
+  pt-BR: "%{size} (%{bytes} bytes)"
+  ja: "%{size} (%{bytes} バイト)"
+  ru: "%{size} (%{bytes} байт)"
+  fr: "%{size} (%{bytes} octets)"
+  ko: "%{size} (%{bytes}바이트)"
+  th: "%{size} (%{bytes} ไบต์)"
+  vi: "%{size} (%{bytes} byte)"
+  it: "%{size} (%{bytes} byte)"
+  pl: "%{size} (%{bytes} bajtów)"
+  uk: "%{size} (%{bytes} байт)"
 props.bytes_only:
   en: "%{bytes} bytes"
   zh-TW: "%{bytes} 位元組"
@@ -4084,21 +4084,21 @@ props.bytes_only:
   pl: "%{bytes} bajtów"
   uk: "%{bytes} байт"
 props.at_least:
-  en: "%%{size}, at least"
-  zh-TW: "%%{size}，至少"
-  zh-CN: "%%{size}，至少"
-  de: Mindestens %%{size}
-  es: "%%{size}, como mínimo"
-  pt-BR: "%%{size}, no mínimo"
-  ja: "%%{size} 以上"
-  ru: "%%{size}, как минимум"
-  fr: "%%{size}, au moins"
-  ko: "%%{size} 이상"
-  th: "อย่างน้อย %%{size}"
-  vi: "%%{size}, tối thiểu"
-  it: almeno %%{size}
-  pl: "%%{size}, co najmniej"
-  uk: "%%{size}, щонайменше"
+  en: "%{size}, at least"
+  zh-TW: "%{size}，至少"
+  zh-CN: "%{size}，至少"
+  de: Mindestens %{size}
+  es: "%{size}, como mínimo"
+  pt-BR: "%{size}, no mínimo"
+  ja: "%{size} 以上"
+  ru: "%{size}, как минимум"
+  fr: "%{size}, au moins"
+  ko: "%{size} 이상"
+  th: "อย่างน้อย %{size}"
+  vi: "%{size}, tối thiểu"
+  it: almeno %{size}
+  pl: "%{size}, co najmniej"
+  uk: "%{size}, щонайменше"
 props.size_on_disk:
   en: Size on disk
   zh-TW: 磁碟大小

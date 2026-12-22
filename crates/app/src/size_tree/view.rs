@@ -232,11 +232,10 @@ impl SizeTree {
     }
 
     fn toggle(&mut self, id: u32) {
-        let folder = {
-            let tree = self.shared.tree.lock();
-            let n = &tree.nodes[id as usize];
-            n.dir && !n.children.is_empty()
-        };
+        let tree = self.shared.tree.lock();
+        let n = &tree.nodes[id as usize];
+        let folder = n.dir && !n.children.is_empty();
+        drop(tree);
         if folder && !self.expanded.remove(&id) {
             self.expanded.insert(id);
         }
@@ -263,9 +262,10 @@ impl SizeTree {
 
     fn open_selected(&mut self, cx: &mut Context<Self>) {
         let Some(id) = self.selected else { return };
+        let first = self.shared.tree.lock().sorted(id).first().copied();
         if !self.expanded.contains(&id) {
             self.toggle(id);
-        } else if let Some(first) = self.shared.tree.lock().sorted(id).first().copied() {
+        } else if let Some(first) = first {
             self.selected = Some(first);
         }
         if let Some(ix) = self.selected.and_then(|id| self.row_of(id)) {
@@ -289,9 +289,9 @@ impl SizeTree {
     }
 
     /// The path and kind of node `id`.
-    fn item(&self, id: u32) -> Option<(PathBuf, bool)> {
+    fn item(&self, id: u32) -> (PathBuf, bool) {
         let tree = self.shared.tree.lock();
-        Some((tree.path_of(id), tree.nodes[id as usize].dir))
+        (tree.path_of(id), tree.nodes[id as usize].dir)
     }
 
     fn explorer_window(cx: &App) -> Option<gpui::WindowHandle<crate::workspace::Workspace>> {
@@ -309,9 +309,7 @@ impl SizeTree {
 
     /// Shows node `id` in Routgenie Explorer: a folder is opened, a file is selected in its folder.
     fn show_in_explorer(&mut self, id: u32, enter: bool, cx: &mut Context<Self>) {
-        let Some((path, dir)) = self.item(id) else {
-            return;
-        };
+        let (path, dir) = self.item(id);
         let (folder, select) = match (enter && dir, path.parent(), path.file_name()) {
             (true, ..) | (false, None, _) | (false, _, None) => (path, Vec::new()),
             (false, Some(parent), Some(name)) => (
@@ -328,9 +326,7 @@ impl SizeTree {
     }
 
     fn reveal(&mut self, id: u32, cx: &mut Context<Self>) {
-        let Some((path, _)) = self.item(id) else {
-            return;
-        };
+        let (path, _) = self.item(id);
         let shell = Arc::clone(&self.services.shell);
         let (tx, rx) = flume::bounded::<Result<(), String>>(1);
         spawn_thread("tree-size-reveal", move || {
@@ -353,9 +349,7 @@ impl SizeTree {
 
     /// Opens a file with its program, a folder in Routgenie Explorer.
     fn open_item(&mut self, id: u32, cx: &mut Context<Self>) {
-        let Some((path, dir)) = self.item(id) else {
-            return;
-        };
+        let (path, dir) = self.item(id);
         if dir {
             self.show_in_explorer(id, true, cx);
             return;
@@ -369,17 +363,15 @@ impl SizeTree {
     }
 
     fn copy_path(&mut self, id: u32, cx: &mut Context<Self>) {
-        if let Some((path, _)) = self.item(id) {
-            cx.write_to_clipboard(ClipboardItem::new_string(
-                path.to_string_lossy().into_owned(),
-            ));
-        }
+        let (path, _) = self.item(id);
+        cx.write_to_clipboard(ClipboardItem::new_string(
+            path.to_string_lossy().into_owned(),
+        ));
     }
 
     fn properties(&mut self, id: u32, cx: &mut Context<Self>) {
-        if let Some(target) = self.item(id) {
-            crate::properties::open(self.services.clone(), vec![target], cx);
-        }
+        let target = self.item(id);
+        crate::properties::open(self.services.clone(), vec![target], cx);
     }
 
     /// Deletes the item the user said yes to, off the window's thread, then takes it out of the
@@ -388,9 +380,7 @@ impl SizeTree {
         let Some((id, recycle)) = self.confirm.take() else {
             return;
         };
-        let Some((path, _)) = self.item(id) else {
-            return;
-        };
+        let (path, _) = self.item(id);
         let shell = Arc::clone(&self.services.shell);
         let (tx, rx) = flume::bounded::<Result<(), String>>(1);
         spawn_thread("tree-size-delete", move || {
@@ -416,6 +406,7 @@ impl SizeTree {
                             let mut tree = this.shared.tree.lock();
                             let parent = tree.nodes[id as usize].parent;
                             tree.remove(id);
+                            drop(tree);
                             if this.selected == Some(id) {
                                 this.selected = Some(parent);
                             }

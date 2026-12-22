@@ -217,7 +217,10 @@ mod tests {
             .collect();
         assert_eq!(names, ["big", "top.bin", "small"]);
         let deep = tree.nodes.iter().position(|n| n.name == "a.bin").unwrap();
-        assert_eq!(tree.path_of(u32::try_from(deep).unwrap()), root.join("big/deep/a.bin"));
+        assert_eq!(
+            tree.path_of(u32::try_from(deep).unwrap()),
+            root.join("big/deep/a.bin")
+        );
     }
 
     #[test]

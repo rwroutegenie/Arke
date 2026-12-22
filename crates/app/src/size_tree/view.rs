@@ -317,7 +317,9 @@ impl SizeTree {
 
     /// Shows node `id` in Routgenie Explorer: a folder is opened, a file is selected in its folder.
     fn show_in_explorer(&mut self, id: u32, enter: bool, cx: &mut Context<Self>) {
-        let Some((path, dir)) = self.item(id) else { return };
+        let Some((path, dir)) = self.item(id) else {
+            return;
+        };
         let (folder, select) = match (enter && dir, path.parent(), path.file_name()) {
             (true, ..) | (false, None, _) | (false, _, None) => (path, Vec::new()),
             (false, Some(parent), Some(name)) => (
@@ -334,7 +336,9 @@ impl SizeTree {
     }
 
     fn reveal(&mut self, id: u32, cx: &mut Context<Self>) {
-        let Some((path, _)) = self.item(id) else { return };
+        let Some((path, _)) = self.item(id) else {
+            return;
+        };
         let shell = Arc::clone(&self.services.shell);
         let (tx, rx) = flume::bounded::<Result<(), String>>(1);
         spawn_thread("tree-size-reveal", move || {
@@ -357,7 +361,9 @@ impl SizeTree {
 
     /// Opens a file with its program, a folder in Routgenie Explorer.
     fn open_item(&mut self, id: u32, cx: &mut Context<Self>) {
-        let Some((path, dir)) = self.item(id) else { return };
+        let Some((path, dir)) = self.item(id) else {
+            return;
+        };
         if dir {
             self.show_in_explorer(id, true, cx);
             return;
@@ -390,7 +396,9 @@ impl SizeTree {
         let Some((id, recycle)) = self.confirm.take() else {
             return;
         };
-        let Some((path, _)) = self.item(id) else { return };
+        let Some((path, _)) = self.item(id) else {
+            return;
+        };
         let shell = Arc::clone(&self.services.shell);
         let (tx, rx) = flume::bounded::<Result<(), String>>(1);
         spawn_thread("tree-size-delete", move || {
@@ -398,10 +406,17 @@ impl SizeTree {
                 paths: vec![path],
                 recycle,
             };
-            let _ = tx.send(shell.file_op(&op, None).map(|_| ()).map_err(|e| e.to_string()));
+            let _ = tx.send(
+                shell
+                    .file_op(&op, None)
+                    .map(|_| ())
+                    .map_err(|e| e.to_string()),
+            );
         });
         cx.spawn(async move |this, cx| {
-            let Ok(result) = rx.recv_async().await else { return };
+            let Ok(result) = rx.recv_async().await else {
+                return;
+            };
             let _ = this.update(cx, |this, cx| {
                 match result {
                     Ok(()) => {
@@ -608,7 +623,9 @@ impl SizeTree {
     /// "Move to the trash?" / "Delete for good?" with Yes and Cancel, above the footer.
     fn confirm_strip(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (id, recycle) = self.confirm?;
-        let name = self.shared.tree.lock().ok()?.nodes[id as usize].name.clone();
+        let name = self.shared.tree.lock().ok()?.nodes[id as usize]
+            .name
+            .clone();
         let question = if recycle {
             t!("tree.confirm_trash", name = name)
         } else {
@@ -642,7 +659,13 @@ impl SizeTree {
                 .flex()
                 .items_center()
                 .gap(theme::s_8())
-                .child(div().flex_1().min_w_0().truncate().child(question.into_owned()))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .truncate()
+                        .child(question.into_owned()),
+                )
                 .child(button("tree-yes", t!("tree.yes").to_string(), true))
                 .child(button("tree-no", t!("tree.cancel").to_string(), false))
                 .into_any_element(),
@@ -654,15 +677,31 @@ impl SizeTree {
         let (id, at) = self.menu?;
         let root = id == 0;
         let mut rows: Vec<(String, Act, bool)> = vec![
-            (t!("tree.open").to_string(), |t, id, cx| t.open_item(id, cx), false),
+            (
+                t!("tree.open").to_string(),
+                |t, id, cx| t.open_item(id, cx),
+                false,
+            ),
             (
                 t!("tree.show_here").to_string(),
                 |t, id, cx| t.show_in_explorer(id, false, cx),
                 false,
             ),
-            (t!("tree.reveal").to_string(), |t, id, cx| t.reveal(id, cx), false),
-            (t!("tree.copy_path").to_string(), |t, id, cx| t.copy_path(id, cx), false),
-            (t!("menu.properties").to_string(), |t, id, cx| t.properties(id, cx), false),
+            (
+                t!("tree.reveal").to_string(),
+                |t, id, cx| t.reveal(id, cx),
+                false,
+            ),
+            (
+                t!("tree.copy_path").to_string(),
+                |t, id, cx| t.copy_path(id, cx),
+                false,
+            ),
+            (
+                t!("menu.properties").to_string(),
+                |t, id, cx| t.properties(id, cx),
+                false,
+            ),
         ];
         if !root {
             rows.push((
@@ -677,26 +716,38 @@ impl SizeTree {
             ));
         }
         let bounds = window.bounds().size;
-        let (w, h) = (240., 12. + 30. * f32::from(u8::try_from(rows.len()).unwrap_or(9)));
-        let x = f32::from(at.x).min(f32::from(bounds.width) - w - 8.).max(8.);
-        let y = f32::from(at.y).min(f32::from(bounds.height) - h - 8.).max(8.);
-        let items = rows.into_iter().enumerate().map(|(ix, (label, act, rule))| {
-            div()
-                .id(("tree-menu", ix))
-                .h(px(30.))
-                .px(theme::s_12())
-                .flex()
-                .items_center()
-                .rounded(theme::r_12())
-                .when(rule, |d| d.mt(px(4.)).border_t_1().border_color(theme::line()))
-                .hover(|s| s.bg(theme::selection()))
-                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                    this.menu = None;
-                    act(this, id, cx);
-                    cx.notify();
-                }))
-                .child(label)
-        });
+        let (w, h) = (
+            240.,
+            12. + 30. * f32::from(u8::try_from(rows.len()).unwrap_or(9)),
+        );
+        let x = f32::from(at.x)
+            .min(f32::from(bounds.width) - w - 8.)
+            .max(8.);
+        let y = f32::from(at.y)
+            .min(f32::from(bounds.height) - h - 8.)
+            .max(8.);
+        let items = rows
+            .into_iter()
+            .enumerate()
+            .map(|(ix, (label, act, rule))| {
+                div()
+                    .id(("tree-menu", ix))
+                    .h(px(30.))
+                    .px(theme::s_12())
+                    .flex()
+                    .items_center()
+                    .rounded(theme::r_12())
+                    .when(rule, |d| {
+                        d.mt(px(4.)).border_t_1().border_color(theme::line())
+                    })
+                    .hover(|s| s.bg(theme::selection()))
+                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        this.menu = None;
+                        act(this, id, cx);
+                        cx.notify();
+                    }))
+                    .child(label)
+            });
         Some(
             deferred(
                 div()
@@ -745,12 +796,7 @@ impl SizeTree {
     fn footer(&self, cx: &mut Context<Self>) -> AnyElement {
         let (files, bytes, unreadable) = self.totals;
         let mut status = if self.scanning {
-            t!(
-                "tree.scanning",
-                files = files,
-                size = format_size(bytes)
-            )
-            .into_owned()
+            t!("tree.scanning", files = files, size = format_size(bytes)).into_owned()
         } else {
             t!("tree.done", files = files, size = format_size(bytes)).into_owned()
         };

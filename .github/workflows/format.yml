@@ -1,0 +1,33 @@
+name: format
+
+# Runs `cargo fmt --all` and commits what it changed to main. Started by hand (Actions > format >
+# Run workflow), on the same kind of runner as the fmt check in ci.yml so both agree.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fmt:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: true
+      - name: cargo fmt
+        run: cargo fmt --all
+      - name: Commit and push what changed
+        shell: bash
+        run: |
+          set -eu
+          if git diff --quiet; then
+            echo "already formatted"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -a -m "Format the code with cargo fmt"
+          git push origin HEAD:main

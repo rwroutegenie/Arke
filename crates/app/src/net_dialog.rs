@@ -317,11 +317,10 @@ impl NetDialog {
         // is known), mapping focuses the folder.
         let first = match &kind {
             NetDialogKind::Login { .. } => user.focus_handle(cx),
-            NetDialogKind::Map { .. } => folder.focus_handle(cx),
             NetDialogKind::Edit { place, .. } if RemoteUrl::from_path(place).is_some() => {
                 host.focus_handle(cx)
             }
-            NetDialogKind::Edit { .. } => folder.focus_handle(cx),
+            NetDialogKind::Map { .. } | NetDialogKind::Edit { .. } => folder.focus_handle(cx),
             NetDialogKind::RemoteLogin { .. } if user.read(cx).text().is_empty() => {
                 user.focus_handle(cx)
             }

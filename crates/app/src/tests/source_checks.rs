@@ -2310,7 +2310,7 @@ const ASKS_FOR_A_SERVER: &[(&str, usize, &str)] = &[
     ),
     (
         "app/net_dialog.rs",
-        5,
+        7,
         "the dialog a server is added and signed in with",
     ),
     (

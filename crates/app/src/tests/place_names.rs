@@ -174,7 +174,12 @@ fn without_buttons(rows: &[String]) -> Vec<String> {
 fn a_local_drive_cannot_be_renamed(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
     let rename = t!("menu.rename").to_string();
-    let has = |cx: &mut VisualTestContext, row: &str| row_menu(cx, row).contains(&rename);
+    // A network place has a description to edit where a drive has a name.
+    let describe = t!("sidebar.edit_description").to_string();
+    let has = |cx: &mut VisualTestContext, row: &str| {
+        let menu = row_menu(cx, row);
+        menu.contains(&rename) || menu.contains(&describe)
+    };
     // Before any menu is open, which would take the click.
     open_drive_c(cx);
     assert!(has(cx, DRIVE_ROW), "mapped drive");

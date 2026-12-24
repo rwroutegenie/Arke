@@ -39,6 +39,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # xtask reads the commit's time for the version; in a container git refuses a checkout with
+      # another owner otherwise.
+      - name: Let git read the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Build environment
         uses: ./.github/actions/linux-build-env
       - uses: Swatinem/rust-cache@v2
@@ -71,6 +75,23 @@ jobs:
           path: out/
           if-no-files-found: error
           retention-days: 3
+      # The same files under the names the app's updater looks for (update.rs, asset_suffix).
+      - name: Files for the updater
+        shell: bash
+        run: |
+          set -eux
+          notes=$(ls dist-fast/routgenie-*.md | head -1)
+          v=${notes#dist-fast/routgenie-}; v=${v%.md}
+          mkdir updater
+          echo "$v" > updater/version.txt
+          cp "$notes" "updater/routgenie-$v-notes.md"
+          cp dist-fast/routgenie-"$v"-linux-*.tar.gz dist-fast/routgenie-"$v"-linux-*.tar.gz.sha256 updater/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: updater-${{ matrix.arch }}
+          path: updater/
+          if-no-files-found: error
+          retention-days: 3
 
   publish:
     needs: build
@@ -97,3 +118,48 @@ jobs:
             --title "$version (build ${GITHUB_SHA:0:7})" \
             --notes "The newest Linux build (x86_64 and ARM64): a tarball and .deb, .rpm and Arch packages, made automatically from commit ${GITHUB_SHA:0:8} on $(date -u +%Y-%m-%d)." \
             out/*
+
+  # The release the app updates itself from: v<version>, its files signed with the repository
+  # secret MINISIGN_SECRET_KEY, whose public half is in crates/app/src/update_sig.rs. Without the
+  # secret there is no such release.
+  update:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Is there a signing key?
+        id: key
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: |
+          if [ -n "$MINISIGN_SECRET_KEY" ]; then
+            echo "there=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::MINISIGN_SECRET_KEY is not set: no update published for the app"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.there == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: steps.key.outputs.there == 'true'
+        with:
+          pattern: updater-*
+          path: dist
+          merge-multiple: true
+      # Compiled before the key is there, so no build script sees it.
+      - name: Build the signing tool
+        if: steps.key.outputs.there == 'true'
+        run: cargo build --locked -p xtask
+      - name: Sign
+        if: steps.key.outputs.there == 'true'
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: target/debug/xtask sign "$(cat dist/version.txt)"
+      - name: Publish
+        if: steps.key.outputs.there == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash .github/scripts/publish-update.sh "$(cat dist/version.txt)"

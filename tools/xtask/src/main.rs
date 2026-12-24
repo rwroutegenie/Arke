@@ -34,6 +34,9 @@
 //!                                                 MINISIGN_SECRET_KEY (.minisig)
 //! cargo xtask sign-check                          check that MINISIGN_SECRET_KEY is the key whose
 //!                                                 public half Routgenie Explorer has, without releasing
+//! cargo xtask sign <version>                      sign dist/'s routgenie-<version>* files for the
+//!                                                 updater (a .minisig each, MINISIGN_SECRET_KEY);
+//!                                                 the package workflows upload them
 //! cargo xtask gpui-patches <export|apply|check> ...
 //!                                                 keep the GPUI changes in third_party as patch
 //!                                                 files against the crates.io packages
@@ -53,8 +56,10 @@
 //! "MSVC ARM64/ARM64EC build tools") and `rustup target add aarch64-pc-windows-msvc`.
 //!
 //! Versions: stable is the `Cargo.toml` version; RC is the version the pending changesets lead to
-//! plus `-rc.N`; nightly is that version plus `-nightly.YYYYMMDD`. So 0.2.0-nightly < 0.2.0-rc.1
-//! < 0.2.0, which is how the update check compares them.
+//! plus `-rc.N`; nightly is that version plus `-nightly.YYYYMMDD.HHMMSS`, the
+//! time (UTC) of the commit it is built from, so every platform's build of a commit has the same
+//! version and a later commit a newer one. So 0.2.0-nightly < 0.2.0-rc.1 < 0.2.0, which is how the
+//! update check compares them.
 
 #![expect(
     clippy::print_stdout,
@@ -333,12 +338,37 @@ fn next_version(changes: &[Change]) -> Result<(u64, u64, u64)> {
 
 /// Today's date (UTC) as YYYYMMDD.
 fn today() -> String {
-    let secs = std::time::SystemTime::now()
+    date_of(now())
+}
+
+/// Seconds since 1970 (UTC).
+fn now() -> i64 {
+    std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs());
-    let days = i64::try_from(secs / 86_400).unwrap_or(0);
-    let (y, m, d) = civil(days);
+        .ok()
+        .and_then(|d| i64::try_from(d.as_secs()).ok())
+        .unwrap_or(0)
+}
+
+/// The date (UTC) of `secs` since 1970 as YYYYMMDD.
+fn date_of(secs: i64) -> String {
+    let (y, m, d) = civil(secs.div_euclid(86_400));
     format!("{y:04}{m:02}{d:02}")
+}
+
+/// What follows `-nightly.` for a commit made `secs` after 1970: `YYYYMMDD.HHMMSS` (UTC), the time
+/// as a number, since SemVer allows no leading zeros (09:05:03 is 90503).
+fn nightly_number(secs: i64) -> String {
+    let time = secs.rem_euclid(86_400);
+    let clock = time / 3600 * 10_000 + time / 60 % 60 * 100 + time % 60;
+    format!("{}.{clock}", date_of(secs))
+}
+
+/// When the commit being built was made; now, outside a git checkout.
+fn commit_time() -> i64 {
+    git(&["log", "-1", "--format=%ct"])
+        .and_then(|t| t.parse().ok())
+        .unwrap_or_else(now)
 }
 
 fn civil(days: i64) -> (i64, i64, i64) {
@@ -518,7 +548,7 @@ fn release_version(channel: &str, args: &[String]) -> Result<String> {
         "nightly" => Ok(format!(
             "{}-nightly.{}",
             fmt_triple(next_version(&changes)?),
-            today()
+            nightly_number(commit_time())
         )),
         other => bail!("unknown channel: {other} (stable, rc, nightly)"),
     }
@@ -539,9 +569,25 @@ fn release_notes(channel: &str, version: &str) -> String {
     }
     let changes = changesets();
     if changes.is_empty() {
-        return "(No changes recorded for this build.)".into();
+        let subjects = git(&["log", "-30", "--no-merges", "--format=%s"]).unwrap_or_default();
+        return recent_commits(&subjects);
     }
     section(&changes, "en")
+}
+
+/// Notes for a build with no changesets: its newest commits (`subjects`, one a line), without
+/// those made by the workflows.
+fn recent_commits(subjects: &str) -> String {
+    let lines: Vec<String> = subjects
+        .lines()
+        .filter(|s| !s.contains("[skip ci]") && *s != "Format the code with cargo fmt")
+        .take(8)
+        .map(|s| format!("- {s}"))
+        .collect();
+    if lines.is_empty() {
+        return "(No changes recorded for this build.)".into();
+    }
+    format!("### Recent changes\n\n{}", lines.join("\n"))
 }
 
 /// Lists changes grouped by major, minor and patch, in `lang`.
@@ -1155,6 +1201,38 @@ fn cmd_sign_check() -> Result<()> {
     Ok(())
 }
 
+/// `cargo xtask sign <version>`: signs the files in dist/ the updater downloads for `version`
+/// (`routgenie-<version>…`, without their checksums).
+fn cmd_sign(args: &[String]) -> Result<()> {
+    let version = args.first().context("usage: cargo xtask sign <version>")?;
+    let key = signing_key()?;
+    let dist = root().join("dist");
+    let mut signed = 0;
+    for entry in std::fs::read_dir(&dist).with_context(|| format!("reading {}", dist.display()))? {
+        let file = entry?.path();
+        let name = file
+            .file_name()
+            .map_or_default(|n| n.to_string_lossy().into_owned());
+        if wants_signature(&name, version) {
+            sign(&file, &name, version, &key)?;
+            println!("signed {name}");
+            signed += 1;
+        }
+    }
+    ensure!(signed > 0, "nothing for {version} in {}", dist.display());
+    Ok(())
+}
+
+/// Whether `name` in dist/ is a file of `version` that gets a signature.
+fn wants_signature(name: &str, version: &str) -> bool {
+    name.strip_prefix("routgenie-")
+        .and_then(|rest| rest.strip_prefix(version))
+        .is_some_and(|rest| rest.starts_with(['-', '.']))
+        && ![".sha256", ".minisig"]
+            .iter()
+            .any(|ext| name.ends_with(ext))
+}
+
 /// Where Routgenie Explorer's update public keys are (`KEYS`).
 const UPDATE_KEYS_FILE: &str = "crates/app/src/update_sig.rs";
 
@@ -1623,9 +1701,10 @@ fn main() -> ExitCode {
         Some("build") => cmd_build(rest).map(|_| ()),
         Some("publish") => cmd_publish(rest),
         Some("sign-check") => cmd_sign_check(),
+        Some("sign") => cmd_sign(rest),
         Some("gpui-patches") => gpui_patches::run(&root(), rest),
         _ => Err(anyhow!(
-            "usage: cargo xtask <change|status|version|release-version|i18n|licenses|build|publish|sign-check|gpui-patches> ..."
+            "usage: cargo xtask <change|status|version|release-version|i18n|licenses|build|publish|sign-check|sign|gpui-patches> ..."
         )),
     };
     match result {
@@ -2111,6 +2190,35 @@ mod tests {
     fn dates_are_civil() {
         assert_eq!(civil(0), (1970, 1, 1));
         assert_eq!(civil(20_402), (2025, 11, 10));
+    }
+
+    #[test]
+    fn a_nightly_is_numbered_by_its_commits_time() {
+        let day = 20_402 * 86_400;
+        assert_eq!(nightly_number(day), "20251110.0");
+        assert_eq!(nightly_number(day + 9 * 3600 + 5 * 60 + 3), "20251110.90503");
+        assert_eq!(nightly_number(day + 86_399), "20251110.235959");
+    }
+
+    #[test]
+    fn notes_without_changesets_list_the_commits() {
+        assert_eq!(
+            recent_commits("Split view\nREADME: table [skip ci]\nFormat the code with cargo fmt\nTree"),
+            "### Recent changes\n\n- Split view\n- Tree"
+        );
+        assert!(recent_commits("").starts_with("(No changes"));
+    }
+
+    #[test]
+    fn signs_the_versions_files_but_not_their_checksums() {
+        let version = "0.2.0-nightly.20261224.90503";
+        let wants = |rest: &str| wants_signature(&format!("routgenie-{version}{rest}"), version);
+        for rest in [".exe", "-arm64-setup.exe", "-linux-x86_64.tar.gz", "-notes.md"] {
+            assert!(wants(rest), "{rest}");
+        }
+        for rest in [".exe.sha256", ".exe.minisig", "1.exe"] {
+            assert!(!wants(rest), "{rest}");
+        }
     }
 
     #[test]

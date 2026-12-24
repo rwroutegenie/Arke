@@ -142,9 +142,14 @@ Routgenie Explorer ships as a single executable. There are three channels:
 
 | Channel | Version | When |
 | --- | --- | --- |
-| Nightly | `0.2.0-nightly.20261110` | by hand (Actions › nightly › Run workflow) |
+| Nightly | `0.2.0-nightly.20261110.90503` | every push to `main` (the package workflows) |
 | RC | `0.2.0-rc.1` | before a stable release |
 | Stable | `0.2.0` | after the RC |
+
+A nightly's number is the time (UTC) of its commit. The Windows and Linux package workflows put
+each build on its own `v<version>` release, signed with the repository secret
+`MINISIGN_SECRET_KEY`, and installed copies update from there; the newest ten stay. Without the
+secret that step is skipped.
 
 The nightly workflow's daily schedule is off for now, so the releases page isn't flooded with
 prereleases; it still has a dry-run option that builds both exes without publishing.

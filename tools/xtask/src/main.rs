@@ -2196,14 +2196,19 @@ mod tests {
     fn a_nightly_is_numbered_by_its_commits_time() {
         let day = 20_402 * 86_400;
         assert_eq!(nightly_number(day), "20251110.0");
-        assert_eq!(nightly_number(day + 9 * 3600 + 5 * 60 + 3), "20251110.90503");
+        assert_eq!(
+            nightly_number(day + 9 * 3600 + 5 * 60 + 3),
+            "20251110.90503"
+        );
         assert_eq!(nightly_number(day + 86_399), "20251110.235959");
     }
 
     #[test]
     fn notes_without_changesets_list_the_commits() {
         assert_eq!(
-            recent_commits("Split view\nREADME: table [skip ci]\nFormat the code with cargo fmt\nTree"),
+            recent_commits(
+                "Split view\nREADME: table [skip ci]\nFormat the code with cargo fmt\nTree"
+            ),
             "### Recent changes\n\n- Split view\n- Tree"
         );
         assert!(recent_commits("").starts_with("(No changes"));
@@ -2213,7 +2218,12 @@ mod tests {
     fn signs_the_versions_files_but_not_their_checksums() {
         let version = "0.2.0-nightly.20261224.90503";
         let wants = |rest: &str| wants_signature(&format!("routgenie-{version}{rest}"), version);
-        for rest in [".exe", "-arm64-setup.exe", "-linux-x86_64.tar.gz", "-notes.md"] {
+        for rest in [
+            ".exe",
+            "-arm64-setup.exe",
+            "-linux-x86_64.tar.gz",
+            "-notes.md",
+        ] {
             assert!(wants(rest), "{rest}");
         }
         for rest in [".exe.sha256", ".exe.minisig", "1.exe"] {
